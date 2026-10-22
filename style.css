@@ -1292,6 +1292,32 @@ h2 {
   cursor: not-allowed;
 }
 
+/* Psaní: collapsed row picker – title, summary and toggle on one line. */
+.rows-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rows-title {
+  font-weight: 600;
+}
+
+.rows-summary .chip {
+  margin-left: auto;
+  padding: 0.35rem 0.9rem;
+}
+
+.rows-summary + .row-chips {
+  margin-top: 0.6rem;
+}
+
+/* display:flex from .chip-group would override [hidden]. */
+.row-chips[hidden] {
+  display: none;
+}
+
 /* Row picker: one-kana labels, so the chips can be narrower. */
 .row-chips .row-chip {
   min-width: 2.6rem;

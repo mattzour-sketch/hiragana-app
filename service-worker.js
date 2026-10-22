@@ -1,10 +1,10 @@
-const CACHE_NAME = "hiragana-cache-v11";
+const CACHE_NAME = "hiragana-cache-v12";
 const APP_SHELL = [
   "./",
   "index.html",
-  "style.css?v=10",
-  "data.js?v=10",
-  "app.js?v=10",
+  "style.css?v=11",
+  "data.js?v=11",
+  "app.js?v=11",
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",

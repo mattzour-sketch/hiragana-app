@@ -31,9 +31,9 @@ function load(direction = "char2romaji") {
     dataSrc + "\n" +
     ["KANA_ROWS", "KANA_ROW_IDS", "DEFAULT_KANA_ROWS", "KANA_SETS"].map(constSrc).join("\n") + "\n" +
     ["shuffle", "isVocabPair", "answerField", "kanaPoolFor", "parseKanaRows", "toggleKanaRow",
-     "kanaRowLabel", "pickOptions"].map(fnSrc).join("\n") +
+     "kanaRowLabel", "kanaRowsSummary", "pickOptions"].map(fnSrc).join("\n") +
     "\n; Object.assign(box, { HIRAGANA_BASIC, HIRAGANA_DAKUTEN, HIRAGANA_YOON, KATAKANA_ALL, KANA_SETS," +
-    " DEFAULT_KANA_ROWS, KANA_ROW_IDS, kanaPoolFor, parseKanaRows, toggleKanaRow, kanaRowLabel, pickOptions });"
+    " DEFAULT_KANA_ROWS, KANA_ROW_IDS, kanaPoolFor, parseKanaRows, toggleKanaRow, kanaRowLabel, kanaRowsSummary, pickOptions });"
   );
   return box;
 }
@@ -95,6 +95,15 @@ test("popisky čipů: kana podle písma, Dakuten/Yōon textem", () => {
   assert.strictEqual(k, "ア カ サ タ ナ ハ マ ヤ ラ ワ");
   assert.strictEqual(K.kanaRowLabel("dakuten", K.KANA_SETS.hiragana), "Dakuten");
   assert.strictEqual(K.kanaRowLabel("yoon", K.KANA_SETS.katakana), "Yōon");
+});
+
+test("souhrn řad v Psaní: 3+ sousední řady jako rozsah, jinak jednotlivě, pak Dakuten/Yōon", () => {
+  const h = K.KANA_SETS.hiragana;
+  assert.strictEqual(K.kanaRowsSummary(K.DEFAULT_KANA_ROWS, h), "あ–わ");
+  assert.strictEqual(K.kanaRowsSummary(K.KANA_ROW_IDS, K.KANA_SETS.katakana), "ア–ワ, Dakuten, Yōon");
+  assert.strictEqual(K.kanaRowsSummary(["a", "ka", "sa", "ta", "ma", "ya"], h), "あ–た, ま, や");
+  assert.strictEqual(K.kanaRowsSummary(["ka", "wa", "yoon"], h), "か, わ, Yōon");
+  assert.strictEqual(K.kanaRowsSummary(["dakuten"], h), "Dakuten");
 });
 
 test("malý pool (jen řada や): vždy 4 různé možnosti, doplněné ze stejného písma", () => {

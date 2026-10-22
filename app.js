@@ -1231,6 +1231,27 @@ function kanaRowLabel(id, sets) {
   return sets.basic[KANA_ROWS.find(r => r.id === id).from][0];
 }
 
+// Short text for the collapsed picker: runs of three or more neighbouring
+// rows as a range ("あ–た"), the rest one by one, then Dakuten/Yōon.
+function kanaRowsSummary(rows, sets) {
+  const parts = [];
+  let run = [];
+  const flush = () => {
+    if (run.length >= 3) parts.push(`${run[0]}–${run[run.length - 1]}`);
+    else parts.push(...run);
+    run = [];
+  };
+  KANA_ROWS.forEach(r => {
+    if (rows.includes(r.id)) run.push(kanaRowLabel(r.id, sets));
+    else flush();
+  });
+  flush();
+  ["dakuten", "yoon"].forEach(id => {
+    if (rows.includes(id)) parts.push(kanaRowLabel(id, sets));
+  });
+  return parts.join(", ");
+}
+
 let kanaRows = parseKanaRows(localStorage.getItem(KANA_ROWS_KEY));
 
 // Draws the row chips into a container, labelled in the given script.
@@ -1909,14 +1930,26 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   btn.click();
 });
-// Rows apply to Hiragana/Katakana only, labelled in that script.
+// Rows apply to Hiragana/Katakana only, labelled in that script. The picker
+// starts collapsed to a one-line summary so the card fits on a phone screen.
 const typingRowsGroup = document.getElementById("typingRowsGroup");
 const typingRowChips = document.getElementById("typingRowChips");
+const typingRowsSummary = document.getElementById("typingRowsSummary");
+const typingRowsToggle = document.getElementById("typingRowsToggle");
 function updateTypingRows() {
   const kana = typingCategory === "hiragana" || typingCategory === "katakana";
   typingRowsGroup.hidden = !kana;
-  if (kana) renderKanaRowChips(typingRowChips, typingCategory);
+  if (!kana) return;
+  renderKanaRowChips(typingRowChips, typingCategory);
+  typingRowsSummary.textContent = kanaRowsSummary(kanaRows, KANA_SETS[typingCategory]);
 }
+
+typingRowsToggle.addEventListener("click", () => {
+  const open = typingRowChips.hidden;
+  typingRowChips.hidden = !open;
+  typingRowsToggle.setAttribute("aria-expanded", String(open));
+  typingRowsToggle.textContent = open ? "Hotovo" : "Změnit";
+});
 
 document.querySelectorAll("#typingCategoryChips .chip").forEach(chip => {
   chip.addEventListener("click", () => {
