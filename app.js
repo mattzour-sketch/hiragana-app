@@ -472,7 +472,7 @@ let flashcardExampleRevealed = false;
 // Priority: target word (hl) → gloss from the card; particle → PARTICLE_GLOSS;
 // otherwise the token's manual `g`; else not clickable.
 function glossForToken(seg, card) {
-  if (seg.hl) return { romaji: card.romaji, text: card.english };
+  if (seg.hl) return { romaji: card.romaji, text: card.czech || card.english };
   if (PARTICLE_GLOSS[seg.t]) return PARTICLE_GLOSS[seg.t];
   if (seg.g) return seg.g;
   return null;
@@ -620,7 +620,9 @@ function renderFlashcard() {
   flashcardBackEl.innerHTML = `
     <div class="flashcard-word">${segmentsToHtml(card.segments)}</div>
     <div class="flashcard-romaji">${card.romaji}</div>
+    ${card.czech ? `<div class="flashcard-czech">${card.czech}</div>` : ""}
     <div class="flashcard-english">${card.english}</div>
+    ${card.note ? `<div class="flashcard-note">${card.note}</div>` : ""}
     ${exampleHtml}`;
 
   // innerHTML is rebuilt on every render, so listeners are (re)bound to the fresh
@@ -902,8 +904,10 @@ function renderWordOfDay(justLearned = false) {
     <div class="wod-head">
       <div class="wod-word">${segmentsToHtml(card.segments)}</div>
       <div class="wod-romaji">${card.romaji}</div>
+      ${card.czech ? `<div class="wod-czech">${card.czech}</div>` : ""}
       <div class="wod-english">${card.english}</div>
       <button type="button" class="speak-btn" data-action="speak-word" title="Přehrát slovo">🔊</button>
+      ${card.note ? `<p class="wod-note">${card.note}</p>` : ""}
     </div>
     <div class="sentence-list wod-sentences">
       ${sentencesForCard(card).map((ex, i) => wodSentenceHtml(ex, card, i)).join("")}

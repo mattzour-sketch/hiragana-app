@@ -375,9 +375,24 @@ h2 {
   font-weight: 600;
 }
 
+.wod-czech {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
 .wod-english {
   color: var(--text-muted);
   margin-bottom: 0.7rem;
+}
+
+/* Usage note: reads as prose, so left-aligned under the centred word. */
+.wod-note {
+  margin: 0.9rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  line-height: 1.5;
 }
 
 /* On the flashcard the gloss bar sticks to the bottom of the scrolling card;
@@ -479,7 +494,7 @@ h2 {
 
 .flashcard {
   width: 280px;
-  height: 320px;
+  height: 380px;
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.5s;
@@ -546,7 +561,19 @@ h2 {
   font-weight: 600;
 }
 
+.flashcard-back .flashcard-czech {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
 .flashcard-back .flashcard-english {
+  color: var(--text-muted);
+}
+
+.flashcard-back .flashcard-note {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--text-muted);
 }
 
@@ -607,7 +634,7 @@ h2 {
 }
 
 /* Fixed-height card: let the back scroll and keep the word centred even when the
-   example makes the content taller than the 320px face. */
+   example makes the content taller than the 380px face. */
 .flashcard-back {
   overflow-y: auto;
   justify-content: flex-start;

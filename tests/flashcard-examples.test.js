@@ -343,8 +343,10 @@ test("homonyma v examples: obě nové věty nesou význam karty v překladu", ()
 
 test("glossForToken: priorita hl > částice > g > null", () => {
   const card = { romaji: "inu", english: "dog" };
-  // 1) hl → glosa z karty; tvar {romaji, text}, kde text = anglický význam karty
+  // 1) hl → glosa z karty; tvar {romaji, text}, kde text = český význam karty,
+  //    a dokud ho karta nemá, anglický
   assert.deepStrictEqual(glossForToken({ t: "犬", hl: true }, card), { romaji: "inu", text: "dog" });
+  assert.deepStrictEqual(glossForToken({ t: "犬", hl: true }, { ...card, czech: "pes" }), { romaji: "inu", text: "pes" });
   // 2) hl má přednost i před částicí (は=zub scénář)
   assert.deepStrictEqual(glossForToken({ t: "は", hl: true }, card), { romaji: "inu", text: "dog" });
   // 3) částice → PARTICLE_GLOSS (česky)
