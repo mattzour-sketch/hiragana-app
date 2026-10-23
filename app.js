@@ -514,12 +514,12 @@ function meaningHtml(card, cls) {
 
 // Reading + meaning shown when a word in the example sentence is clicked.
 // Priority: target word (hl) → gloss from the card; particle → PARTICLE_GLOSS;
-// otherwise the token's manual `g`; else not clickable.
+// otherwise the token's manual `g`; else not clickable. Glosses carry Czech
+// `text` and English `textEn`.
 function glossForToken(seg, card) {
   if (seg.hl) return { romaji: card.romaji, text: cardMeaning(card) };
-  if (PARTICLE_GLOSS[seg.t]) return PARTICLE_GLOSS[seg.t];
-  if (seg.g) return seg.g;
-  return null;
+  const g = PARTICLE_GLOSS[seg.t] || seg.g;
+  return g ? { romaji: g.romaji, text: localized(g, "text") } : null;
 }
 
 // Dedicated renderer for the on-card example sentence: bolds the target word and

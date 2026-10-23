@@ -15,6 +15,7 @@ const path = require("node:path");
 
 const dataSrc = fs.readFileSync(path.join(__dirname, "..", "data.js"), "utf8");
 const appSrc = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const i18nSrc = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
 
 // --- Načti data (FLASHCARDS, PARTICLE_GLOSS) z data.js ---
 function loadData() {
@@ -27,13 +28,13 @@ function loadData() {
 
 // --- Vytáhni pure funkce z app.js a vyrob je s PARTICLE_GLOSS v scope ---
 function loadAppFns(PARTICLE_GLOSS, lang = "cs") {
-  const grab = (name) => {
-    const m = appSrc.match(new RegExp("^function " + name + "\\([\\s\\S]*?^}", "m"));
-    if (!m) throw new Error("Nenalezena funkce " + name + " v app.js");
+  const grab = (name, src = appSrc) => {
+    const m = src.match(new RegExp("^function " + name + "\\([\\s\\S]*?^}", "m"));
+    if (!m) throw new Error("Nenalezena funkce " + name);
     return m[0];
   };
   const box = {};
-  eval(grab("cardMeaning") + "\n" + grab("glossForToken") + "\n" + grab("exampleSegmentsToHtml") +
+  eval(grab("localized", i18nSrc) + "\n" + grab("cardMeaning") + "\n" + grab("glossForToken") + "\n" + grab("exampleSegmentsToHtml") +
        "\n; box.glossForToken = glossForToken; box.exampleSegmentsToHtml = exampleSegmentsToHtml;");
   return box;
 }
@@ -220,13 +221,27 @@ test("žádná glosa/romaji/english neobsahuje < > & (bezpečné pro innerHTML)"
       if (hasBadChars(e.romaji) || hasBadChars(e.english)) bad.push(`#${i} romaji/english`);
       e.segments.forEach((s) => {
         if (hasBadChars(s.t) || hasBadChars(s.f)) bad.push(`#${i} t/f:${s.t}`);
-        if (s.g && (hasBadChars(s.g.text) || hasBadChars(s.g.romaji))) bad.push(`#${i} g:${s.t}`);
+        if (s.g && (hasBadChars(s.g.text) || hasBadChars(s.g.textEn) || hasBadChars(s.g.romaji))) bad.push(`#${i} g:${s.t}`);
       });
     });
   });
   Object.entries(PARTICLE_GLOSS).forEach(([k, g]) => {
-    if (hasBadChars(g.text) || hasBadChars(g.romaji)) bad.push(`PARTICLE_GLOSS:${k}`);
+    if (hasBadChars(g.text) || hasBadChars(g.textEn) || hasBadChars(g.romaji)) bad.push(`PARTICLE_GLOSS:${k}`);
   });
+  assert.deepStrictEqual(bad, []);
+});
+
+// Anglická verze (CS/EN): každá glosa má i `textEn`, a to bez českých znaků.
+test("každá glosa (g i PARTICLE_GLOSS) má anglické textEn bez českých znaků", () => {
+  const bad = [];
+  const check = (g, where) => {
+    if (typeof g.textEn !== "string" || !g.textEn.trim()) bad.push(`${where} textEn chybí`);
+    else if (/[^\x20-\x7e]/.test(g.textEn)) bad.push(`${where} textEn: ${g.textEn}`);
+  };
+  FLASHCARDS.forEach((c, i) => {
+    sentencesOf(c).forEach((e) => e.segments.forEach((s) => { if (s.g) check(s.g, `#${i} ${s.t}`); }));
+  });
+  Object.entries(PARTICLE_GLOSS).forEach(([k, g]) => check(g, `PARTICLE_GLOSS:${k}`));
   assert.deepStrictEqual(bad, []);
 });
 
@@ -352,11 +367,13 @@ test("glossForToken: priorita hl > částice > g > null", () => {
   assert.deepStrictEqual(en.glossForToken({ t: "犬", hl: true }, { ...card, czech: "pes" }), { romaji: "inu", text: "dog" });
   // 2) hl má přednost i před částicí (は=zub scénář)
   assert.deepStrictEqual(glossForToken({ t: "は", hl: true }, card), { romaji: "inu", text: "dog" });
-  // 3) částice → PARTICLE_GLOSS (česky)
-  assert.deepStrictEqual(glossForToken({ t: "を" }, card), PARTICLE_GLOSS["を"]);
-  // 4) ruční g
-  const g = { romaji: "ringo", text: "jablko" };
-  assert.deepStrictEqual(glossForToken({ t: "りんご", g }, card), g);
+  // 3) částice → PARTICLE_GLOSS (česky / anglicky)
+  assert.deepStrictEqual(glossForToken({ t: "を" }, card), { romaji: "o", text: PARTICLE_GLOSS["を"].text });
+  assert.deepStrictEqual(en.glossForToken({ t: "を" }, card), { romaji: "o", text: PARTICLE_GLOSS["を"].textEn });
+  // 4) ruční g (česky / anglicky)
+  const g = { romaji: "ringo", text: "jablko", textEn: "apple" };
+  assert.deepStrictEqual(glossForToken({ t: "りんご", g }, card), { romaji: "ringo", text: "jablko" });
+  assert.deepStrictEqual(en.glossForToken({ t: "りんご", g }, card), { romaji: "ringo", text: "apple" });
   // 5) jinak neklikací
   assert.strictEqual(glossForToken({ t: "です" }, card), null);
 });
