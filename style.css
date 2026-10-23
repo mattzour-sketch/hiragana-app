@@ -1345,6 +1345,22 @@ h2 {
   margin-top: 1.5rem;
 }
 
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.backup-actions .secondary-btn {
+  margin-top: 0;
+}
+
+.backup-status {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 .quiz-progress {
   display: flex;
   justify-content: space-between;

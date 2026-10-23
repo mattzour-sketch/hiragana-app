@@ -289,6 +289,15 @@
 
     <h2>Slabá místa</h2>
     <div id="progressWeak" class="progress-weak"></div>
+
+    <h2>Záloha</h2>
+    <p class="hint">Pokrok je uložený jen v tomto prohlížeči.</p>
+    <div class="backup-actions">
+      <button type="button" id="backupDownload" class="secondary-btn">Stáhnout zálohu</button>
+      <button type="button" id="backupRestore" class="secondary-btn">Obnovit ze zálohy</button>
+      <input type="file" id="backupFile" accept="application/json,.json" hidden>
+    </div>
+    <p id="backupStatus" class="backup-status" role="status" hidden></p>
   </section>
 
   <section id="quiz" class="tab-panel">

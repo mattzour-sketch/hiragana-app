@@ -2075,5 +2075,82 @@ document.getElementById("progressWeak").addEventListener("click", (e) => {
   startWeakQuiz();
   window.scrollTo(0, 0);
 });
+
+// Backup holds the progress only; settings (theme, sound, rows) are quick to set
+// again and the voice belongs to the device.
+const BACKUP_APP = "hiragana-app";
+const BACKUP_VERSION = 1;
+const BACKUP_KEYS = [KANA_STATS_KEY, SRS_KEY, ACTIVITY_KEY, WOD_KEY];
+const BACKUP_INVALID = "Soubor není záloha této aplikace.";
+const RESTORE_CONFIRM =
+  "Obnovit ze zálohy?\n\nSoučasný pokrok se nahradí pokrokem ze souboru.";
+
+const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// Pure: `read` returns the stored string for a key, or null. Values that don't
+// parse are left out rather than breaking the whole backup.
+function buildBackup(read, now) {
+  const data = {};
+  BACKUP_KEYS.forEach(key => {
+    try {
+      const value = JSON.parse(read(key));
+      if (isPlainObject(value)) data[key] = value;
+    } catch {}
+  });
+  return { app: BACKUP_APP, version: BACKUP_VERSION, exported: now.toISOString(), data };
+}
+
+// Returns the key → value map to store, or null when the text isn't our backup.
+function parseBackup(text) {
+  let backup;
+  try { backup = JSON.parse(text); } catch { return null; }
+  if (!isPlainObject(backup) || backup.app !== BACKUP_APP || backup.version !== BACKUP_VERSION) return null;
+  if (!isPlainObject(backup.data)) return null;
+  const result = {};
+  for (const key of BACKUP_KEYS) {
+    if (!(key in backup.data)) continue;
+    if (!isPlainObject(backup.data[key])) return null;
+    result[key] = backup.data[key];
+  }
+  return result;
+}
+
+const backupStatusEl = document.getElementById("backupStatus");
+const backupFileEl = document.getElementById("backupFile");
+
+document.getElementById("backupDownload").addEventListener("click", () => {
+  const now = new Date();
+  const backup = buildBackup((key) => localStorage.getItem(key), now);
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `hiragana-zaloha-${localDateKey(now)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  backupStatusEl.hidden = true;
+});
+
+document.getElementById("backupRestore").addEventListener("click", () => backupFileEl.click());
+
+backupFileEl.addEventListener("change", async () => {
+  const file = backupFileEl.files[0];
+  backupFileEl.value = ""; // the same file can be picked again
+  if (!file) return;
+  const data = parseBackup(await file.text());
+  if (!data) {
+    backupStatusEl.textContent = BACKUP_INVALID;
+    backupStatusEl.hidden = false;
+    return;
+  }
+  if (!confirm(RESTORE_CONFIRM)) return;
+  BACKUP_KEYS.forEach(key => {
+    if (key in data) localStorage.setItem(key, JSON.stringify(data[key]));
+    else localStorage.removeItem(key);
+  });
+  // Every tab reads progress at startup, so a reload shows the restored state.
+  location.reload();
+});
+
 renderProgress();
 startTypingRound();
