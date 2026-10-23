@@ -93,6 +93,33 @@ body {
   cursor: pointer;
 }
 
+/* CS | EN: the current language is filled. */
+.lang-switch {
+  display: flex;
+  height: 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  padding: 0 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.lang-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: default;
+}
+
 .voice-select {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -375,15 +402,17 @@ h2 {
   font-weight: 600;
 }
 
-.wod-czech {
+.wod-meanings {
+  margin: 0.3rem 0 0.7rem;
+}
+
+.wod-meaning {
   font-size: 1.3rem;
   font-weight: 600;
-  margin-top: 0.3rem;
 }
 
 .wod-english {
   color: var(--text-muted);
-  margin-bottom: 0.7rem;
 }
 
 /* Usage note: reads as prose, so left-aligned under the centred word. */
@@ -561,7 +590,7 @@ h2 {
   font-weight: 600;
 }
 
-.flashcard-back .flashcard-czech {
+.flashcard-back .flashcard-meaning {
   font-size: 1.15rem;
   font-weight: 600;
 }

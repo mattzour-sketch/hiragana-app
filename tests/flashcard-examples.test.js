@@ -26,14 +26,14 @@ function loadData() {
 }
 
 // --- Vytáhni pure funkce z app.js a vyrob je s PARTICLE_GLOSS v scope ---
-function loadAppFns(PARTICLE_GLOSS) {
+function loadAppFns(PARTICLE_GLOSS, lang = "cs") {
   const grab = (name) => {
     const m = appSrc.match(new RegExp("^function " + name + "\\([\\s\\S]*?^}", "m"));
     if (!m) throw new Error("Nenalezena funkce " + name + " v app.js");
     return m[0];
   };
   const box = {};
-  eval(grab("glossForToken") + "\n" + grab("exampleSegmentsToHtml") +
+  eval(grab("cardMeaning") + "\n" + grab("glossForToken") + "\n" + grab("exampleSegmentsToHtml") +
        "\n; box.glossForToken = glossForToken; box.exampleSegmentsToHtml = exampleSegmentsToHtml;");
   return box;
 }
@@ -347,6 +347,9 @@ test("glossForToken: priorita hl > částice > g > null", () => {
   //    a dokud ho karta nemá, anglický
   assert.deepStrictEqual(glossForToken({ t: "犬", hl: true }, card), { romaji: "inu", text: "dog" });
   assert.deepStrictEqual(glossForToken({ t: "犬", hl: true }, { ...card, czech: "pes" }), { romaji: "inu", text: "pes" });
+  //    v anglické verzi vždy anglický
+  const en = loadAppFns(PARTICLE_GLOSS, "en");
+  assert.deepStrictEqual(en.glossForToken({ t: "犬", hl: true }, { ...card, czech: "pes" }), { romaji: "inu", text: "dog" });
   // 2) hl má přednost i před částicí (は=zub scénář)
   assert.deepStrictEqual(glossForToken({ t: "は", hl: true }, card), { romaji: "inu", text: "dog" });
   // 3) částice → PARTICLE_GLOSS (česky)

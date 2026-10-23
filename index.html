@@ -19,37 +19,41 @@
 </head>
 <body>
 <header class="topbar">
-  <h1>ひらがな <span class="subtitle">Hiragana trenér</span></h1>
+  <h1>ひらがな <span class="subtitle" data-i18n="app.subtitle">Hiragana trenér</span></h1>
   <div class="topbar-actions">
-    <select id="voiceSelect" class="voice-select" hidden title="Hlas výslovnosti"></select>
+    <select id="voiceSelect" class="voice-select" hidden title="Hlas výslovnosti" data-i18n-title="top.voice"></select>
     <button id="soundToggle" class="icon-btn" aria-pressed="true" title="Vypnout zvuk">🔊</button>
-    <button id="installBtn" class="install-btn" hidden>📲 Instalovat appku</button>
-    <button id="themeToggle" class="icon-btn" title="Přepnout téma">🌙</button>
+    <button id="installBtn" class="install-btn" hidden data-i18n="top.install">📲 Instalovat appku</button>
+    <div class="lang-switch" role="group" aria-label="Jazyk" data-i18n-label="top.lang">
+      <button type="button" class="lang-btn" data-lang="cs" aria-pressed="true">CS</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Přepnout téma" data-i18n-title="top.theme">🌙</button>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" data-tab="wordOfDay">Slovo dne</button>
-  <button class="tab-btn" data-tab="read">Čtení</button>
-  <button class="tab-btn" data-tab="sentences">Věty</button>
-  <button class="tab-btn" data-tab="flashcards">Kartičky</button>
-  <button class="tab-btn" data-tab="conversations">Konverzace</button>
-  <button class="tab-btn" data-tab="grammar">Gramatika</button>
-  <button class="tab-btn" data-tab="builder">Skládání vět</button>
-  <button class="tab-btn" data-tab="typing">Psaní</button>
-  <button class="tab-btn" data-tab="quiz">Kvíz</button>
-  <button class="tab-btn" data-tab="progress">Pokrok</button>
+  <button class="tab-btn active" data-tab="wordOfDay" data-i18n="tab.wordOfDay">Slovo dne</button>
+  <button class="tab-btn" data-tab="read" data-i18n="tab.read">Čtení</button>
+  <button class="tab-btn" data-tab="sentences" data-i18n="tab.sentences">Věty</button>
+  <button class="tab-btn" data-tab="flashcards" data-i18n="tab.flashcards">Kartičky</button>
+  <button class="tab-btn" data-tab="conversations" data-i18n="tab.conversations">Konverzace</button>
+  <button class="tab-btn" data-tab="grammar" data-i18n="tab.grammar">Gramatika</button>
+  <button class="tab-btn" data-tab="builder" data-i18n="tab.builder">Skládání vět</button>
+  <button class="tab-btn" data-tab="typing" data-i18n="tab.typing">Psaní</button>
+  <button class="tab-btn" data-tab="quiz" data-i18n="tab.quiz">Kvíz</button>
+  <button class="tab-btn" data-tab="progress" data-i18n="tab.progress">Pokrok</button>
 </nav>
 
 <main>
   <div class="review-notice" id="reviewNotice" hidden>
-    <p>Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.</p>
-    <button type="button" class="secondary-btn" id="reviewNoticeClose">Zavřít</button>
+    <p data-i18n="notice.review">Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.</p>
+    <button type="button" class="secondary-btn" id="reviewNoticeClose" data-i18n="common.close">Zavřít</button>
   </div>
 
   <div class="review-notice" id="voiceNotice" hidden>
-    <p>Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.</p>
-    <button type="button" class="secondary-btn" id="voiceNoticeClose">Zavřít</button>
+    <p data-i18n="notice.voice">Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.</p>
+    <button type="button" class="secondary-btn" id="voiceNoticeClose" data-i18n="common.close">Zavřít</button>
   </div>
 
   <section id="wordOfDay" class="tab-panel active">
@@ -57,42 +61,42 @@
   </section>
 
   <section id="read" class="tab-panel">
-    <p class="hint">Klikni na znak a uslyšíš jeho výslovnost (pokud to prohlížeč podporuje).</p>
+    <p class="hint" data-i18n="read.hint">Klikni na znak a uslyšíš jeho výslovnost (pokud to prohlížeč podporuje).</p>
 
-    <h2>Základní znaky (gojūon)</h2>
+    <h2 data-i18n="read.basic">Základní znaky (gojūon)</h2>
     <div id="basicChart" class="chart"></div>
 
-    <h2>Dakuten / Handakuten</h2>
+    <h2 data-i18n="read.dakuten">Dakuten / Handakuten</h2>
     <div id="dakutenChart" class="chart"></div>
 
-    <h2>Yōon (kombinace)</h2>
+    <h2 data-i18n="read.yoon">Yōon (kombinace)</h2>
     <div id="yoonChart" class="chart"></div>
 
-    <h2>Katakana — základní</h2>
-    <p class="hint">Katakana zapisuje stejné slabiky jako hiragana, používá se hlavně pro cizí slova (コーヒー, シャツ…).</p>
+    <h2 data-i18n="read.kataBasic">Katakana — základní</h2>
+    <p class="hint" data-i18n="read.kataHint">Katakana zapisuje stejné slabiky jako hiragana, používá se hlavně pro cizí slova (コーヒー, シャツ…).</p>
     <div id="katakanaBasicChart" class="chart"></div>
 
-    <h2>Katakana — dakuten / handakuten</h2>
+    <h2 data-i18n="read.kataDakuten">Katakana — dakuten / handakuten</h2>
     <div id="katakanaDakutenChart" class="chart"></div>
 
-    <h2>Katakana — yōon</h2>
+    <h2 data-i18n="read.kataYoon">Katakana — yōon</h2>
     <div id="katakanaYoonChart" class="chart"></div>
   </section>
 
   <section id="sentences" class="tab-panel">
-    <p class="hint">Zkus si větu přečíst nahlas, pak si klikni na čtení a překlad.</p>
+    <p class="hint" data-i18n="sent.hint">Zkus si větu přečíst nahlas, pak si klikni na čtení a překlad.</p>
     <div id="sentenceList" class="sentence-list"></div>
   </section>
 
   <section id="flashcards" class="tab-panel">
-    <p class="hint">Klikni na kartičku a otoč ji — vpředu je obrázek, vzadu japonské slovo.</p>
+    <p class="hint" data-i18n="fc.hint">Klikni na kartičku a otoč ji — vpředu je obrázek, vzadu japonské slovo.</p>
     <div class="chip-group" id="flashcardModeChips">
-      <button class="chip active" data-mode="review">🔁 Opakování (<span id="dueCount">0</span>)</button>
-      <button class="chip" data-mode="all">Všechny karty</button>
+      <button class="chip active" data-mode="review">🔁 <span data-i18n="fc.modeReview">Opakování</span> (<span id="dueCount">0</span>)</button>
+      <button class="chip" data-mode="all" data-i18n="fc.modeAll">Všechny karty</button>
     </div>
     <div class="flashcard-progress">
       <span id="flashcardCount">1 / 1</span>
-      <span id="flashcardKnown" title="Slova s intervalem opakování 7 a více dní">Dlouhodobě: 0</span>
+      <span id="flashcardKnown" title="Slova s intervalem opakování 7 a více dní" data-i18n-title="fc.longTermTitle">Dlouhodobě: 0</span>
     </div>
     <div class="flashcard-stage">
       <div class="flashcard" id="flashcard">
@@ -101,31 +105,31 @@
       </div>
     </div>
     <div class="flashcard-empty" id="flashcardEmpty" hidden>
-      <p class="flashcard-empty-title" id="flashcardEmptyTitle">Nic k opakování</p>
+      <p class="flashcard-empty-title" id="flashcardEmptyTitle" data-i18n="fc.nothingDue">Nic k opakování</p>
       <p class="flashcard-empty-sub" id="flashcardEmptySub"></p>
-      <button id="flashcardNextBatch" class="primary-btn" hidden>Další dávka</button>
-      <button id="flashcardGoWord" class="primary-btn" hidden>Slovo dne</button>
+      <button id="flashcardNextBatch" class="primary-btn" hidden data-i18n="fc.nextBatch">Další dávka</button>
+      <button id="flashcardGoWord" class="primary-btn" hidden data-i18n="tab.wordOfDay">Slovo dne</button>
     </div>
     <div class="flashcard-actions" id="flashcardActions">
-      <button id="flashcardPrev" class="secondary-btn">◀ Předchozí</button>
-      <button id="flashcardShuffle" class="secondary-btn">🔀 Zamíchat</button>
-      <button id="flashcardNext" class="secondary-btn">Další ▶</button>
+      <button id="flashcardPrev" class="secondary-btn" data-i18n="fc.prev">◀ Předchozí</button>
+      <button id="flashcardShuffle" class="secondary-btn" data-i18n="fc.shuffle">🔀 Zamíchat</button>
+      <button id="flashcardNext" class="secondary-btn" data-i18n="fc.next">Další ▶</button>
     </div>
     <div class="flashcard-know-actions" id="flashcardKnowActions">
-      <button id="flashcardDontKnow" class="know-btn dont-know-btn">✗ Ještě neumím</button>
-      <button id="flashcardKnowBtn" class="know-btn know-btn-yes">✓ Umím</button>
+      <button id="flashcardDontKnow" class="know-btn dont-know-btn" data-i18n="fc.dontKnow">✗ Ještě neumím</button>
+      <button id="flashcardKnowBtn" class="know-btn know-btn-yes" data-i18n="fc.know">✓ Umím</button>
     </div>
     <p class="hint srs-hint" id="srsHint"></p>
   </section>
 
   <section id="conversations" class="tab-panel">
-    <p class="hint">Krátké dialogy dvou lidí. Klikni na řádek a uvidíš čtení a překlad.</p>
+    <p class="hint" data-i18n="conv.hint">Krátké dialogy dvou lidí. Klikni na řádek a uvidíš čtení a překlad.</p>
     <div id="conversationList" class="conversation-list"></div>
   </section>
 
   <section id="grammar" class="tab-panel">
-    <h2>Základní stavba japonské věty</h2>
-    <p class="hint">
+    <h2 data-i18n="gr.structure">Základní stavba japonské věty</h2>
+    <p class="hint" data-i18n-html="gr.structureHint">
       Japonština má slovosled <strong>Podmět – Předmět – Sloveso (SOV)</strong>, zatímco čeština/angličtina
       mají SVO. Sloveso je vždy AŽ NA KONCI věty. Místo pořadí slov se role slova ve větě
       označuje pomocí <strong>částic</strong> (は, が, を, に...), které se píší hned za dané slovo.
@@ -134,92 +138,92 @@
     <div class="grammar-box">
       <div class="grammar-compare">
         <div class="grammar-lang">
-          <span class="lang-label">Čeština/EN (SVO)</span>
-          <span class="lang-sentence">Já <em>piju</em> kávu.</span>
+          <span class="lang-label" data-i18n="gr.ownLang">Čeština/EN (SVO)</span>
+          <span class="lang-sentence" data-i18n-html="gr.ownSentence">Já <em>piju</em> kávu.</span>
         </div>
         <div class="grammar-arrow">→</div>
         <div class="grammar-lang">
-          <span class="lang-label">Japonsky (SOV)</span>
+          <span class="lang-label" data-i18n="gr.japanese">Japonsky (SOV)</span>
           <span class="lang-sentence">わたし<b>は</b> コーヒー<b>を</b> <em>のみます</em>。</span>
         </div>
       </div>
-      <p class="grammar-note">watashi <b>wa</b> koohii <b>o</b> <em>nomimasu</em> — doslova: "já (téma) kávu (předmět) piji"</p>
+      <p class="grammar-note" data-i18n-html="gr.literal">watashi <b>wa</b> koohii <b>o</b> <em>nomimasu</em> — doslova: "já (téma) kávu (předmět) piji"</p>
     </div>
 
-    <h2>Částice (jóší) — klíč k japonské větě</h2>
-    <p class="hint">Částice se píší za slovem a určují jeho roli ve větě. Klikni na příklad pro přehrání.</p>
+    <h2 data-i18n="gr.particles">Částice (jóší) — klíč k japonské větě</h2>
+    <p class="hint" data-i18n="gr.particlesHint">Částice se píší za slovem a určují jeho roli ve větě. Klikni na příklad pro přehrání.</p>
     <div id="particleList" class="particle-list"></div>
 
-    <h2>Základní vzorce vět</h2>
+    <h2 data-i18n="gr.patterns">Základní vzorce vět</h2>
     <div class="pattern-list">
       <div class="pattern-card">
         <div class="pattern-formula">X は Y です</div>
-        <div class="pattern-desc">"X je Y" — základní věta typu podmět je přísudek.</div>
+        <div class="pattern-desc" data-i18n="gr.isDesc">"X je Y" — základní věta typu podmět je přísudek.</div>
         <div class="pattern-example">これは ほんです → This is a book.</div>
       </div>
       <div class="pattern-card">
         <div class="pattern-formula">X は Y じゃないです</div>
-        <div class="pattern-desc">Zápor: "X není Y" (hovorově), formálně "Y では ありません".</div>
+        <div class="pattern-desc" data-i18n="gr.notDesc">Zápor: "X není Y" (hovorově), formálně "Y では ありません".</div>
         <div class="pattern-example">これは ほんじゃないです → This is not a book.</div>
       </div>
       <div class="pattern-card">
         <div class="pattern-formula">X は Y ですか</div>
-        <div class="pattern-desc">Otázka: přidáním か na konec se z výroku stane otázka. Slovosled se nemění.</div>
+        <div class="pattern-desc" data-i18n="gr.questionDesc">Otázka: přidáním か na konec se z výroku stane otázka. Slovosled se nemění.</div>
         <div class="pattern-example">これは ほんですか → Is this a book?</div>
       </div>
       <div class="pattern-card">
         <div class="pattern-formula">X が すきです</div>
-        <div class="pattern-desc">"Mám rád X" — doslova "X je oblíbené", proto X + が, ne を.</div>
+        <div class="pattern-desc" data-i18n="gr.likeDesc">"Mám rád X" — doslova "X je oblíbené", proto X + が, ne を.</div>
         <div class="pattern-example">いぬが すきです → I like dogs.</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">X を [sloveso]ます</div>
-        <div class="pattern-desc">Předmět děje + sloveso v přítomném/budoucím zdvořilém čase (-masu).</div>
+        <div class="pattern-formula" data-i18n="gr.objFormula">X を [sloveso]ます</div>
+        <div class="pattern-desc" data-i18n="gr.objDesc">Předmět děje + sloveso v přítomném/budoucím zdvořilém čase (-masu).</div>
         <div class="pattern-example">おんがくを ききます → I listen to music.</div>
       </div>
     </div>
 
-    <h2>Čísla a počítadla</h2>
-    <p class="hint">
+    <h2 data-i18n="gr.counters">Čísla a počítadla</h2>
+    <p class="hint" data-i18n-html="gr.countersHint">
       Japonština při počítání předmětů přidává k číslu <strong>počítadlo</strong> podle toho,
       CO se počítá. Pozor — u některých kombinací se mění výslovnost (一本 = いっぽん, ne いちほん).
     </p>
     <div class="pattern-list">
       <div class="pattern-card">
-        <div class="pattern-formula">〜つ — obecné věci</div>
-        <div class="pattern-desc">Univerzální počítadlo pro věci (1–10), když nevíš jaké použít.</div>
+        <div class="pattern-formula" data-i18n="gr.tsu">〜つ — obecné věci</div>
+        <div class="pattern-desc" data-i18n="gr.tsuDesc">Univerzální počítadlo pro věci (1–10), když nevíš jaké použít.</div>
         <div class="pattern-example">一つ (ひとつ hitotsu) · 二つ (ふたつ futatsu) · 三つ (みっつ mittsu)</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">〜人 — lidé</div>
-        <div class="pattern-desc">Počítání osob. První dvě čísla jsou nepravidelná.</div>
+        <div class="pattern-formula" data-i18n="gr.nin">〜人 — lidé</div>
+        <div class="pattern-desc" data-i18n="gr.ninDesc">Počítání osob. První dvě čísla jsou nepravidelná.</div>
         <div class="pattern-example">一人 (ひとり hitori) · 二人 (ふたり futari) · 三人 (さんにん sannin)</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">〜本 — dlouhé předměty</div>
-        <div class="pattern-desc">Tužky, lahve, deštníky… Výslovnost se střídá: ppon/hon/bon.</div>
+        <div class="pattern-formula" data-i18n="gr.hon">〜本 — dlouhé předměty</div>
+        <div class="pattern-desc" data-i18n="gr.honDesc">Tužky, lahve, deštníky… Výslovnost se střídá: ppon/hon/bon.</div>
         <div class="pattern-example">一本 (いっぽん ippon) · 二本 (にほん nihon) · 三本 (さんぼん sanbon)</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">〜枚 — ploché předměty</div>
-        <div class="pattern-desc">Papíry, lístky, talíře, trička.</div>
+        <div class="pattern-formula" data-i18n="gr.mai">〜枚 — ploché předměty</div>
+        <div class="pattern-desc" data-i18n="gr.maiDesc">Papíry, lístky, talíře, trička.</div>
         <div class="pattern-example">一枚 (いちまい ichimai) · 二枚 (にまい nimai) · 三枚 (さんまい sanmai)</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">〜匹 — malá zvířata</div>
-        <div class="pattern-desc">Kočky, psi, ryby… Výslovnost se střídá: ppiki/hiki/biki.</div>
+        <div class="pattern-formula" data-i18n="gr.hiki">〜匹 — malá zvířata</div>
+        <div class="pattern-desc" data-i18n="gr.hikiDesc">Kočky, psi, ryby… Výslovnost se střídá: ppiki/hiki/biki.</div>
         <div class="pattern-example">一匹 (いっぴき ippiki) · 二匹 (にひき nihiki) · 三匹 (さんびき sanbiki)</div>
       </div>
       <div class="pattern-card">
-        <div class="pattern-formula">〜時 — hodiny</div>
-        <div class="pattern-desc">Určení času ("v kolik hodin"). 4:00 = よじ, 9:00 = くじ (nepravidelné).</div>
+        <div class="pattern-formula" data-i18n="gr.ji">〜時 — hodiny</div>
+        <div class="pattern-desc" data-i18n="gr.jiDesc">Určení času ("v kolik hodin"). 4:00 = よじ, 9:00 = くじ (nepravidelné).</div>
         <div class="pattern-example">一時 (いちじ ichiji) · 四時 (よじ yoji) · 九時 (くじ kuji)</div>
       </div>
     </div>
   </section>
 
   <section id="builder" class="tab-panel">
-    <p class="hint">Poskládej japonskou větu ze slov/částic ve správném pořadí. Slova jsou dole, klikáním je přidáváš do věty.</p>
+    <p class="hint" data-i18n="bld.hint">Poskládej japonskou větu ze slov/částic ve správném pořadí. Slova jsou dole, klikáním je přidáváš do věty.</p>
     <div class="builder-progress">
       <span id="builderCount">1 / 8</span>
       <span id="builderScore">Správně: 0</span>
@@ -230,29 +234,29 @@
       <div class="builder-bank" id="builderBank"></div>
       <div class="builder-feedback" id="builderFeedback"></div>
       <div class="builder-actions">
-        <button id="builderCheck" class="primary-btn">Zkontrolovat</button>
-        <button id="builderReset" class="secondary-btn">Vymazat</button>
-        <button id="builderNext" class="secondary-btn" hidden>Další věta</button>
+        <button id="builderCheck" class="primary-btn" data-i18n="common.check">Zkontrolovat</button>
+        <button id="builderReset" class="secondary-btn" data-i18n="bld.clear">Vymazat</button>
+        <button id="builderNext" class="secondary-btn" hidden data-i18n="bld.nextSentence">Další věta</button>
       </div>
     </div>
   </section>
 
   <section id="typing" class="tab-panel">
-    <p class="hint">Napiš výslovnost latinkou a potvrď Enterem. Aktivní vybavování si pamatuješ líp než klikání z možností.</p>
+    <p class="hint" data-i18n="typ.hint">Napiš výslovnost latinkou a potvrď Enterem. Aktivní vybavování si pamatuješ líp než klikání z možností.</p>
     <div class="setup-group">
-      <label>Co procvičovat</label>
+      <label data-i18n="typ.what">Co procvičovat</label>
       <div class="chip-group" id="typingCategoryChips">
         <button class="chip active" data-cat="hiragana">Hiragana</button>
         <button class="chip" data-cat="katakana">Katakana</button>
-        <button class="chip" data-cat="vocab">Slovíčka</button>
-        <button class="chip" data-cat="weak">Slabá místa</button>
+        <button class="chip" data-cat="vocab" data-i18n="cat.vocab">Slovíčka</button>
+        <button class="chip" data-cat="weak" data-i18n="cat.weak">Slabá místa</button>
       </div>
     </div>
     <div class="setup-group" id="typingRowsGroup">
       <div class="rows-summary">
-        <span class="rows-title">Řady</span>
+        <span class="rows-title" data-i18n="common.rows">Řady</span>
         <span id="typingRowsSummary"></span>
-        <button type="button" class="chip" id="typingRowsToggle" aria-expanded="false" aria-controls="typingRowChips">Změnit</button>
+        <button type="button" class="chip" id="typingRowsToggle" aria-expanded="false" aria-controls="typingRowChips" data-i18n="typ.change">Změnit</button>
       </div>
       <div class="chip-group row-chips" id="typingRowChips" hidden></div>
     </div>
@@ -264,37 +268,37 @@
       <div class="typing-prompt" id="typingPrompt">?</div>
       <div class="typing-sub" id="typingSub"></div>
       <input type="text" id="typingInput" class="typing-input" autocomplete="off"
-             autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="např. shi">
+             autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="např. shi" data-i18n-placeholder="typ.placeholder">
       <div class="typing-feedback" id="typingFeedback"></div>
       <div class="typing-actions">
-        <button id="typingCheck" class="primary-btn">Zkontrolovat</button>
-        <button id="typingSkip" class="secondary-btn">Přeskočit</button>
-        <button id="typingRetry" class="secondary-btn" hidden>Zkusit znovu</button>
-        <button id="typingNext" class="primary-btn" hidden>Dál</button>
+        <button id="typingCheck" class="primary-btn" data-i18n="common.check">Zkontrolovat</button>
+        <button id="typingSkip" class="secondary-btn" data-i18n="typ.skip">Přeskočit</button>
+        <button id="typingRetry" class="secondary-btn" hidden data-i18n="common.retry">Zkusit znovu</button>
+        <button id="typingNext" class="primary-btn" hidden data-i18n="common.next">Dál</button>
       </div>
     </div>
   </section>
 
   <section id="progress" class="tab-panel">
-    <h2>Tvůj pokrok</h2>
-    <p class="hint">Podle odpovědí v Kvízu, Psaní i Kartičkách; slovo v opakování je aspoň rozpracované. Zvládnuto: aspoň 3 správné odpovědi a nejvýš 1 chybná na 2 správné; u slov stačí i interval opakování 7 a více dní.</p>
+    <h2 data-i18n="prog.title">Tvůj pokrok</h2>
+    <p class="hint" data-i18n="prog.hint">Podle odpovědí v Kvízu, Psaní i Kartičkách; slovo v opakování je aspoň rozpracované. Zvládnuto: aspoň 3 správné odpovědi a nejvýš 1 chybná na 2 správné; u slov stačí i interval opakování 7 a více dní.</p>
     <div id="progressBars" class="progress-bars"></div>
 
-    <h2>Opakování</h2>
-    <p class="hint">Slova v opakování: přidaná tlačítkem „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách.</p>
+    <h2 data-i18n="prog.review">Opakování</h2>
+    <p class="hint" data-i18n="prog.reviewHint">Slova v opakování: přidaná tlačítkem „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách.</p>
     <div id="progressSrs" class="progress-srs"></div>
 
-    <h2>Aktivita</h2>
+    <h2 data-i18n="prog.activity">Aktivita</h2>
     <div id="progressActivity" class="progress-activity"></div>
 
-    <h2>Slabá místa</h2>
+    <h2 data-i18n="cat.weak">Slabá místa</h2>
     <div id="progressWeak" class="progress-weak"></div>
 
-    <h2>Záloha</h2>
-    <p class="hint">Pokrok je uložený jen v tomto prohlížeči.</p>
+    <h2 data-i18n="prog.backup">Záloha</h2>
+    <p class="hint" data-i18n="prog.backupHint">Pokrok je uložený jen v tomto prohlížeči.</p>
     <div class="backup-actions">
-      <button type="button" id="backupDownload" class="secondary-btn">Stáhnout zálohu</button>
-      <button type="button" id="backupRestore" class="secondary-btn">Obnovit ze zálohy</button>
+      <button type="button" id="backupDownload" class="secondary-btn" data-i18n="prog.download">Stáhnout zálohu</button>
+      <button type="button" id="backupRestore" class="secondary-btn" data-i18n="prog.restore">Obnovit ze zálohy</button>
       <input type="file" id="backupFile" accept="application/json,.json" hidden>
     </div>
     <p id="backupStatus" class="backup-status" role="status" hidden></p>
@@ -302,30 +306,30 @@
 
   <section id="quiz" class="tab-panel">
     <div class="quiz-setup" id="quizSetup">
-      <h2>Nastavení kvízu</h2>
+      <h2 data-i18n="quiz.setup">Nastavení kvízu</h2>
       <div class="setup-group">
-        <label>Kategorie znaků</label>
+        <label data-i18n="quiz.categories">Kategorie znaků</label>
         <div class="chip-group" id="categoryChips">
           <button class="chip active" data-cat="hiragana">Hiragana</button>
           <button class="chip" data-cat="katakana">Katakana</button>
-          <button class="chip" data-cat="vocab">Slovíčka</button>
+          <button class="chip" data-cat="vocab" data-i18n="cat.vocab">Slovíčka</button>
         </div>
       </div>
       <div class="setup-group" id="quizRowsGroup">
-        <label>Řady</label>
+        <label data-i18n="common.rows">Řady</label>
         <div class="chip-group row-chips" id="quizRowChips"></div>
       </div>
       <div class="setup-group">
-        <label>Směr</label>
+        <label data-i18n="quiz.direction">Směr</label>
         <div class="chip-group" id="directionChips">
-          <button class="chip active" data-dir="char2romaji">Znak → výslovnost</button>
-          <button class="chip" data-dir="romaji2char">Výslovnost → znak</button>
-          <button class="chip" data-dir="audio2char">Poslech → znak</button>
+          <button class="chip active" data-dir="char2romaji" data-i18n="dir.kana.char2romaji">Znak → výslovnost</button>
+          <button class="chip" data-dir="romaji2char" data-i18n="dir.kana.romaji2char">Výslovnost → znak</button>
+          <button class="chip" data-dir="audio2char" data-i18n="dir.kana.audio2char">Poslech → znak</button>
         </div>
         <p class="hint" id="audioDirectionHint" hidden></p>
       </div>
-      <button id="startQuiz" class="primary-btn">Spustit kvíz</button>
-      <p class="hint builder-hint">Kvíz se přizpůsobuje — znaky, ve kterých chybuješ, se objevují častěji.</p>
+      <button id="startQuiz" class="primary-btn" data-i18n="quiz.start">Spustit kvíz</button>
+      <p class="hint builder-hint" data-i18n="quiz.adaptive">Kvíz se přizpůsobuje — znaky, ve kterých chybuješ, se objevují častěji.</p>
       <div id="weakSpots" class="weak-spots"></div>
     </div>
 
@@ -337,27 +341,28 @@
       <div class="quiz-card">
         <div class="quiz-prompt" id="quizPrompt">?</div>
         <div class="quiz-options" id="quizOptions"></div>
-        <button id="quizNext" class="primary-btn quiz-next-btn" hidden>Dál</button>
+        <button id="quizNext" class="primary-btn quiz-next-btn" hidden data-i18n="common.next">Dál</button>
       </div>
-      <button id="quitQuiz" class="secondary-btn">Ukončit kvíz</button>
+      <button id="quitQuiz" class="secondary-btn" data-i18n="quiz.quit">Ukončit kvíz</button>
     </div>
 
     <div class="quiz-result" id="quizResult" hidden>
-      <h2>Výsledek</h2>
+      <h2 data-i18n="quiz.result">Výsledek</h2>
       <p id="resultText"></p>
       <div class="quiz-mistakes" id="quizMistakes" hidden>
-        <h3>Chyby</h3>
+        <h3 data-i18n="quiz.mistakes">Chyby</h3>
         <ul class="quiz-mistake-list" id="quizMistakeList"></ul>
-        <button id="practiceMistakes" class="primary-btn">Procvičit chyby</button>
+        <button id="practiceMistakes" class="primary-btn" data-i18n="quiz.practiseMistakes">Procvičit chyby</button>
       </div>
       <div class="quiz-result-actions">
-        <button id="retryQuiz" class="primary-btn">Zkusit znovu</button>
-        <button id="quizSettings" class="secondary-btn">Nastavení</button>
+        <button id="retryQuiz" class="primary-btn" data-i18n="common.retry">Zkusit znovu</button>
+        <button id="quizSettings" class="secondary-btn" data-i18n="quiz.settings">Nastavení</button>
       </div>
     </div>
   </section>
 </main>
 
+<script src="i18n.js?v=11"></script>
 <script src="data.js?v=11"></script>
 <script src="app.js?v=11"></script>
 </body>

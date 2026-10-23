@@ -3,6 +3,7 @@ const APP_SHELL = [
   "./",
   "index.html",
   "style.css?v=11",
+  "i18n.js?v=11",
   "data.js?v=11",
   "app.js?v=11",
   "manifest.json",

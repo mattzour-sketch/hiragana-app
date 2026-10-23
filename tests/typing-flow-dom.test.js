@@ -13,6 +13,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const appSrc = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+// Texty (t) z i18n.js; falešný localStorage nemá jazyk, takže čeština.
+const i18nSrc = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
 const grab = (re, what) => {
   const m = appSrc.match(re);
   if (!m) throw new Error("Nenalezeno v app.js: " + what);
@@ -67,6 +69,7 @@ function makeTyping(items, initialStore = {}) {
     "checkTypingAnswer", "retryTypingQuestion", "nextTypingQuestion", "typingSettingsKey", "startTypingRound",
   ];
   eval(
+    i18nSrc + "\n" +
     grab(/^const KANA_STATS_KEY = .*$/m, "KANA_STATS_KEY") + "\n" +
     grab(/^const SRS_KEY = .*$/m, "SRS_KEY") + "\n" +
     grab(/^const SRS_INTERVALS_MS = \[[\s\S]*?^\];/m, "SRS_INTERVALS_MS") + "\n" +

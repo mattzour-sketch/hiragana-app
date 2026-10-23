@@ -36,6 +36,34 @@ themeToggle.addEventListener("click", () => {
   applyTheme(current === "dark" ? "light" : "dark");
 });
 
+// --- Language ---
+// index.html carries the Czech texts; elements with data-i18n* get theirs
+// from i18n.js. Everything else is rendered by app.js through t().
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  document.title = t("app.title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll(".lang-btn").forEach(btn =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang)));
+}
+applyStaticTexts();
+// Texts are rendered all over the app (rounds in progress, feedback lines),
+// so a switch reloads the page rather than re-rendering every tab; the open
+// tab is reopened at the end of this file.
+const RETURN_TAB_KEY = "hiragana-return-tab";
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.lang === lang) return;
+    localStorage.setItem(LANG_KEY, btn.dataset.lang);
+    sessionStorage.setItem(RETURN_TAB_KEY, document.querySelector(".tab-btn.active").dataset.tab);
+    location.reload();
+  });
+});
+
 // --- Tabs ---
 // Also called from in-app links (word of the day ↔ flashcards).
 function showTab(id) {
@@ -162,7 +190,7 @@ const soundToggle = document.getElementById("soundToggle");
 function renderSoundToggle() {
   soundToggle.textContent = soundOn ? "🔊" : "🔇";
   soundToggle.setAttribute("aria-pressed", String(soundOn));
-  soundToggle.title = soundOn ? "Vypnout zvuk" : "Zapnout zvuk";
+  soundToggle.title = t(soundOn ? "top.soundOff" : "top.soundOn");
 }
 soundToggle.addEventListener("click", () => {
   soundOn = !soundOn;
@@ -310,11 +338,10 @@ function longTermCardCount() {
 }
 function formatInterval(ms) {
   const minutes = Math.round(ms / 60000);
-  if (minutes < 60) return `${Math.max(1, minutes)} min`;
+  if (minutes < 60) return t("interval.min", { n: Math.max(1, minutes) });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h`;
-  const days = Math.round(hours / 24);
-  return days === 1 ? "1 den" : days < 5 ? `${days} dny` : `${days} dní`;
+  if (hours < 24) return t("interval.hours", { n: hours });
+  return t("interval.days", { n: Math.round(hours / 24) });
 }
 
 // Daily answer counts, used by the progress dashboard, keyed by the local
@@ -426,8 +453,8 @@ function renderSentences() {
       <div class="sentence-top">
         <span class="sentence-text">${segmentsToHtml(segments)}</span>
         <div class="sentence-actions">
-          <button class="speak-btn" title="Přehrát">🔊</button>
-          <button class="reveal-btn">Ukázat čtení a překlad</button>
+          <button class="speak-btn" title="${t("common.play")}">🔊</button>
+          <button class="reveal-btn">${t("common.showReading")}</button>
         </div>
       </div>
       <div class="sentence-reveal">
@@ -439,7 +466,7 @@ function renderSentences() {
     const revealBox = card.querySelector(".sentence-reveal");
     revealBtn.addEventListener("click", () => {
       const isVisible = revealBox.classList.toggle("visible");
-      revealBtn.textContent = isVisible ? "Skrýt" : "Ukázat čtení a překlad";
+      revealBtn.textContent = t(isVisible ? "common.hide" : "common.showReading");
     });
     card.querySelector(".speak-btn").addEventListener("click", () => speak(plainText));
     container.appendChild(card);
@@ -468,11 +495,28 @@ let flashcardRevealed = false;
 // only (no localStorage), so a page reload resets it.
 let flashcardExampleRevealed = false;
 
+// The card's meaning in the UI language: Czech where the card has one.
+function cardMeaning(card) {
+  return lang === "cs" && card.czech ? card.czech : card.english;
+}
+// Usage note in the UI language (English notes are `noteEn`).
+function noteText(card) {
+  return lang === "cs" ? card.note : card.noteEn;
+}
+// Meaning on the flashcard back and in the word of the day (`cls` = class
+// prefix): the meaning in the UI language, plus the English one in grey when
+// the main one is Czech.
+function meaningHtml(card, cls) {
+  const meaning = cardMeaning(card);
+  const english = meaning !== card.english ? `<div class="${cls}-english">${card.english}</div>` : "";
+  return `<div class="${cls}-meanings"><div class="${cls}-meaning">${meaning}</div>${english}</div>`;
+}
+
 // Reading + meaning shown when a word in the example sentence is clicked.
 // Priority: target word (hl) → gloss from the card; particle → PARTICLE_GLOSS;
 // otherwise the token's manual `g`; else not clickable.
 function glossForToken(seg, card) {
-  if (seg.hl) return { romaji: card.romaji, text: card.czech || card.english };
+  if (seg.hl) return { romaji: card.romaji, text: cardMeaning(card) };
   if (PARTICLE_GLOSS[seg.t]) return PARTICLE_GLOSS[seg.t];
   if (seg.g) return seg.g;
   return null;
@@ -552,7 +596,7 @@ function refreshDueCount() {
 
 function renderFlashcard() {
   refreshDueCount();
-  flashcardKnownEl.textContent = `Dlouhodobě: ${longTermCardCount()} / ${FLASHCARDS.length}`;
+  flashcardKnownEl.textContent = t("fc.longTerm", { n: longTermCardCount(), total: FLASHCARDS.length });
 
   const empty = flashcardOrder.length === 0;
   flashcardEmptyEl.hidden = !empty;
@@ -565,20 +609,20 @@ function renderFlashcard() {
     const remaining = dueCardIndices().length;
     flashcardGoWordEl.hidden = true;
     if (remaining > 0) {
-      flashcardEmptyTitleEl.textContent = "Dávka hotová";
-      flashcardEmptySubEl.textContent = `Zbývá ještě ${remaining} karet k opakování.`;
+      flashcardEmptyTitleEl.textContent = t("fc.batchDone");
+      flashcardEmptySubEl.textContent = t("fc.remaining", { n: remaining });
       flashcardNextBatchEl.hidden = false;
     } else if (introducedCount() === 0) {
-      flashcardEmptyTitleEl.textContent = "Opakování je prázdné";
-      flashcardEmptySubEl.textContent = "Slova do opakování přidáš ve Slově dne.";
+      flashcardEmptyTitleEl.textContent = t("fc.reviewEmpty");
+      flashcardEmptySubEl.textContent = t("fc.addInWod");
       flashcardNextBatchEl.hidden = true;
       flashcardGoWordEl.hidden = false;
     } else {
       const next = nextDueTime();
-      flashcardEmptyTitleEl.textContent = "Nic k opakování";
+      flashcardEmptyTitleEl.textContent = t("fc.nothingDue");
       flashcardEmptySubEl.textContent = next
-        ? `Další karta bude připravená za ${formatInterval(next - Date.now())}.`
-        : "Přepni na „Všechny karty“ a projdi si je znovu.";
+        ? t("fc.nextIn", { time: formatInterval(next - Date.now()) })
+        : t("fc.switchToAll");
       flashcardNextBatchEl.hidden = true;
       // Review is done, but new words can still be added from the word of the day.
       flashcardGoWordEl.hidden = firstUnintroducedIndex(FLASHCARDS, loadSrs()) === -1;
@@ -595,7 +639,7 @@ function renderFlashcard() {
     : `<div class="flashcard-front-text">${card.english}</div>`;
   flashcardFrontEl.innerHTML = `
     ${frontMain}
-    <div class="flashcard-hint-text">Klikni pro otočení</div>
+    <div class="flashcard-hint-text">${t("fc.flipHint")}</div>
   `;
   // The example block is only rendered for cards that have one, so the app keeps
   // working while sentences are being filled in batch by batch.
@@ -604,25 +648,24 @@ function renderFlashcard() {
     <div class="flashcard-example">
       <div class="flashcard-example-actions">
         <button type="button" class="reveal-btn fc-example-reveal">${
-          flashcardExampleRevealed ? "Skrýt větu" : "Ukázat větu"}</button>
+          t(flashcardExampleRevealed ? "fc.hideSentence" : "fc.showSentence")}</button>
       </div>
       <div class="sentence-reveal fc-example-reveal-box${flashcardExampleRevealed ? " visible" : ""}">
         <div class="flashcard-example-line">
           <span class="flashcard-example-jp">${exampleSegmentsToHtml(ex, card)}</span>
-          <button type="button" class="speak-btn fc-example-speak" title="Přehrát větu">🔊</button>
+          <button type="button" class="speak-btn fc-example-speak" title="${t("common.playSentence")}">🔊</button>
         </div>
         <div class="sentence-romaji">${ex.romaji}</div>
         <div class="sentence-translation">${ex.english}</div>
-        <div class="flashcard-example-note">tučně = hledané slovo (může být i v jiném tvaru)</div>
+        <div class="flashcard-example-note">${t("fc.boldNote")}</div>
         <div class="flashcard-gloss-bar" hidden></div>
       </div>
     </div>` : "";
   flashcardBackEl.innerHTML = `
     <div class="flashcard-word">${segmentsToHtml(card.segments)}</div>
     <div class="flashcard-romaji">${card.romaji}</div>
-    ${card.czech ? `<div class="flashcard-czech">${card.czech}</div>` : ""}
-    <div class="flashcard-english">${card.english}</div>
-    ${card.note ? `<div class="flashcard-note">${card.note}</div>` : ""}
+    ${meaningHtml(card, "flashcard")}
+    ${noteText(card) ? `<div class="flashcard-note">${noteText(card)}</div>` : ""}
     ${exampleHtml}`;
 
   // innerHTML is rebuilt on every render, so listeners are (re)bound to the fresh
@@ -634,7 +677,7 @@ function renderFlashcard() {
     revealBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       flashcardExampleRevealed = revealBox.classList.toggle("visible");
-      revealBtn.textContent = flashcardExampleRevealed ? "Skrýt větu" : "Ukázat větu";
+      revealBtn.textContent = t(flashcardExampleRevealed ? "fc.hideSentence" : "fc.showSentence");
       if (!flashcardExampleRevealed) hideGloss(flashcardBackEl);
     });
     flashcardBackEl.querySelector(".fc-example-speak").addEventListener("click", (e) => {
@@ -730,8 +773,8 @@ function answerFlashcard(correct) {
   updateKanaStat(key, correct);
   const entry = scheduleSrs(key, correct);
   srsHintEl.textContent = correct
-    ? `✓ ${key} — příští opakování za ${formatInterval(SRS_INTERVALS_MS[entry.box])}`
-    : `✗ ${key} — vrátí se za ${formatInterval(SRS_INTERVALS_MS[0])}`;
+    ? t("fc.answeredYes", { word: key, time: formatInterval(SRS_INTERVALS_MS[entry.box]) })
+    : t("fc.answeredNo", { word: key, time: formatInterval(SRS_INTERVALS_MS[0]) });
 
   if (flashcardMode === "review") {
     // The card is scheduled now, so it leaves this session's deck.
@@ -843,8 +886,8 @@ function wodSentenceHtml(ex, card, i) {
       <div class="sentence-top">
         <span class="sentence-text">${exampleSegmentsToHtml(ex, card)}</span>
         <div class="sentence-actions">
-          <button type="button" class="speak-btn" data-action="speak-sentence" title="Přehrát větu">🔊</button>
-          <button type="button" class="reveal-btn" data-action="reveal">Ukázat čtení a překlad</button>
+          <button type="button" class="speak-btn" data-action="speak-sentence" title="${t("common.playSentence")}">🔊</button>
+          <button type="button" class="reveal-btn" data-action="reveal">${t("common.showReading")}</button>
         </div>
       </div>
       <div class="flashcard-gloss-bar" hidden></div>
@@ -862,7 +905,7 @@ function renderWordOfDay(justLearned = false) {
   if (state) saveWordOfDayState(state);
 
   const learnedHtml = justLearned
-    ? `<p class="wod-learned-note">Zopakuješ za ${formatInterval(SRS_INTERVALS_MS[0])} v Kartičkách.</p>`
+    ? `<p class="wod-learned-note">${t("wod.learnedNote", { time: formatInterval(SRS_INTERVALS_MS[0]) })}</p>`
     : "";
   const cardIndex = state
     ? FLASHCARDS.findIndex(card => segmentsToPlainText(card.segments) === state.key)
@@ -875,9 +918,9 @@ function renderWordOfDay(justLearned = false) {
     wodCardIndex = -1;
     wodContentEl.innerHTML = `
       <div class="flashcard-empty">
-        <p class="flashcard-empty-title">Všechna slova jsou v opakování</p>
+        <p class="flashcard-empty-title">${t("wod.allInReview")}</p>
         ${learnedHtml}
-        <button type="button" class="primary-btn" data-action="review">Kartičky</button>
+        <button type="button" class="primary-btn" data-action="review">${t("tab.flashcards")}</button>
       </div>`;
     return;
   }
@@ -886,28 +929,27 @@ function renderWordOfDay(justLearned = false) {
   const card = FLASHCARDS[cardIndex];
   const due = dueCardIndices().length;
   const reviewHtml = due > 0
-    ? `<button type="button" class="wod-review-link" data-action="review">K opakování: ${due} → Kartičky</button>`
+    ? `<button type="button" class="wod-review-link" data-action="review">${t("wod.toReview", { n: due })}</button>`
     : "";
   // Stacked, not side by side: the status takes the spot where "Naučeno" was and
   // "Další slovo" sits below it, so a double tap on "Naučeno" can't land on it.
   const actionHtml = introduced
-    ? `<p class="wod-status">V opakování</p>
+    ? `<p class="wod-status">${t("wod.inReview")}</p>
        ${learnedHtml}
-       <button type="button" class="secondary-btn" data-action="next">Další slovo</button>`
-    : `<button type="button" class="primary-btn" data-action="learn">Naučeno</button>`;
+       <button type="button" class="secondary-btn" data-action="next">${t("wod.nextWord")}</button>`
+    : `<button type="button" class="primary-btn" data-action="learn">${t("wod.learned")}</button>`;
   const n = state.n || 1;
-  const ordinal = n === 1 ? "Dnešní slovo" : `${n}. slovo dnes`;
+  const ordinal = n === 1 ? t("wod.today") : t("wod.nth", { n });
   wodContentEl.innerHTML = `
-    <p class="hint">Klepni na podtržené slovo a uvidíš jeho význam.</p>
+    <p class="hint">${t("wod.hint")}</p>
     ${reviewHtml}
     <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}</p>
     <div class="wod-head">
       <div class="wod-word">${segmentsToHtml(card.segments)}</div>
       <div class="wod-romaji">${card.romaji}</div>
-      ${card.czech ? `<div class="wod-czech">${card.czech}</div>` : ""}
-      <div class="wod-english">${card.english}</div>
-      <button type="button" class="speak-btn" data-action="speak-word" title="Přehrát slovo">🔊</button>
-      ${card.note ? `<p class="wod-note">${card.note}</p>` : ""}
+      ${meaningHtml(card, "wod")}
+      <button type="button" class="speak-btn" data-action="speak-word" title="${t("common.playWord")}">🔊</button>
+      ${noteText(card) ? `<p class="wod-note">${noteText(card)}</p>` : ""}
     </div>
     <div class="sentence-list wod-sentences">
       ${sentencesForCard(card).map((ex, i) => wodSentenceHtml(ex, card, i)).join("")}
@@ -965,7 +1007,7 @@ wodContentEl.addEventListener("click", (e) => {
   }
   if (action === "reveal") {
     const visible = sentEl.querySelector(".sentence-reveal").classList.toggle("visible");
-    actionEl.textContent = visible ? "Skrýt" : "Ukázat čtení a překlad";
+    actionEl.textContent = t(visible ? "common.hide" : "common.showReading");
     return;
   }
   // A gloss word toggles its gloss; any other click in the sentence closes it.
@@ -1001,7 +1043,7 @@ function renderConversations() {
 
     const title = document.createElement("h3");
     title.className = "conversation-title";
-    title.textContent = conv.title;
+    title.textContent = localized(conv, "title");
     block.appendChild(title);
 
     const thread = document.createElement("div");
@@ -1046,8 +1088,8 @@ function renderParticles() {
     card.innerHTML = `
       <div class="particle-glyph">${p.particle}</div>
       <div class="particle-body">
-        <div class="particle-reading">${p.reading}</div>
-        <div class="particle-role">${p.role}</div>
+        <div class="particle-reading">${localized(p, "reading")}</div>
+        <div class="particle-role">${localized(p, "role")}</div>
         <div class="particle-example">${p.example[0]} — <b>${p.example[1]}</b><br>${p.example[2]}</div>
       </div>
     `;
@@ -1085,7 +1127,7 @@ function setupBuilderExercise() {
   builderNextBtn.hidden = true;
   builderPromptEl.textContent = exercise.english;
   builderCountEl.textContent = `${builderIndex + 1} / ${BUILDER_SENTENCES.length}`;
-  builderScoreEl.textContent = `Správně: ${builderScore}`;
+  builderScoreEl.textContent = t("common.correctCount", { n: builderScore });
   renderBuilderChips(exercise);
 }
 
@@ -1142,12 +1184,14 @@ function checkBuilderAnswer() {
   builderNextBtn.hidden = false;
   if (correct) {
     builderScore++;
-    builderScoreEl.textContent = `Správně: ${builderScore}`;
-    builderFeedbackEl.textContent = "Správně";
+    builderScoreEl.textContent = t("common.correctCount", { n: builderScore });
+    builderFeedbackEl.textContent = t("bld.correct");
     builderFeedbackEl.className = "builder-feedback correct";
     speak(segmentsToPlainText(exercise.tokens.flat()));
   } else {
-    builderFeedbackEl.innerHTML = `Zkus to příště znovu. Správně: ${segmentsToHtml(exercise.tokens.flat())} <span style="color:var(--text-muted)">(${exercise.romaji})</span>`;
+    builderFeedbackEl.innerHTML = t("bld.wrong", {
+      answer: `${segmentsToHtml(exercise.tokens.flat())} <span style="color:var(--text-muted)">(${exercise.romaji})</span>`,
+    });
     builderFeedbackEl.className = "builder-feedback wrong";
   }
 }
@@ -1349,24 +1393,20 @@ function renderWeakSpots() {
   // The reset sits on its own line below, away from "Procvičit", and asks first:
   // it wipes the whole answer history at once.
   container.innerHTML = `
-    <span class="weak-spots-label">Nejvíc ti dělá potíže:</span>
+    <span class="weak-spots-label">${t("quiz.weakLabel")}</span>
     ${entries.map(([char]) => `<span class="weak-chip">${char}</span>`).join("")}
-    <button id="practiceWeak" class="practice-weak-btn">Procvičit</button>
+    <button id="practiceWeak" class="practice-weak-btn">${t("common.practise")}</button>
     <div class="weak-spots-footer">
-      <button id="resetStats" class="reset-stats-btn">Vynulovat statistiky</button>
+      <button id="resetStats" class="reset-stats-btn">${t("quiz.resetStats")}</button>
     </div>
   `;
   document.getElementById("practiceWeak").addEventListener("click", () => startWeakQuiz());
   document.getElementById("resetStats").addEventListener("click", () => {
-    if (!confirm(RESET_STATS_CONFIRM)) return;
+    if (!confirm(t("quiz.resetConfirm"))) return;
     localStorage.removeItem(KANA_STATS_KEY);
     renderWeakSpots();
   });
 }
-const RESET_STATS_CONFIRM =
-  "Vynulovat statistiky?\n\n" +
-  "Smaže se počet správných a chybných odpovědí u všech znaků a slov " +
-  "(slabá místa, výběr otázek, zvládnutí v Pokroku). Opakování v Kartičkách a historie aktivity zůstanou.";
 renderWeakSpots();
 
 document.querySelectorAll("#categoryChips .chip").forEach(chip => {
@@ -1402,13 +1442,9 @@ function updateQuizRows() {
 
 // With Slovíčka the "reading" side is the word's meaning, so the direction
 // chips name what is really asked. Setup never mixes words with kana.
-const DIRECTION_LABELS = {
-  kana: { char2romaji: "Znak → výslovnost", romaji2char: "Výslovnost → znak", audio2char: "Poslech → znak" },
-  vocab: { char2romaji: "Slovo → význam", romaji2char: "Význam → slovo", audio2char: "Poslech → slovo" },
-};
 function updateDirectionLabels() {
-  const labels = DIRECTION_LABELS[selectedCategories.includes("vocab") ? "vocab" : "kana"];
-  document.querySelectorAll("#directionChips .chip").forEach(c => { c.textContent = labels[c.dataset.dir]; });
+  const kind = selectedCategories.includes("vocab") ? "vocab" : "kana";
+  document.querySelectorAll("#directionChips .chip").forEach(c => { c.textContent = t(`dir.${kind}.${c.dataset.dir}`); });
 }
 updateDirectionLabels();
 
@@ -1425,7 +1461,7 @@ document.querySelectorAll("#directionChips .chip").forEach(chip => {
 // (and dropped if chosen) while sound is off or there's no Japanese voice.
 function applyVoiceToQuiz() {
   const noVoice = !("speechSynthesis" in window) || japaneseVoice === false;
-  const reason = noVoice ? "Poslech nejde: zařízení nemá japonský hlas." : !soundOn ? "Poslech nejde: zvuk je vypnutý." : "";
+  const reason = noVoice ? t("quiz.noVoice") : !soundOn ? t("quiz.soundOff") : "";
   const chip = document.querySelector('#directionChips .chip[data-dir="audio2char"]');
   chip.disabled = Boolean(reason);
   chip.title = reason;
@@ -1544,7 +1580,7 @@ function nextQuestion() {
   currentQuestion = quizQueue.pop();
   const [char] = currentQuestion;
   if (selectedDirection === "audio2char") {
-    quizPrompt.innerHTML = `<button class="play-prompt-btn" id="playPromptBtn" title="Přehrát">🔊</button>`;
+    quizPrompt.innerHTML = `<button class="play-prompt-btn" id="playPromptBtn" title="${t("common.play")}">🔊</button>`;
     document.getElementById("playPromptBtn").addEventListener("click", () => speak(char));
     speak(char);
   } else if (selectedDirection === "char2romaji" && isVocabPair(currentQuestion)) {
@@ -1574,7 +1610,7 @@ function handleAnswer(btn, opt) {
   if (isCorrect) {
     btn.classList.add("correct");
     score++;
-    quizScoreEl.textContent = `Skóre: ${score}`;
+    quizScoreEl.textContent = t("quiz.score", { n: score });
   } else {
     btn.classList.add("wrong");
     document.querySelectorAll(".option-btn").forEach(b => {
@@ -1597,7 +1633,7 @@ function finishQuiz() {
   quizPlay.hidden = true;
   quizResult.hidden = false;
   document.getElementById("resultText").textContent =
-    `Skóre ${score} / ${roundLength}`;
+    t("quiz.resultScore", { n: score, total: roundLength });
   // With mistakes, practising them is the main next step; otherwise a new round.
   const hasMistakes = quizMistakes.length > 0;
   quizMistakesEl.hidden = !hasMistakes;
@@ -1614,7 +1650,7 @@ function beginRound(queue) {
   roundLength = queue.length;
   score = 0;
   quizMistakes = [];
-  quizScoreEl.textContent = "Skóre: 0";
+  quizScoreEl.textContent = t("quiz.score", { n: 0 });
   quizSetup.hidden = true;
   quizResult.hidden = true;
   quizPlay.hidden = false;
@@ -1824,7 +1860,7 @@ function renderTypingQuestion() {
 
   if (!typingItem) {
     typingPromptEl.textContent = "—";
-    typingSubEl.textContent = "Žádná slabá místa. Vyber jinou kategorii.";
+    typingSubEl.textContent = t("typ.noWeak");
     typingInputEl.disabled = true;
     return;
   }
@@ -1846,7 +1882,7 @@ function checkTypingAnswer() {
       typingScore++;
       typingStreak++;
     }
-    typingFeedbackEl.textContent = `✓ Správně — ${typingItem.answer}`;
+    typingFeedbackEl.textContent = t("typ.correct", { answer: typingItem.answer });
     typingFeedbackEl.className = "typing-feedback correct";
     speak(typingItem.key);
     setTypingPhase("done");
@@ -1854,13 +1890,13 @@ function checkTypingAnswer() {
   } else {
     typingMissed = true;
     typingStreak = 0;
-    typingFeedbackEl.textContent = `✗ Správně je: ${typingItem.answer}`;
+    typingFeedbackEl.textContent = t("typ.wrong", { answer: typingItem.answer });
     typingFeedbackEl.className = "typing-feedback wrong";
     setTypingPhase("wrong");
     typingNextBtn.focus();
   }
-  typingScoreEl.textContent = `Správně: ${typingScore}`;
-  typingStreakEl.textContent = typingStreak >= 3 ? `${typingStreak} v řadě` : "";
+  typingScoreEl.textContent = t("common.correctCount", { n: typingScore });
+  typingStreakEl.textContent = typingStreak >= 3 ? t("typ.streak", { n: typingStreak }) : "";
 }
 
 // Same question again with an empty field; nothing is recorded yet.
@@ -1889,7 +1925,7 @@ function startTypingRound() {
   typingRoundKey = typingSettingsKey();
   typingScore = 0;
   typingStreak = 0;
-  typingScoreEl.textContent = "Správně: 0";
+  typingScoreEl.textContent = t("common.correctCount", { n: 0 });
   typingStreakEl.textContent = "";
   settleTypingMiss();
   typingItem = null;
@@ -1952,7 +1988,7 @@ typingRowsToggle.addEventListener("click", () => {
   const open = typingRowChips.hidden;
   typingRowChips.hidden = !open;
   typingRowsToggle.setAttribute("aria-expanded", String(open));
-  typingRowsToggle.textContent = open ? "Hotovo" : "Změnit";
+  typingRowsToggle.textContent = t(open ? "typ.done" : "typ.change");
 });
 
 document.querySelectorAll("#typingCategoryChips .chip").forEach(chip => {
@@ -1984,9 +2020,9 @@ function renderProgress() {
   const srs = loadSrs();
 
   const groups = [
-    { label: "Hiragana", keys: HIRAGANA_ALL.map(p => p[0]) },
-    { label: "Katakana", keys: KATAKANA_ALL.map(p => p[0]) },
-    { label: "Slovíčka", keys: FLASHCARDS.map(c => segmentsToPlainText(c.segments)) },
+    { label: t("cat.hiragana"), keys: HIRAGANA_ALL.map(p => p[0]) },
+    { label: t("cat.katakana"), keys: KATAKANA_ALL.map(p => p[0]) },
+    { label: t("cat.vocab"), keys: FLASHCARDS.map(c => segmentsToPlainText(c.segments)) },
   ];
 
   document.getElementById("progressBars").innerHTML = groups.map(group => {
@@ -2010,7 +2046,7 @@ function renderProgress() {
           <div class="progress-fill mastered" style="width:${masteredPct}%"></div>
           <div class="progress-fill learning" style="width:${learningPct}%"></div>
         </div>
-        <div class="progress-legend">${mastered} zvládnuto · ${learning} rozpracováno · ${total - mastered - learning} nezačato</div>
+        <div class="progress-legend">${t("prog.legend", { mastered, learning, notStarted: total - mastered - learning })}</div>
       </div>
     `;
   }).join("");
@@ -2022,19 +2058,19 @@ function renderProgress() {
   document.getElementById("progressSrs").innerHTML = `
     <div class="srs-stat">
       <span class="srs-stat-value">${due}</span>
-      <span class="srs-stat-label">karet k opakování</span>
+      <span class="srs-stat-label">${t("prog.due")}</span>
     </div>
     <div class="srs-stat">
       <span class="srs-stat-value">${scheduled}</span>
-      <span class="srs-stat-label">naplánováno na později</span>
+      <span class="srs-stat-label">${t("prog.scheduled")}</span>
     </div>
     <div class="srs-stat">
       <span class="srs-stat-value">${next ? formatInterval(next - Date.now()) : "—"}</span>
-      <span class="srs-stat-label">další opakování</span>
+      <span class="srs-stat-label">${t("prog.nextReview")}</span>
     </div>
     <div class="srs-stat">
       <span class="srs-stat-value">${introduced} / ${FLASHCARDS.length}</span>
-      <span class="srs-stat-label">v opakování</span>
+      <span class="srs-stat-label">${t("prog.inReview")}</span>
     </div>
   `;
 
@@ -2042,7 +2078,7 @@ function renderProgress() {
   const days = lastLocalDays(new Date(), 7).map(({ key, weekday }) => ({
     key,
     count: activity[key] || 0,
-    label: ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"][weekday],
+    label: t("prog.weekdays")[weekday],
   }));
   const max = Math.max(1, ...days.map(d => d.count));
   const weekTotal = days.reduce((sum, d) => sum + d.count, 0);
@@ -2051,13 +2087,13 @@ function renderProgress() {
       ${days.map(d => `
         <div class="activity-day">
           <div class="activity-bar-wrap">
-            <div class="activity-bar" style="height:${(d.count / max) * 100}%" title="${d.count} odpovědí"></div>
+            <div class="activity-bar" style="height:${(d.count / max) * 100}%" title="${t("prog.answers", { n: d.count })}"></div>
           </div>
           <span class="activity-label">${d.label}</span>
         </div>
       `).join("")}
     </div>
-    <p class="activity-summary">Dnes: <strong>${days[days.length - 1].count}</strong> odpovědí · za posledních 7 dní: <strong>${weekTotal}</strong></p>
+    <p class="activity-summary">${t("prog.activitySummary", { today: days[days.length - 1].count, week: weekTotal })}</p>
   `;
 
   const weak = Object.entries(stats)
@@ -2065,11 +2101,11 @@ function renderProgress() {
     .sort((a, b) => kanaWeight(b[0], stats) - kanaWeight(a[0], stats))
     .slice(0, 12);
   document.getElementById("progressWeak").innerHTML = weak.length === 0
-    ? `<p class="hint">Zatím žádné chyby.</p>`
+    ? `<p class="hint">${t("prog.noMistakes")}</p>`
     : `<div class="weak-spots">${weak.map(([key, s]) =>
-        `<span class="weak-chip" title="${s.correct} správně / ${s.wrong} chybně">${key} <span class="weak-count">${s.wrong}×</span></span>`
+        `<span class="weak-chip" title="${t("prog.weakTitle", { correct: s.correct, wrong: s.wrong })}">${key} <span class="weak-count">${s.wrong}×</span></span>`
       ).join("")}</div>
-      <button type="button" class="practice-weak-btn" data-action="practice-weak">Procvičit</button>`;
+      <button type="button" class="practice-weak-btn" data-action="practice-weak">${t("common.practise")}</button>`;
 }
 
 // Same round as "Procvičit" under the quiz setup: the weak spots in Kvíz.
@@ -2085,9 +2121,6 @@ document.getElementById("progressWeak").addEventListener("click", (e) => {
 const BACKUP_APP = "hiragana-app";
 const BACKUP_VERSION = 1;
 const BACKUP_KEYS = [KANA_STATS_KEY, SRS_KEY, ACTIVITY_KEY, WOD_KEY];
-const BACKUP_INVALID = "Soubor není záloha této aplikace.";
-const RESTORE_CONFIRM =
-  "Obnovit ze zálohy?\n\nSoučasný pokrok se nahradí pokrokem ze souboru.";
 
 const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -2129,7 +2162,7 @@ document.getElementById("backupDownload").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `hiragana-zaloha-${localDateKey(now)}.json`;
+  link.download = `${t("prog.backupFile")}-${localDateKey(now)}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
   backupStatusEl.hidden = true;
@@ -2143,11 +2176,11 @@ backupFileEl.addEventListener("change", async () => {
   if (!file) return;
   const data = parseBackup(await file.text());
   if (!data) {
-    backupStatusEl.textContent = BACKUP_INVALID;
+    backupStatusEl.textContent = t("prog.backupInvalid");
     backupStatusEl.hidden = false;
     return;
   }
-  if (!confirm(RESTORE_CONFIRM)) return;
+  if (!confirm(t("prog.restoreConfirm"))) return;
   BACKUP_KEYS.forEach(key => {
     if (key in data) localStorage.setItem(key, JSON.stringify(data[key]));
     else localStorage.removeItem(key);
@@ -2158,3 +2191,9 @@ backupFileEl.addEventListener("change", async () => {
 
 renderProgress();
 startTypingRound();
+
+const returnTab = sessionStorage.getItem(RETURN_TAB_KEY);
+if (returnTab) {
+  sessionStorage.removeItem(RETURN_TAB_KEY);
+  showTab(returnTab);
+}

@@ -193,7 +193,7 @@ const SENTENCES = [
 // Each conversation: { title, lines: [{ speaker: "A"|"B", segments, romaji, english }] }
 const CONVERSATIONS = [
   {
-    title: "Pozdrav",
+    title: "Pozdrav", titleEn: "Greeting",
     lines: [
       { speaker: "A", segments: [{ t: "こんにちは。" }],
         romaji: "konnichiwa.", english: "Hello." },
@@ -206,7 +206,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Seznámení",
+    title: "Seznámení", titleEn: "Introductions",
     lines: [
       { speaker: "A", segments: [{ t: "初", f: "はじ" }, { t: "めまして。" }, { t: "私", f: "わたし" }, { t: "は" }, { t: "田中", f: "たなか" }, { t: "です。" }],
         romaji: "hajimemashite. watashi wa tanaka desu.", english: "Nice to meet you. I'm Tanaka." },
@@ -217,7 +217,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "V kavárně",
+    title: "V kavárně", titleEn: "At the coffee shop",
     lines: [
       { speaker: "A", segments: [{ t: "いらっしゃいませ。" }, { t: "何", f: "なに" }, { t: "にしますか。" }],
         romaji: "irasshaimase. nani ni shimasu ka.", english: "Welcome! What would you like?" },
@@ -230,7 +230,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Cesta do knihovny",
+    title: "Cesta do knihovny", titleEn: "The way to the library",
     lines: [
       { speaker: "A", segments: [{ t: "すみません、" }, { t: "図書館", f: "としょかん" }, { t: "はどこですか。" }],
         romaji: "sumimasen, toshokan wa doko desu ka.", english: "Excuse me, where is the library?" },
@@ -243,7 +243,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Plány na víkend",
+    title: "Plány na víkend", titleEn: "Weekend plans",
     lines: [
       { speaker: "A", segments: [{ t: "週末", f: "しゅうまつ" }, { t: "、" }, { t: "何", f: "なに" }, { t: "をしますか。" }],
         romaji: "shuumatsu, nani o shimasu ka.", english: "What are you doing this weekend?" },
@@ -260,7 +260,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Nákup oblečení",
+    title: "Nákup oblečení", titleEn: "Buying clothes",
     lines: [
       { speaker: "A", segments: [{ t: "何", f: "なに" }, { t: "をさがしていますか。" }],
         romaji: "nani o sagashite imasu ka.", english: "What are you looking for?" },
@@ -275,7 +275,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Telefonát",
+    title: "Telefonát", titleEn: "A phone call",
     lines: [
       { speaker: "A", segments: [{ t: "もしもし、" }, { t: "田中", f: "たなか" }, { t: "です。" }, { t: "今", f: "いま" }, { t: "、" }, { t: "大丈夫", f: "だいじょうぶ" }, { t: "ですか。" }],
         romaji: "moshi moshi, tanaka desu. ima, daijoubu desu ka.", english: "Hello, this is Tanaka. Is now a good time?" },
@@ -288,7 +288,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "V restauraci",
+    title: "V restauraci", titleEn: "At the restaurant",
     lines: [
       { speaker: "A", segments: [{ t: "何", f: "なに" }, { t: "を" }, { t: "注文", f: "ちゅうもん" }, { t: "しますか。" }],
         romaji: "nani o chuumon shimasu ka.", english: "What will you order?" },
@@ -303,7 +303,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: "Malá řeč o počasí",
+    title: "Malá řeč o počasí", titleEn: "Small talk about the weather",
     lines: [
       { speaker: "A", segments: [{ t: "今日", f: "きょう" }, { t: "は" }, { t: "寒", f: "さむ" }, { t: "いですね。" }],
         romaji: "kyou wa samui desu ne.", english: "It's cold today, isn't it." },
@@ -2856,49 +2856,58 @@ const PARTICLES = [
   {
     particle: "は",
     reading: "wa (jako téma věty)",
+    readingEn: "wa (as the topic)",
     role: "Označuje TÉMA věty — 'co se týče...'. Čte se jako 'wa', ne 'ha'.",
+    roleEn: "Marks the TOPIC of the sentence — 'as for...'. Read as 'wa', not 'ha'.",
     example: ["わたしは がくせいです", "watashi WA gakusei desu", "I am a student. (as for me, [I am] a student)"]
   },
   {
     particle: "が",
     reading: "ga",
     role: "Označuje PODMĚT, hlavně u nových informací nebo u sloves/pocitů jako 'suki' (mít rád).",
+    roleEn: "Marks the SUBJECT, mainly for new information or with verbs/feelings like 'suki' (to like).",
     example: ["いぬが すきです", "inu GA suki desu", "I like dogs. (dogs are likeable)"]
   },
   {
     particle: "を",
     reading: "o",
     role: "Označuje PŘEDMĚT slovesa — na co/koho směřuje děj. Čte se jako 'o', ne 'wo'.",
+    roleEn: "Marks the OBJECT of the verb — what/whom the action is aimed at. Read as 'o', not 'wo'.",
     example: ["おんがくを ききます", "ongaku O kikimasu", "I listen to music."]
   },
   {
     particle: "に",
     reading: "ni",
     role: "Označuje MÍSTO/ČAS děje, směr nebo cíl ('kam', 'kdy', 'komu').",
+    roleEn: "Marks the PLACE/TIME of an action, a direction or a goal ('where to', 'when', 'to whom').",
     example: ["ここに すわっても いいですか", "koko NI suwattemo ii desu ka", "May I sit here?"]
   },
   {
     particle: "で",
     reading: "de",
     role: "Označuje MÍSTO, kde se děj odehrává, nebo prostředek ('čím').",
+    roleEn: "Marks the PLACE where an action happens, or the means ('with what').",
     example: ["がっこうで べんきょうします", "gakkou DE benkyou shimasu", "I study at school."]
   },
   {
     particle: "の",
     reading: "no",
     role: "Přivlastňovací částice — spojuje dvě podstatná jména jako 'X's Y'.",
+    roleEn: "Possessive particle — links two nouns like 'X's Y'.",
     example: ["わたしの なまえは たなかです", "watashi NO namae wa tanaka desu", "My name is Tanaka."]
   },
   {
     particle: "か",
     reading: "ka",
     role: "Na konci věty mění větu na OTÁZKU.",
+    roleEn: "At the end of a sentence it turns the sentence into a QUESTION.",
     example: ["これは いくらですか", "kore wa ikura desu KA", "How much is this?"]
   },
   {
     particle: "へ",
     reading: "e",
     role: "Označuje SMĚR pohybu ('kam jdu/jedu'). Čte se jako 'e', ne 'he'.",
+    roleEn: "Marks the DIRECTION of movement ('where I'm going'). Read as 'e', not 'he'.",
     example: ["にほんへ いきたいです", "nihon E ikitai desu", "I want to go to Japan."]
   },
 ];

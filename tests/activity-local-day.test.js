@@ -15,6 +15,7 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const appSrc = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const indexSrc = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const i18nSrc = fs.readFileSync(path.join(root, "i18n.js"), "utf8");
 
 const grab = (re, what) => {
   const m = appSrc.match(re);
@@ -108,8 +109,11 @@ test("Kartičky 'Dlouhodobě' počítá jen opakování s intervalem 7+ dní, ne
 test("UI texty: stav slova se SRS záznamem je 'v opakování' (ne zavedeno / v učení)", () => {
   const re = /zaveden|v učení/i;
   assert.doesNotMatch(indexSrc, re);
-  // jen řetězce v app.js, komentáře jsou anglicky
-  const strings = appSrc.match(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g) || [];
-  assert.deepStrictEqual(strings.filter((s) => re.test(s)), []);
-  assert.match(appSrc, /srs-stat-label">v opakování</);
+  // jen řetězce v app.js a i18n.js, komentáře jsou anglicky
+  for (const src of [appSrc, i18nSrc]) {
+    const strings = src.match(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g) || [];
+    assert.deepStrictEqual(strings.filter((s) => re.test(s)), []);
+  }
+  assert.match(appSrc, /srs-stat-label">\$\{t\("prog.inReview"\)\}</);
+  assert.match(i18nSrc, /"prog.inReview": "v opakování"/);
 });
