@@ -1,5 +1,5 @@
 "use strict";
-// Český význam (`czech`) a poznámka k použití (`note`) u karet – zobrazuje je
+// Český význam (`czech`) a poznámka k použití (`note`, anglicky `noteEn`) u karet – zobrazuje je
 // Slovo dne a zadní strana kartičky. Obsah se doplňuje po dávkách v pořadí osnovy.
 // Spustit z adresáře hiragana-app:  node --test
 
@@ -21,14 +21,19 @@ const word = (c) => c.segments.map((s) => s.t).join("");
 
 function validate(c) {
   const errs = [];
-  for (const f of ["czech", "note"]) {
+  for (const f of ["czech", "note", "noteEn"]) {
     if (typeof c[f] !== "string" || !c[f].trim()) { errs.push(`${f} chybí`); continue; }
     if (/[<>&"]/.test(c[f])) errs.push(`${f} obsahuje < > & nebo "`);
     if (c[f] !== c[f].trim()) errs.push(`${f} má mezery na okraji`);
   }
-  if (typeof c.note === "string") {
-    if (c.note.length > NOTE_MAX) errs.push(`note delší než ${NOTE_MAX} znaků`);
-    if (!/\.$/.test(c.note)) errs.push("note nekončí tečkou");
+  for (const f of ["note", "noteEn"]) {
+    if (typeof c[f] !== "string") continue;
+    if (c[f].length > NOTE_MAX) errs.push(`${f} delší než ${NOTE_MAX} znaků`);
+    if (!/\.$/.test(c[f])) errs.push(`${f} nekončí tečkou`);
+  }
+  // Anglická poznámka: latinka jen v ASCII (bez české diakritiky), japonské znaky smí.
+  if (typeof c.noteEn === "string" && /[\u0080-⿿]/.test(c.noteEn)) {
+    errs.push("noteEn má znaky mimo ASCII a japonštinu");
   }
   return errs;
 }
@@ -45,7 +50,7 @@ test("hotové karty mají český význam a poznámku", () => {
 test("další karty mají obě pole platná, nebo žádné", () => {
   const bad = [];
   FLASHCARDS.slice(MEANINGS_DONE_UNTIL).forEach((c, j) => {
-    if (c.czech === undefined && c.note === undefined) return;
+    if (c.czech === undefined && c.note === undefined && c.noteEn === undefined) return;
     const errs = validate(c);
     if (errs.length) bad.push(`#${MEANINGS_DONE_UNTIL + j} ${word(c)}: ${errs.join(", ")}`);
   });
@@ -54,7 +59,10 @@ test("další karty mají obě pole platná, nebo žádné", () => {
 
 test("validátor odhalí chybějící a příliš dlouhou poznámku", () => {
   assert.ok(validate({ czech: "pes" }).includes("note chybí"));
-  assert.ok(validate({ czech: "pes", note: "x".repeat(NOTE_MAX) + "." })
+  assert.ok(validate({ czech: "pes", note: "Pes." }).includes("noteEn chybí"));
+  assert.ok(validate({ czech: "pes", note: "Pes.", noteEn: "Počítá se 匹." })
+    .includes("noteEn má znaky mimo ASCII a japonštinu"));
+  assert.ok(validate({ czech: "pes", note: "x".repeat(NOTE_MAX) + ".", noteEn: "Dog." })
     .includes(`note delší než ${NOTE_MAX} znaků`));
-  assert.deepStrictEqual(validate({ czech: "pes", note: "Počítá se 匹." }), []);
+  assert.deepStrictEqual(validate({ czech: "pes", note: "Počítá se 匹.", noteEn: "Counted with 匹." }), []);
 });

@@ -597,6 +597,7 @@ const BUILDER_SENTENCES = BUILDER_SENTENCES_HANDCRAFTED.concat(generateBuilderSe
 const FLASHCARDS = [
   { emoji: "🐶", segments: [{ t: "犬", f: "いぬ" }], romaji: "inu", english: "dog",
     czech: "pes", note: "Zvířata se počítají 匹 (ひき): 犬が二匹 = dva psi.",
+    noteEn: "Animals are counted with 匹 (ひき): 犬が二匹 = two dogs.",
     example: { segments: [{ t: "犬", f: "いぬ", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "inu ga suki desu", english: "I like dogs." },
     examples: [
       { segments: [{ t: "犬", f: "いぬ", hl: true }, { t: "と" }, { t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "へ" }, { t: "行", f: "い", g: { romaji: "iku", text: "jít", textEn: "go" } }, { t: "きました" }], romaji: "inu to kouen e ikimashita", english: "I went to the park with the dog." },
@@ -604,6 +605,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐱", segments: [{ t: "猫", f: "ねこ" }], romaji: "neko", english: "cat",
     czech: "kočka", note: "子猫 (こねこ) = kotě; 猫舌 (ねこじた) = kdo nesnese horké jídlo.",
+    noteEn: "子猫 (こねこ) = kitten; 猫舌 (ねこじた) = someone who cannot handle hot food.",
     example: { segments: [{ t: "猫", f: "ねこ", hl: true }, { t: "が" }, { t: "かわいいです" }], romaji: "neko ga kawaii desu", english: "The cat is cute." },
     examples: [
       { segments: [{ t: "猫", f: "ねこ", hl: true }, { t: "は" }, { t: "魚", f: "さかな", g: { romaji: "sakana", text: "ryba", textEn: "fish" } }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }], romaji: "neko wa sakana ga suki desu", english: "Cats like fish." },
@@ -611,6 +613,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "📖", segments: [{ t: "本", f: "ほん" }], romaji: "hon", english: "book",
     czech: "kniha", note: "Stejný znak je i počítadlo dlouhých předmětů: ペン一本 (いっぽん) = jedno pero.",
+    noteEn: "The same kanji counts long objects: ペン一本 (いっぽん) = one pen.",
     example: { segments: [{ t: "本", f: "ほん", hl: true }, { t: "を" }, { t: "読", f: "よ" }, { t: "みます" }], romaji: "hon o yomimasu", english: "I read a book." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tato", textEn: "this" } }, { t: "本", f: "ほん", hl: true }, { t: "は" }, { t: "いくら", g: { romaji: "ikura", text: "kolik (stojí)", textEn: "how much (price)" } }, { t: "です" }, { t: "か" }], romaji: "kono hon wa ikura desu ka", english: "How much is this book?" },
@@ -618,6 +621,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🏫", segments: [{ t: "学校", f: "がっこう" }], romaji: "gakkou", english: "school",
     czech: "škola", note: "小学校 = základní škola, 高校 (こうこう) = střední škola. Jde se 学校へ / 学校に.",
+    noteEn: "小学校 = elementary school, 高校 (こうこう) = high school. You go 学校へ / 学校に.",
     example: { segments: [{ t: "学校", f: "がっこう", hl: true }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "gakkou e ikimasu", english: "I go to school." },
     examples: [
       { segments: [{ t: "学校", f: "がっこう", hl: true }, { t: "は" }, { t: "八時", f: "はちじ", g: { romaji: "hachiji", text: "osm hodin", textEn: "eight o'clock" } }, { t: "から" }, { t: "です" }], romaji: "gakkou wa hachiji kara desu", english: "School starts at eight o'clock." },
@@ -625,6 +629,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🎓", segments: [{ t: "学生", f: "がくせい" }], romaji: "gakusei", english: "student",
     czech: "student", note: "Hlavně vysokoškolák; žák střední školy je 生徒 (せいと).",
+    noteEn: "Mainly a university student; a high school pupil is 生徒 (せいと).",
     example: { segments: [{ t: "私", f: "わたし", g: { romaji: "watashi", text: "já", textEn: "I" } }, { t: "は" }, { t: "学生", f: "がくせい", hl: true }, { t: "です" }], romaji: "watashi wa gakusei desu", english: "I am a student." },
     examples: [
       { segments: [{ t: "あの", g: { romaji: "ano", text: "tamten", textEn: "that (over there)" } }, { t: "人", f: "ひと", g: { romaji: "hito", text: "člověk", textEn: "person" } }, { t: "は" }, { t: "学生", f: "がくせい", hl: true }, { t: "です" }, { t: "か" }], romaji: "ano hito wa gakusei desu ka", english: "Is that person a student?" },
@@ -632,6 +637,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧑‍🏫", segments: [{ t: "先生", f: "せんせい" }], romaji: "sensei", english: "teacher",
     czech: "učitel; lékař", note: "Slouží i jako oslovení a přípona: 田中先生. O sobě ho neříkáš, učitel je 教師 (きょうし).",
+    noteEn: "Also a title and suffix: 田中先生. Not used about yourself; a teacher by job is 教師 (きょうし).",
     example: { segments: [{ t: "先生", f: "せんせい", hl: true }, { t: "は" }, { t: "やさしいです" }], romaji: "sensei wa yasashii desu", english: "The teacher is kind." },
     examples: [
       { segments: [{ t: "先生", f: "せんせい", hl: true }, { t: "に" }, { t: "質問", f: "しつもん", g: { romaji: "shitsumon", text: "otázka", textEn: "question" } }, { t: "します", g: { romaji: "shimasu", text: "dělat", textEn: "do" } }], romaji: "sensei ni shitsumon shimasu", english: "I ask the teacher a question." },
@@ -639,6 +645,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🎵", segments: [{ t: "音楽", f: "おんがく" }], romaji: "ongaku", english: "music",
     czech: "hudba", note: "Poslouchat hudbu = 音楽を聞く (きく).",
+    noteEn: "To listen to music = 音楽を聞く (きく).",
     example: { segments: [{ t: "音楽", f: "おんがく", hl: true }, { t: "を" }, { t: "聞", f: "き" }, { t: "きます" }], romaji: "ongaku o kikimasu", english: "I listen to music." },
     examples: [
       { segments: [{ t: "どんな", g: { romaji: "donna", text: "jaký", textEn: "what kind of" } }, { t: "音楽", f: "おんがく", hl: true }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }, { t: "か" }], romaji: "donna ongaku ga suki desu ka", english: "What kind of music do you like?" },
@@ -646,6 +653,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "📚", segments: [{ t: "図書館", f: "としょかん" }], romaji: "toshokan", english: "library",
     czech: "knihovna", note: "Knihovna jako instituce; knihovna (nábytek) = 本棚 (ほんだな).",
+    noteEn: "A library as an institution; a bookshelf is 本棚 (ほんだな).",
     example: { segments: [{ t: "図書館", f: "としょかん", hl: true }, { t: "で" }, { t: "本", f: "ほん", g: { romaji: "hon", text: "kniha", textEn: "book" } }, { t: "を" }, { t: "読", f: "よ" }, { t: "みます" }], romaji: "toshokan de hon o yomimasu", english: "I read a book at the library." },
     examples: [
       { segments: [{ t: "図書館", f: "としょかん", hl: true }, { t: "は" }, { t: "どこ", g: { romaji: "doko", text: "kde", textEn: "where" } }, { t: "です" }, { t: "か" }], romaji: "toshokan wa doko desu ka", english: "Where is the library?" },
@@ -653,6 +661,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍣", segments: [{ t: "寿司", f: "すし" }], romaji: "sushi", english: "sushi",
     czech: "suši", note: "Často se píše すし nebo zdvořile お寿司.",
+    noteEn: "Often written すし, or politely お寿司.",
     example: { segments: [{ t: "寿司", f: "すし", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べたいです" }], romaji: "sushi o tabetai desu", english: "I want to eat sushi." },
     examples: [
       { segments: [{ t: "寿司", f: "すし", hl: true }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }, { t: "か" }], romaji: "sushi ga suki desu ka", english: "Do you like sushi?" },
@@ -660,6 +669,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "☕", segments: [{ t: "コーヒー" }], romaji: "koohii", english: "coffee",
     czech: "káva", note: "Slovo z holandštiny psané katakanou; dlouhou samohlásku značí ー.",
+    noteEn: "A Dutch loanword written in katakana; ー marks the long vowel.",
     example: { segments: [{ t: "毎日", f: "まいにち", g: { romaji: "mainichi", text: "každý den", textEn: "every day" } }, { t: "コーヒー", hl: true }, { t: "を" }, { t: "飲", f: "の" }, { t: "みます" }], romaji: "mainichi koohii o nomimasu", english: "I drink coffee every day." },
     examples: [
       { segments: [{ t: "コーヒー", hl: true }, { t: "は" }, { t: "苦", f: "にが", g: { romaji: "nigai", text: "hořký", textEn: "bitter" } }, { t: "いです" }], romaji: "koohii wa nigai desu", english: "Coffee is bitter." },
@@ -667,6 +677,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🌧️", segments: [{ t: "雨", f: "あめ" }], romaji: "ame", english: "rain",
     czech: "déšť", note: "Prší = 雨が降る (ふる); 雨の日 = deštivý den.",
+    noteEn: "It rains = 雨が降る (ふる); 雨の日 = a rainy day.",
     example: { segments: [{ t: "今日", f: "きょう", g: { romaji: "kyou", text: "dnes", textEn: "today" } }, { t: "は" }, { t: "雨", f: "あめ", hl: true }, { t: "です" }], romaji: "kyou wa ame desu", english: "Today it is rainy." },
     examples: [
       { segments: [{ t: "明日", f: "あした", g: { romaji: "ashita", text: "zítra", textEn: "tomorrow" } }, { t: "は" }, { t: "雨", f: "あめ", hl: true }, { t: "が" }, { t: "降", f: "ふ", g: { romaji: "furu", text: "padá (déšť/sníh)", textEn: "falls (rain/snow)" } }, { t: "ります" }, { t: "か" }], romaji: "ashita wa ame ga furimasu ka", english: "Will it rain tomorrow?" },
@@ -674,6 +685,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "💧", segments: [{ t: "水", f: "みず" }], romaji: "mizu", english: "water",
     czech: "voda", note: "Jen studená voda; horká voda je お湯 (おゆ). Zdvořile お水.",
+    noteEn: "Only cold water; hot water is お湯 (おゆ). Politely お水.",
     example: { segments: [{ t: "水", f: "みず", hl: true }, { t: "を" }, { t: "飲", f: "の" }, { t: "みます" }], romaji: "mizu o nomimasu", english: "I drink water." },
     examples: [
       { segments: [{ t: "水", f: "みず", hl: true }, { t: "は" }, { t: "あります", g: { romaji: "arimasu", text: "být (o věci)", textEn: "be (things)" } }, { t: "か" }], romaji: "mizu wa arimasu ka", english: "Is there any water?" },
@@ -681,6 +693,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🌸", segments: [{ t: "花", f: "はな" }], romaji: "hana", english: "flower",
     czech: "květina", note: "Homonymum: 鼻 (はな) = nos. 花見 (はなみ) = jarní pozorování sakur.",
+    noteEn: "Homonym: 鼻 (はな) = nose. 花見 (はなみ) = cherry blossom viewing.",
     example: { segments: [{ t: "花", f: "はな", hl: true }, { t: "が" }, { t: "きれいです" }], romaji: "hana ga kirei desu", english: "The flowers are pretty." },
     examples: [
       { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "に" }, { t: "花", f: "はな", hl: true }, { t: "を" }, { t: "あげました", g: { romaji: "agemashita", text: "dal(a) jsem", textEn: "I gave" } }], romaji: "haha ni hana o agemashita", english: "I gave my mother flowers." },
@@ -688,6 +701,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🚃", segments: [{ t: "電車", f: "でんしゃ" }], romaji: "densha", english: "train",
     czech: "vlak", note: "Běžný (elektrický) vlak. Jet vlakem = 電車で行く, nastoupit = 電車に乗る.",
+    noteEn: "An ordinary (electric) train. Go by train = 電車で行く, get on = 電車に乗る.",
     example: { segments: [{ t: "電車", f: "でんしゃ", hl: true }, { t: "に" }, { t: "乗", f: "の" }, { t: "ります" }], romaji: "densha ni norimasu", english: "I ride the train." },
     examples: [
       { segments: [{ t: "電車", f: "でんしゃ", hl: true }, { t: "で" }, { t: "会社", f: "かいしゃ", g: { romaji: "kaisha", text: "firma / práce", textEn: "company / work" } }, { t: "へ" }, { t: "行", f: "い", g: { romaji: "iku", text: "jít", textEn: "go" } }, { t: "きます" }], romaji: "densha de kaisha e ikimasu", english: "I go to work by train." },
@@ -695,6 +709,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🏠", segments: [{ t: "家", f: "いえ" }], romaji: "ie", english: "house",
     czech: "dům; domov", note: "Čte se i うち = můj domov, rodina: うちに帰る = jít domů.",
+    noteEn: "Also read うち = my home, my family: うちに帰る = go home.",
     example: { segments: [{ t: "家", f: "いえ", hl: true }, { t: "に" }, { t: "帰", f: "かえ" }, { t: "ります" }], romaji: "ie ni kaerimasu", english: "I go home." },
     examples: [
       { segments: [{ t: "私", f: "わたし", g: { romaji: "watashi", text: "já", textEn: "I" } }, { t: "の" }, { t: "家", f: "いえ", hl: true }, { t: "は" }, { t: "小", f: "ちい", g: { romaji: "chiisai", text: "malý", textEn: "small" } }, { t: "さいです" }], romaji: "watashi no ie wa chiisai desu", english: "My house is small." },
@@ -702,6 +717,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🗾", segments: [{ t: "日本", f: "にほん" }], romaji: "nihon", english: "Japan",
     czech: "Japonsko", note: "Čte se i にっぽん. Japonec = 日本人 (にほんじん), japonština = 日本語 (にほんご).",
+    noteEn: "Also read にっぽん. Japanese person = 日本人 (にほんじん), Japanese language = 日本語 (にほんご).",
     example: { segments: [{ t: "日本", f: "にほん", hl: true }, { t: "へ" }, { t: "行", f: "い" }, { t: "きたいです" }], romaji: "nihon e ikitai desu", english: "I want to go to Japan." },
     examples: [
       { segments: [{ t: "日本", f: "にほん", hl: true }, { t: "の" }, { t: "料理", f: "りょうり", g: { romaji: "ryouri", text: "jídlo / kuchyně", textEn: "food / cuisine" } }, { t: "は" }, { t: "おいしいです", g: { romaji: "oishii desu", text: "je chutný", textEn: "is tasty" } }], romaji: "nihon no ryouri wa oishii desu", english: "Japanese food is delicious." },
@@ -711,6 +727,7 @@ const FLASHCARDS = [
   // Animals
   { emoji: "🐦", segments: [{ t: "鳥", f: "とり" }], romaji: "tori", english: "bird",
     czech: "pták", note: "Počítá se 羽 (わ). とり znamená i kuřecí maso (鶏肉 とりにく).",
+    noteEn: "Counted with 羽 (わ). とり also means chicken meat (鶏肉 とりにく).",
     example: { segments: [{ t: "鳥", f: "とり", hl: true }, { t: "が" }, { t: "空", f: "そら", g: { romaji: "sora", text: "nebe", textEn: "sky" } }, { t: "を" }, { t: "飛", f: "と" }, { t: "びます" }], romaji: "tori ga sora o tobimasu", english: "A bird flies in the sky." },
     examples: [
       { segments: [{ t: "あの", g: { romaji: "ano", text: "tamten", textEn: "that (over there)" } }, { t: "鳥", f: "とり", hl: true }, { t: "の" }, { t: "名前", f: "なまえ", g: { romaji: "namae", text: "jméno", textEn: "name" } }, { t: "は" }, { t: "何", f: "なん", g: { romaji: "nan", text: "co", textEn: "what" } }, { t: "です" }, { t: "か" }], romaji: "ano tori no namae wa nan desu ka", english: "What is that bird called?" },
@@ -718,6 +735,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐟", segments: [{ t: "魚", f: "さかな" }], romaji: "sakana", english: "fish",
     czech: "ryba", note: "Jako jídlo zdvořile お魚; 魚屋 (さかなや) = rybárna.",
+    noteEn: "As food, politely お魚; 魚屋 (さかなや) = fish shop.",
     example: { segments: [{ t: "魚", f: "さかな", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "sakana o tabemasu", english: "I eat fish." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "川", f: "かわ", g: { romaji: "kawa", text: "řeka", textEn: "river" } }, { t: "に" }, { t: "魚", f: "さかな", hl: true }, { t: "が" }, { t: "います", g: { romaji: "imasu", text: "být (o živém)", textEn: "be (living things)" } }, { t: "か" }], romaji: "kono kawa ni sakana ga imasu ka", english: "Are there fish in this river?" },
@@ -725,6 +743,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐴", segments: [{ t: "馬", f: "うま" }], romaji: "uma", english: "horse",
     czech: "kůň", note: "Jezdit na koni = 馬に乗る (のる).",
+    noteEn: "To ride a horse = 馬に乗る (のる).",
     example: { segments: [{ t: "馬", f: "うま", hl: true }, { t: "は" }, { t: "速", f: "はや" }, { t: "いです" }], romaji: "uma wa hayai desu", english: "Horses are fast." },
     examples: [
       { segments: [{ t: "馬", f: "うま", hl: true }, { t: "に" }, { t: "乗", f: "の", g: { romaji: "noru", text: "jet / nasednout", textEn: "ride / get on" } }, { t: "りたいです" }], romaji: "uma ni noritai desu", english: "I want to ride a horse." },
@@ -732,6 +751,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐮", segments: [{ t: "牛", f: "うし" }], romaji: "ushi", english: "cow",
     czech: "kráva; tur", note: "Hovězí maso = 牛肉 (ぎゅうにく); 牛乳 (ぎゅうにゅう) = mléko.",
+    noteEn: "Beef = 牛肉 (ぎゅうにく); 牛乳 (ぎゅうにゅう) = milk.",
     example: { segments: [{ t: "牛", f: "うし", hl: true }, { t: "は" }, { t: "大", f: "おお" }, { t: "きいです" }], romaji: "ushi wa ookii desu", english: "Cows are big." },
     examples: [
       { segments: [{ t: "祖父", f: "そふ", g: { romaji: "sofu", text: "(můj) dědeček", textEn: "(my) grandfather" } }, { t: "は" }, { t: "牛", f: "うし", hl: true }, { t: "を" }, { t: "飼", f: "か", g: { romaji: "kau", text: "chovat (zvíře)", textEn: "keep (a pet)" } }, { t: "っています" }], romaji: "sofu wa ushi o katte imasu", english: "My grandfather keeps cows." },
@@ -739,6 +759,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐷", segments: [{ t: "豚", f: "ぶた" }], romaji: "buta", english: "pig",
     czech: "prase", note: "Vepřové maso = 豚肉 (ぶたにく).",
+    noteEn: "Pork = 豚肉 (ぶたにく).",
     example: { segments: [{ t: "豚", f: "ぶた", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "buta ga suki desu", english: "I like pigs." },
     examples: [
       { segments: [{ t: "豚", f: "ぶた", hl: true }, { t: "が" }, { t: "三匹", f: "さんびき", g: { romaji: "sanbiki", text: "tři (zvířata)", textEn: "three (animals)" } }, { t: "います", g: { romaji: "imasu", text: "být (o živém)", textEn: "be (living things)" } }], romaji: "buta ga sanbiki imasu", english: "There are three pigs." },
@@ -746,6 +767,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐑", segments: [{ t: "羊", f: "ひつじ" }], romaji: "hitsuji", english: "sheep",
     czech: "ovce", note: "Jehněčí maso = ラム (z angličtiny lamb).",
+    noteEn: "Lamb (the meat) = ラム, from English.",
     example: { segments: [{ t: "羊", f: "ひつじ", hl: true }, { t: "が" }, { t: "たくさん", g: { romaji: "takusan", text: "hodně", textEn: "a lot / many" } }, { t: "います" }], romaji: "hitsuji ga takusan imasu", english: "There are many sheep." },
     examples: [
       { segments: [{ t: "牧場", f: "ぼくじょう", g: { romaji: "bokujou", text: "farma / pastvina", textEn: "farm / pasture" } }, { t: "に" }, { t: "羊", f: "ひつじ", hl: true }, { t: "は" }, { t: "いませんでした", g: { romaji: "imasen deshita", text: "nebyl(o) tam", textEn: "was not there" } }], romaji: "bokujou ni hitsuji wa imasen deshita", english: "There were no sheep at the farm." },
@@ -753,6 +775,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐰", segments: [{ t: "うさぎ" }], romaji: "usagi", english: "rabbit",
     czech: "králík; zajíc", note: "Japonština je nerozlišuje. Kanji 兎 se píše málo.",
+    noteEn: "Covers both rabbit and hare. The kanji 兎 is rarely written.",
     example: { segments: [{ t: "うさぎ", hl: true }, { t: "が" }, { t: "かわいいです" }], romaji: "usagi ga kawaii desu", english: "The rabbit is cute." },
     examples: [
       { segments: [{ t: "うさぎ", hl: true }, { t: "が" }, { t: "にんじん", g: { romaji: "ninjin", text: "mrkev", textEn: "carrot" } }, { t: "を" }, { t: "食", f: "た", g: { romaji: "taberu", text: "jíst", textEn: "eat" } }, { t: "べています" }], romaji: "usagi ga ninjin o tabete imasu", english: "The rabbit is eating a carrot." },
@@ -760,6 +783,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐻", segments: [{ t: "熊", f: "くま" }], romaji: "kuma", english: "bear",
     czech: "medvěd", note: "Plyšový medvídek = くまのぬいぐるみ.",
+    noteEn: "Teddy bear = くまのぬいぐるみ.",
     example: { segments: [{ t: "熊", f: "くま", hl: true }, { t: "は" }, { t: "怖", f: "こわ" }, { t: "いです" }], romaji: "kuma wa kowai desu", english: "Bears are scary." },
     examples: [
       { segments: [{ t: "山", f: "やま", g: { romaji: "yama", text: "hora", textEn: "mountain" } }, { t: "に" }, { t: "熊", f: "くま", hl: true }, { t: "が" }, { t: "います", g: { romaji: "imasu", text: "být (o živém)", textEn: "be (living things)" } }], romaji: "yama ni kuma ga imasu", english: "There are bears in the mountains." },
@@ -767,6 +791,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐘", segments: [{ t: "象", f: "ぞう" }], romaji: "zou", english: "elephant",
     czech: "slon", note: "Sloní chobot je japonsky nos: 象の鼻 (はな).",
+    noteEn: "An elephant's trunk is called its nose: 象の鼻 (はな).",
     example: { segments: [{ t: "象", f: "ぞう", hl: true }, { t: "は" }, { t: "鼻", f: "はな", g: { romaji: "hana", text: "nos", textEn: "nose" } }, { t: "が" }, { t: "長", f: "なが" }, { t: "いです" }], romaji: "zou wa hana ga nagai desu", english: "Elephants have long noses." },
     examples: [
       { segments: [{ t: "動物園", f: "どうぶつえん", g: { romaji: "doubutsuen", text: "zoo", textEn: "zoo" } }, { t: "に" }, { t: "象", f: "ぞう", hl: true }, { t: "が" }, { t: "います", g: { romaji: "imasu", text: "být (o živém)", textEn: "be (living things)" } }, { t: "か" }], romaji: "doubutsuen ni zou ga imasu ka", english: "Is there an elephant at the zoo?" },
@@ -774,6 +799,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐵", segments: [{ t: "猿", f: "さる" }], romaji: "saru", english: "monkey",
     czech: "opice", note: "Japonská makaka = 日本猿 (にほんざる).",
+    noteEn: "The Japanese macaque = 日本猿 (にほんざる).",
     example: { segments: [{ t: "猿", f: "さる", hl: true }, { t: "は" }, { t: "バナナ", g: { romaji: "banana", text: "banán", textEn: "banana" } }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "saru wa banana o tabemasu", english: "Monkeys eat bananas." },
     examples: [
       { segments: [{ t: "猿", f: "さる", hl: true }, { t: "が" }, { t: "木", f: "き", g: { romaji: "ki", text: "strom", textEn: "tree" } }, { t: "に" }, { t: "登", f: "のぼ", g: { romaji: "noboru", text: "lézt / vylézt", textEn: "climb" } }, { t: "りました" }], romaji: "saru ga ki ni noborimashita", english: "The monkey climbed the tree." },
@@ -781,6 +807,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦊", segments: [{ t: "きつね" }], romaji: "kitsune", english: "fox",
     czech: "liška", note: "V pověstech chytrá a umí měnit podobu; きつねうどん = udon se smaženým tofu.",
+    noteEn: "In folklore clever and shape-shifting; きつねうどん = udon with fried tofu.",
     example: { segments: [{ t: "きつね", hl: true }, { t: "を" }, { t: "見", f: "み" }, { t: "ました" }], romaji: "kitsune o mimashita", english: "I saw a fox." },
     examples: [
       { segments: [{ t: "昨日", f: "きのう", g: { romaji: "kinou", text: "včera", textEn: "yesterday" } }, { t: "、" }, { t: "きつね", hl: true }, { t: "が" }, { t: "庭", f: "にわ", g: { romaji: "niwa", text: "zahrada", textEn: "garden" } }, { t: "に" }, { t: "来", f: "き", g: { romaji: "kuru", text: "přijít", textEn: "come" } }, { t: "ました" }], romaji: "kinou, kitsune ga niwa ni kimashita", english: "Yesterday a fox came into the garden." },
@@ -788,6 +815,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦌", segments: [{ t: "鹿", f: "しか" }], romaji: "shika", english: "deer",
     czech: "jelen; srna", note: "Kanji 鹿 se čte i か: 鹿の子 (かのこ) = kolouch. Známí jsou krotcí jeleni v Naře.",
+    noteEn: "鹿 is also read か: 鹿の子 (かのこ) = fawn. The tame deer of Nara are famous.",
     example: { segments: [{ t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "に" }, { t: "鹿", f: "しか", hl: true }, { t: "が" }, { t: "います" }], romaji: "kouen ni shika ga imasu", english: "There are deer in the park." },
     examples: [
       { segments: [{ t: "奈良", f: "なら", g: { romaji: "nara", text: "Nara (město)", textEn: "Nara (city)" } }, { t: "の" }, { t: "鹿", f: "しか", hl: true }, { t: "は" }, { t: "有名", f: "ゆうめい", g: { romaji: "yuumei", text: "slavný", textEn: "famous" } }, { t: "です" }], romaji: "nara no shika wa yuumei desu", english: "The deer in Nara are famous." },
@@ -795,6 +823,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐍", segments: [{ t: "蛇", f: "へび" }], romaji: "hebi", english: "snake",
     czech: "had", note: "Bojím se hadů = 蛇が怖い (こわい).",
+    noteEn: "I am afraid of snakes = 蛇が怖い (こわい).",
     example: { segments: [{ t: "蛇", f: "へび", hl: true }, { t: "は" }, { t: "怖", f: "こわ" }, { t: "いです" }], romaji: "hebi wa kowai desu", english: "Snakes are scary." },
     examples: [
       { segments: [{ t: "庭", f: "にわ", g: { romaji: "niwa", text: "zahrada", textEn: "garden" } }, { t: "に" }, { t: "蛇", f: "へび", hl: true }, { t: "が" }, { t: "いました", g: { romaji: "imashita", text: "byl (o živém)", textEn: "was (living things)" } }], romaji: "niwa ni hebi ga imashita", english: "There was a snake in the garden." },
@@ -802,6 +831,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐢", segments: [{ t: "かめ" }], romaji: "kame", english: "turtle",
     czech: "želva", note: "Kanji 亀. V Japonsku symbol dlouhého života.",
+    noteEn: "Kanji 亀. In Japan a symbol of long life.",
     example: { segments: [{ t: "かめ", hl: true }, { t: "は" }, { t: "ゆっくり", g: { romaji: "yukkuri", text: "pomalu", textEn: "slowly" } }, { t: "歩", f: "ある" }, { t: "きます" }], romaji: "kame wa yukkuri arukimasu", english: "The turtle walks slowly." },
     examples: [
       { segments: [{ t: "かめ", hl: true }, { t: "は" }, { t: "長", f: "なが", g: { romaji: "nagaku", text: "dlouho", textEn: "for a long time" } }, { t: "く" }, { t: "生", f: "い", g: { romaji: "ikiru", text: "žít", textEn: "live" } }, { t: "きます" }], romaji: "kame wa nagaku ikimasu", english: "Turtles live a long time." },
@@ -809,6 +839,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦋", segments: [{ t: "ちょう" }], romaji: "chou", english: "butterfly",
     czech: "motýl", note: "Kanji 蝶. V mluvené řeči často ちょうちょ.",
+    noteEn: "Kanji 蝶. In speech often ちょうちょ.",
     example: { segments: [{ t: "ちょう", hl: true }, { t: "が" }, { t: "きれいです" }], romaji: "chou ga kirei desu", english: "The butterfly is pretty." },
     examples: [
       { segments: [{ t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "の" }, { t: "上", f: "うえ", g: { romaji: "ue", text: "na / nahoře", textEn: "on / on top" } }, { t: "に" }, { t: "ちょう", hl: true }, { t: "が" }, { t: "います", g: { romaji: "imasu", text: "být (o živém)", textEn: "be (living things)" } }], romaji: "hana no ue ni chou ga imasu", english: "There is a butterfly on the flower." },
@@ -816,6 +847,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐝", segments: [{ t: "はち" }], romaji: "hachi", english: "bee",
     czech: "včela; vosa", note: "Kanji 蜂. Homonymum: 八 (はち) = osm.",
+    noteEn: "Kanji 蜂. Homonym: 八 (はち) = eight.",
     example: { segments: [{ t: "はち", hl: true }, { t: "が" }, { t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "に" }, { t: "います" }], romaji: "hachi ga hana ni imasu", english: "A bee is on the flower." },
     examples: [
       { segments: [{ t: "はち", hl: true }, { t: "は" }, { t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }], romaji: "hachi wa hana ga suki desu", english: "Bees like flowers." },
@@ -823,6 +855,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🕷️", segments: [{ t: "くも" }], romaji: "kumo", english: "spider",
     czech: "pavouk", note: "Kanji 蜘蛛. Homonymum: 雲 (くも) = mrak.",
+    noteEn: "Kanji 蜘蛛. Homonym: 雲 (くも) = cloud.",
     example: { segments: [{ t: "くも", hl: true }, { t: "が" }, { t: "怖", f: "こわ" }, { t: "いです" }], romaji: "kumo ga kowai desu", english: "Spiders are scary." },
     examples: [
       { segments: [{ t: "くも", hl: true }, { t: "が" }, { t: "巣", f: "す", g: { romaji: "su", text: "pavučina / hnízdo", textEn: "web / nest" } }, { t: "を" }, { t: "作", f: "つく", g: { romaji: "tsukuru", text: "udělat / vyrobit", textEn: "make" } }, { t: "りました" }], romaji: "kumo ga su o tsukurimashita", english: "The spider made a web." },
@@ -830,6 +863,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦁", segments: [{ t: "ライオン" }], romaji: "raion", english: "lion",
     czech: "lev", note: "Z angličtiny (lion), psané katakanou.",
+    noteEn: "From English (lion), written in katakana.",
     example: { segments: [{ t: "ライオン", hl: true }, { t: "は" }, { t: "強", f: "つよ" }, { t: "いです" }], romaji: "raion wa tsuyoi desu", english: "Lions are strong." },
     examples: [
       { segments: [{ t: "ライオン", hl: true }, { t: "の" }, { t: "声", f: "こえ", g: { romaji: "koe", text: "hlas", textEn: "voice" } }, { t: "は" }, { t: "大", f: "おお", g: { romaji: "ookii", text: "velký / hlasitý", textEn: "big / loud" } }, { t: "きかったです" }], romaji: "raion no koe wa ookikatta desu", english: "The lion's roar was loud." },
@@ -837,6 +871,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐯", segments: [{ t: "とら" }], romaji: "tora", english: "tiger",
     czech: "tygr", note: "Kanji 虎. Tygr je i znamení čínského zvěrokruhu.",
+    noteEn: "Kanji 虎. The tiger is also a sign of the Chinese zodiac.",
     example: { segments: [{ t: "とら", hl: true }, { t: "も" }, { t: "強", f: "つよ" }, { t: "いです" }], romaji: "tora mo tsuyoi desu", english: "Tigers are strong too." },
     examples: [
       { segments: [{ t: "とら", hl: true }, { t: "は" }, { t: "どこ", g: { romaji: "doko", text: "kde", textEn: "where" } }, { t: "に" }, { t: "住", f: "す", g: { romaji: "sumu", text: "bydlet / žít", textEn: "live" } }, { t: "んでいます" }, { t: "か" }], romaji: "tora wa doko ni sunde imasu ka", english: "Where do tigers live?" },
@@ -844,6 +879,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐸", segments: [{ t: "かえる" }], romaji: "kaeru", english: "frog",
     czech: "žába", note: "Kanji 蛙. Homonymum: 帰る (かえる) = vrátit se domů.",
+    noteEn: "Kanji 蛙. Homonym: 帰る (かえる) = to return home.",
     example: { segments: [{ t: "池", f: "いけ", g: { romaji: "ike", text: "rybník", textEn: "pond" } }, { t: "に" }, { t: "かえる", hl: true }, { t: "が" }, { t: "います" }], romaji: "ike ni kaeru ga imasu", english: "There is a frog in the pond." },
     examples: [
       { segments: [{ t: "雨", f: "あめ", g: { romaji: "ame", text: "déšť", textEn: "rain" } }, { t: "の" }, { t: "日", f: "ひ", g: { romaji: "hi", text: "den", textEn: "day" } }, { t: "に" }, { t: "かえる", hl: true }, { t: "を" }, { t: "見", f: "み", g: { romaji: "miru", text: "vidět", textEn: "see" } }, { t: "ました" }], romaji: "ame no hi ni kaeru o mimashita", english: "I saw a frog on a rainy day." },
@@ -851,6 +887,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦉", segments: [{ t: "ふくろう" }], romaji: "fukurou", english: "owl",
     czech: "sova", note: "Slovní hříčka 不苦労 = bez trápení, proto je sova talisman pro štěstí.",
+    noteEn: "A pun on 不苦労 = without hardship, so the owl is a lucky charm.",
     example: { segments: [{ t: "ふくろう", hl: true }, { t: "は" }, { t: "目", f: "め", g: { romaji: "me", text: "oči", textEn: "eyes" } }, { t: "が" }, { t: "大", f: "おお" }, { t: "きいです" }], romaji: "fukurou wa me ga ookii desu", english: "Owls have big eyes." },
     examples: [
       { segments: [{ t: "夜", f: "よる", g: { romaji: "yoru", text: "večer / noc", textEn: "evening / night" } }, { t: "、" }, { t: "ふくろう", hl: true }, { t: "が" }, { t: "鳴", f: "な", g: { romaji: "naku", text: "houkat / ozývat se (zvíře)", textEn: "cry / call (animal)" } }, { t: "きました" }], romaji: "yoru, fukurou ga nakimashita", english: "An owl hooted at night." },
@@ -858,6 +895,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🐧", segments: [{ t: "ペンギン" }], romaji: "pengin", english: "penguin",
     czech: "tučňák", note: "Z angličtiny (penguin), psané katakanou.",
+    noteEn: "From English (penguin), written in katakana.",
     example: { segments: [{ t: "ペンギン", hl: true }, { t: "は" }, { t: "かわいいです" }], romaji: "pengin wa kawaii desu", english: "Penguins are cute." },
     examples: [
       { segments: [{ t: "ペンギン", hl: true }, { t: "は" }, { t: "飛", f: "と", g: { romaji: "tobu", text: "létat", textEn: "fly" } }, { t: "びません" }], romaji: "pengin wa tobimasen", english: "Penguins don't fly." },
@@ -867,6 +905,7 @@ const FLASHCARDS = [
   // Food & drink
   { emoji: "🌾", segments: [{ t: "米", f: "こめ" }], romaji: "kome", english: "rice (uncooked)",
     czech: "rýže (syrová)", note: "Nevařená rýže; uvařená je ご飯 (ごはん). 米 je i zkratka pro USA.",
+    noteEn: "Uncooked rice; cooked rice is ご飯 (ごはん). 米 is also short for the USA.",
     example: { segments: [{ t: "米", f: "こめ", hl: true }, { t: "を" }, { t: "買", f: "か" }, { t: "います" }], romaji: "kome o kaimasu", english: "I buy rice." },
     examples: [
       { segments: [{ t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "の" }, { t: "米", f: "こめ", hl: true }, { t: "は" }, { t: "おいしいです", g: { romaji: "oishii desu", text: "je chutný", textEn: "is tasty" } }], romaji: "nihon no kome wa oishii desu", english: "Japanese rice is delicious." },
@@ -874,6 +913,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍚", segments: [{ t: "ご飯", f: "ごはん" }], romaji: "gohan", english: "rice / meal",
     czech: "vařená rýže; jídlo", note: "Znamená i jídlo vůbec: 朝ご飯 = snídaně. ご je zdvořilá předpona.",
+    noteEn: "Also means a meal in general: 朝ご飯 = breakfast. ご is a polite prefix.",
     example: { segments: [{ t: "ご飯", f: "ごはん", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "gohan o tabemasu", english: "I eat a meal." },
     examples: [
       { segments: [{ t: "ご飯", f: "ごはん", hl: true }, { t: "が" }, { t: "できました", g: { romaji: "dekimashita", text: "je hotovo", textEn: "is done" } }], romaji: "gohan ga dekimashita", english: "The meal is ready." },
@@ -881,6 +921,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍞", segments: [{ t: "パン" }], romaji: "pan", english: "bread",
     czech: "chléb; pečivo", note: "Z portugalštiny (pão). Patří sem i sladké pečivo.",
+    noteEn: "From the Portuguese word for bread. Includes sweet buns too.",
     example: { segments: [{ t: "朝", f: "あさ", g: { romaji: "asa", text: "ráno", textEn: "morning" } }, { t: "、" }, { t: "パン", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "asa, pan o tabemasu", english: "I eat bread in the morning." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "パン", hl: true }, { t: "は" }, { t: "おいしかったです", g: { romaji: "oishikatta desu", text: "byl chutný", textEn: "was tasty" } }], romaji: "kono pan wa oishikatta desu", english: "This bread was delicious." },
@@ -888,6 +929,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍖", segments: [{ t: "肉", f: "にく" }], romaji: "niku", english: "meat",
     czech: "maso", note: "Druh masa se přidává před: 牛肉 hovězí, 豚肉 vepřové, 鶏肉 (とりにく) kuřecí.",
+    noteEn: "The kind of meat goes in front: 牛肉 beef, 豚肉 pork, 鶏肉 (とりにく) chicken.",
     example: { segments: [{ t: "肉", f: "にく", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "niku ga suki desu", english: "I like meat." },
     examples: [
       { segments: [{ t: "肉", f: "にく", hl: true }, { t: "と" }, { t: "魚", f: "さかな", g: { romaji: "sakana", text: "ryba", textEn: "fish" } }, { t: "、" }, { t: "どちら", g: { romaji: "dochira", text: "který (ze dvou)", textEn: "which (of two)" } }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }, { t: "か" }], romaji: "niku to sakana, dochira ga suki desu ka", english: "Which do you like better, meat or fish?" },
@@ -895,6 +937,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🥬", segments: [{ t: "野菜", f: "やさい" }], romaji: "yasai", english: "vegetable",
     czech: "zelenina", note: "Zeleninový salát = 野菜サラダ.",
+    noteEn: "Vegetable salad = 野菜サラダ.",
     example: { segments: [{ t: "野菜", f: "やさい", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "yasai o tabemasu", english: "I eat vegetables." },
     examples: [
       { segments: [{ t: "野菜", f: "やさい", hl: true }, { t: "は" }, { t: "体", f: "からだ", g: { romaji: "karada", text: "tělo", textEn: "body" } }, { t: "に" }, { t: "いいです", g: { romaji: "ii desu", text: "je dobrý", textEn: "is good" } }], romaji: "yasai wa karada ni ii desu", english: "Vegetables are good for your health." },
@@ -902,6 +945,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍎", segments: [{ t: "果物", f: "くだもの" }], romaji: "kudamono", english: "fruit",
     czech: "ovoce", note: "Nepravidelné čtení: 果物 se čte くだもの, ne podle jednotlivých znaků.",
+    noteEn: "Irregular reading: 果物 is read くだもの, not kanji by kanji.",
     example: { segments: [{ t: "果物", f: "くだもの", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "kudamono ga suki desu", english: "I like fruit." },
     examples: [
       { segments: [{ t: "どの", g: { romaji: "dono", text: "který", textEn: "which" } }, { t: "果物", f: "くだもの", hl: true }, { t: "が" }, { t: "一番", f: "いちばん", g: { romaji: "ichiban", text: "nejvíc", textEn: "the most" } }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }, { t: "か" }], romaji: "dono kudamono ga ichiban suki desu ka", english: "Which fruit do you like best?" },
@@ -909,6 +953,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍎", segments: [{ t: "りんご" }], romaji: "ringo", english: "apple",
     czech: "jablko", note: "Kanji 林檎 se skoro nepíše. Kusy ovoce se počítají 個 (こ): りんご三個.",
+    noteEn: "The kanji 林檎 is rarely written. Pieces of fruit are counted with 個 (こ): りんご三個.",
     example: { segments: [{ t: "りんご", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "ringo o tabemasu", english: "I eat an apple." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "りんご", hl: true }, { t: "は" }, { t: "いくら", g: { romaji: "ikura", text: "kolik (stojí)", textEn: "how much (price)" } }, { t: "です" }, { t: "か" }], romaji: "kono ringo wa ikura desu ka", english: "How much is this apple?" },
@@ -916,6 +961,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍌", segments: [{ t: "バナナ" }], romaji: "banana", english: "banana",
     czech: "banán", note: "Z angličtiny, psané katakanou. Počítá se 本 jako dlouhé předměty.",
+    noteEn: "From English, written in katakana. Counted with 本 like long objects.",
     example: { segments: [{ t: "バナナ", hl: true }, { t: "は" }, { t: "黄色", f: "きいろ" }, { t: "いです" }], romaji: "banana wa kiiroi desu", english: "Bananas are yellow." },
     examples: [
       { segments: [{ t: "朝", f: "あさ", g: { romaji: "asa", text: "ráno", textEn: "morning" } }, { t: "、" }, { t: "バナナ", hl: true }, { t: "を" }, { t: "一本", f: "いっぽん", g: { romaji: "ippon", text: "jeden (dlouhý kus)", textEn: "one (long thing)" } }, { t: "食", f: "た", g: { romaji: "taberu", text: "jíst", textEn: "eat" } }, { t: "べました" }], romaji: "asa, banana o ippon tabemashita", english: "I ate a banana in the morning." },
@@ -923,6 +969,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍊", segments: [{ t: "みかん" }], romaji: "mikan", english: "mandarin orange",
     czech: "mandarinka", note: "Kanji 蜜柑. Typické japonské zimní ovoce.",
+    noteEn: "Kanji 蜜柑. A typical Japanese winter fruit.",
     example: { segments: [{ t: "みかん", hl: true }, { t: "は" }, { t: "甘", f: "あま" }, { t: "いです" }], romaji: "mikan wa amai desu", english: "Mandarins are sweet." },
     examples: [
       { segments: [{ t: "冬", f: "ふゆ", g: { romaji: "fuyu", text: "zima", textEn: "winter" } }, { t: "は" }, { t: "こたつ", g: { romaji: "kotatsu", text: "kotacu (vyhřívaný stolek)", textEn: "kotatsu (heated table)" } }, { t: "で" }, { t: "みかん", hl: true }, { t: "を" }, { t: "食", f: "た", g: { romaji: "taberu", text: "jíst", textEn: "eat" } }, { t: "べます" }], romaji: "fuyu wa kotatsu de mikan o tabemasu", english: "In winter I eat mandarins at the kotatsu." },
@@ -930,6 +977,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍇", segments: [{ t: "ぶどう" }], romaji: "budou", english: "grapes",
     czech: "hroznové víno", note: "Ovoce; víno jako nápoj je ワイン.",
+    noteEn: "The fruit; wine as a drink is ワイン.",
     example: { segments: [{ t: "ぶどう", hl: true }, { t: "を" }, { t: "買", f: "か" }, { t: "います" }], romaji: "budou o kaimasu", english: "I buy grapes." },
     examples: [
       { segments: [{ t: "ワイン", g: { romaji: "wain", text: "víno", textEn: "wine" } }, { t: "は" }, { t: "ぶどう", hl: true }, { t: "から" }, { t: "作", f: "つく", g: { romaji: "tsukuru", text: "vyrábět", textEn: "make" } }, { t: "ります" }], romaji: "wain wa budou kara tsukurimasu", english: "Wine is made from grapes." },
@@ -937,6 +985,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍓", segments: [{ t: "いちご" }], romaji: "ichigo", english: "strawberry",
     czech: "jahoda", note: "Kanji 苺. Jahodový dort = いちごのケーキ.",
+    noteEn: "Kanji 苺. Strawberry cake = いちごのケーキ.",
     example: { segments: [{ t: "いちご", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "ichigo ga suki desu", english: "I like strawberries." },
     examples: [
       { segments: [{ t: "ケーキ", g: { romaji: "keeki", text: "dort", textEn: "cake" } }, { t: "の" }, { t: "上", f: "うえ", g: { romaji: "ue", text: "na / nahoře", textEn: "on / on top" } }, { t: "に" }, { t: "いちご", hl: true }, { t: "が" }, { t: "あります", g: { romaji: "arimasu", text: "být (o věci)", textEn: "be (things)" } }], romaji: "keeki no ue ni ichigo ga arimasu", english: "There is a strawberry on the cake." },
@@ -944,6 +993,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍉", segments: [{ t: "すいか" }], romaji: "suika", english: "watermelon",
     czech: "meloun (vodní)", note: "Kanji 西瓜. すいか割り (わり) = rozbíjení melounu holí se zavázanýma očima.",
+    noteEn: "Kanji 西瓜. すいか割り (わり) = smashing a watermelon with a stick while blindfolded.",
     example: { segments: [{ t: "夏", f: "なつ", g: { romaji: "natsu", text: "léto", textEn: "summer" } }, { t: "に" }, { t: "すいか", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "natsu ni suika o tabemasu", english: "I eat watermelon in summer." },
     examples: [
       { segments: [{ t: "すいか", hl: true }, { t: "を" }, { t: "半分", f: "はんぶん", g: { romaji: "hanbun", text: "polovina", textEn: "half" } }, { t: "に" }, { t: "切", f: "き", g: { romaji: "kiru", text: "krájet", textEn: "cut" } }, { t: "りました" }], romaji: "suika o hanbun ni kirimashita", english: "I cut the watermelon in half." },
@@ -951,6 +1001,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🥚", segments: [{ t: "卵", f: "たまご" }], romaji: "tamago", english: "egg",
     czech: "vejce", note: "Vařené vejce = ゆで卵; 卵かけご飯 = rýže se syrovým vejcem.",
+    noteEn: "Boiled egg = ゆで卵; 卵かけご飯 = rice with a raw egg.",
     example: { segments: [{ t: "卵", f: "たまご", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "tamago o tabemasu", english: "I eat an egg." },
     examples: [
       { segments: [{ t: "毎朝", f: "まいあさ", g: { romaji: "maiasa", text: "každé ráno", textEn: "every morning" } }, { t: "、" }, { t: "卵", f: "たまご", hl: true }, { t: "を" }, { t: "焼", f: "や", g: { romaji: "yaku", text: "péct / smažit", textEn: "bake / grill" } }, { t: "きます" }], romaji: "maiasa, tamago o yakimasu", english: "I fry eggs every morning." },
@@ -958,6 +1009,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧀", segments: [{ t: "チーズ" }], romaji: "chiizu", english: "cheese",
     czech: "sýr", note: "Při focení se říká はい、チーズ, podobně jako u nás sýr.",
+    noteEn: "People say はい、チーズ when taking photos, just like in English.",
     example: { segments: [{ t: "チーズ", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "chiizu ga suki desu", english: "I like cheese." },
     examples: [
       { segments: [{ t: "パン", g: { romaji: "pan", text: "chléb", textEn: "bread" } }, { t: "に" }, { t: "チーズ", hl: true }, { t: "を" }, { t: "のせます", g: { romaji: "nosemasu", text: "položit (na)", textEn: "put (on top)" } }], romaji: "pan ni chiizu o nosemasu", english: "I put cheese on bread." },
@@ -965,6 +1017,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🥛", segments: [{ t: "牛乳", f: "ぎゅうにゅう" }], romaji: "gyuunyuu", english: "milk",
     czech: "mléko", note: "Kravské mléko k pití; v kavárně se říká ミルク.",
+    noteEn: "Cow's milk to drink; in cafes it is ミルク.",
     example: { segments: [{ t: "牛乳", f: "ぎゅうにゅう", hl: true }, { t: "を" }, { t: "飲", f: "の" }, { t: "みます" }], romaji: "gyuunyuu o nomimasu", english: "I drink milk." },
     examples: [
       { segments: [{ t: "牛乳", f: "ぎゅうにゅう", hl: true }, { t: "が" }, { t: "もう", g: { romaji: "mou", text: "už", textEn: "already" } }, { t: "ありません", g: { romaji: "arimasen", text: "není (o věci)", textEn: "there is no (things)" } }], romaji: "gyuunyuu ga mou arimasen", english: "We're out of milk." },
@@ -972,6 +1025,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍵", segments: [{ t: "お茶", f: "おちゃ" }], romaji: "ocha", english: "tea",
     czech: "čaj (zelený)", note: "Bez upřesnění zelený čaj; černý čaj = 紅茶 (こうちゃ). お je zdvořilá předpona.",
+    noteEn: "Without context it means green tea; black tea = 紅茶 (こうちゃ). お is a polite prefix.",
     example: { segments: [{ t: "お茶", f: "おちゃ", hl: true }, { t: "を" }, { t: "飲", f: "の" }, { t: "みます" }], romaji: "ocha o nomimasu", english: "I drink tea." },
     examples: [
       { segments: [{ t: "お茶", f: "おちゃ", hl: true }, { t: "は" }, { t: "いかが", g: { romaji: "ikaga", text: "co třeba (zdvořile)", textEn: "how about (polite)" } }, { t: "です" }, { t: "か" }], romaji: "ocha wa ikaga desu ka", english: "Would you like some tea?" },
@@ -979,6 +1033,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍺", segments: [{ t: "ビール" }], romaji: "biiru", english: "beer",
     czech: "pivo", note: "Z holandštiny (bier). Na zdraví = 乾杯 (かんぱい).",
+    noteEn: "From Dutch (bier). Cheers = 乾杯 (かんぱい).",
     example: { segments: [{ t: "ビール", hl: true }, { t: "を" }, { t: "飲", f: "の" }, { t: "みます" }], romaji: "biiru o nomimasu", english: "I drink beer." },
     examples: [
       { segments: [{ t: "冷蔵庫", f: "れいぞうこ", g: { romaji: "reizouko", text: "lednička", textEn: "fridge" } }, { t: "に" }, { t: "ビール", hl: true }, { t: "が" }, { t: "二本", f: "にほん", g: { romaji: "nihon", text: "dvě (láhve)", textEn: "two (bottles)" } }, { t: "あります", g: { romaji: "arimasu", text: "být (o věci)", textEn: "be (things)" } }], romaji: "reizouko ni biiru ga nihon arimasu", english: "There are two bottles of beer in the fridge." },
@@ -986,6 +1041,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍰", segments: [{ t: "ケーキ" }], romaji: "keeki", english: "cake",
     czech: "dort; zákusek", note: "Z angličtiny (cake). Celý dort i kousek.",
+    noteEn: "From English (cake). A whole cake or a slice.",
     example: { segments: [{ t: "ケーキ", hl: true }, { t: "は" }, { t: "甘", f: "あま" }, { t: "いです" }], romaji: "keeki wa amai desu", english: "Cake is sweet." },
     examples: [
       { segments: [{ t: "誕生日", f: "たんじょうび", g: { romaji: "tanjoubi", text: "narozeniny", textEn: "birthday" } }, { t: "に" }, { t: "ケーキ", hl: true }, { t: "を" }, { t: "作", f: "つく", g: { romaji: "tsukuru", text: "udělat / upéct", textEn: "make / bake" } }, { t: "りました" }], romaji: "tanjoubi ni keeki o tsukurimashita", english: "I made a cake for the birthday." },
@@ -993,6 +1049,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍦", segments: [{ t: "アイス" }], romaji: "aisu", english: "ice cream",
     czech: "zmrzlina", note: "Zkrácené アイスクリーム. Ale アイスコーヒー = ledová káva.",
+    noteEn: "Short for アイスクリーム. But アイスコーヒー = iced coffee.",
     example: { segments: [{ t: "アイス", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べたいです" }], romaji: "aisu o tabetai desu", english: "I want to eat ice cream." },
     examples: [
       { segments: [{ t: "夏", f: "なつ", g: { romaji: "natsu", text: "léto", textEn: "summer" } }, { t: "は" }, { t: "アイス", hl: true }, { t: "が" }, { t: "おいしいです", g: { romaji: "oishii desu", text: "je chutný", textEn: "is tasty" } }], romaji: "natsu wa aisu ga oishii desu", english: "Ice cream tastes great in summer." },
@@ -1000,6 +1057,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍜", segments: [{ t: "ラーメン" }], romaji: "raamen", english: "ramen",
     czech: "rámen", note: "Nudlová polévka. Nudle se jí s hlasitým srkáním, není to neslušné.",
+    noteEn: "Noodle soup. Slurping the noodles loudly is not rude.",
     example: { segments: [{ t: "ラーメン", hl: true }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "raamen o tabemasu", english: "I eat ramen." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "ラーメン", hl: true }, { t: "は" }, { t: "辛", f: "から", g: { romaji: "karai", text: "pálivý", textEn: "spicy" } }, { t: "いです" }], romaji: "kono raamen wa karai desu", english: "This ramen is spicy." },
@@ -1007,6 +1065,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🍬", segments: [{ t: "砂糖", f: "さとう" }], romaji: "satou", english: "sugar",
     czech: "cukr", note: "Zdvořile お砂糖. Sladký = 甘い (あまい).",
+    noteEn: "Politely お砂糖. Sweet = 甘い (あまい).",
     example: { segments: [{ t: "砂糖", f: "さとう", hl: true }, { t: "を" }, { t: "入", f: "い" }, { t: "れます" }], romaji: "satou o iremasu", english: "I add sugar." },
     examples: [
       { segments: [{ t: "砂糖", f: "さとう", hl: true }, { t: "は" }, { t: "どこ", g: { romaji: "doko", text: "kde", textEn: "where" } }, { t: "に" }, { t: "あります", g: { romaji: "arimasu", text: "být (o věci)", textEn: "be (things)" } }, { t: "か" }], romaji: "satou wa doko ni arimasu ka", english: "Where is the sugar?" },
@@ -1014,6 +1073,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧂", segments: [{ t: "塩", f: "しお" }], romaji: "shio", english: "salt",
     czech: "sůl", note: "Slaný = しょっぱい nebo 塩辛い (しおからい).",
+    noteEn: "Salty = しょっぱい or 塩辛い (しおからい).",
     example: { segments: [{ t: "塩", f: "しお", hl: true }, { t: "を" }, { t: "使", f: "つか" }, { t: "います" }], romaji: "shio o tsukaimasu", english: "I use salt." },
     examples: [
       { segments: [{ t: "塩", f: "しお", hl: true }, { t: "と" }, { t: "砂糖", f: "さとう", g: { romaji: "satou", text: "cukr", textEn: "sugar" } }, { t: "を" }, { t: "間違", f: "まちが", g: { romaji: "machigaeru", text: "splést si", textEn: "make a mistake" } }, { t: "えました" }], romaji: "shio to satou o machigaemashita", english: "I mixed up the salt and the sugar." },
@@ -1023,6 +1083,7 @@ const FLASHCARDS = [
   // Family
   { emoji: "👨", segments: [{ t: "父", f: "ちち" }], romaji: "chichi", english: "father",
     czech: "otec (můj)", note: "Jen o vlastním otci. Cizí otec a oslovení = お父さん (おとうさん).",
+    noteEn: "Only about your own father. Someone else's, or addressing him = お父さん (おとうさん).",
     example: { segments: [{ t: "父", f: "ちち", hl: true }, { t: "は" }, { t: "会社員", f: "かいしゃいん", g: { romaji: "kaishain", text: "zaměstnanec firmy", textEn: "office worker" } }, { t: "です" }], romaji: "chichi wa kaishain desu", english: "My father is an office worker." },
     examples: [
       { segments: [{ t: "父", f: "ちち", hl: true }, { t: "は" }, { t: "毎朝", f: "まいあさ", g: { romaji: "maiasa", text: "každé ráno", textEn: "every morning" } }, { t: "新聞", f: "しんぶん", g: { romaji: "shinbun", text: "noviny", textEn: "newspaper" } }, { t: "を" }, { t: "読", f: "よ", g: { romaji: "yomu", text: "číst", textEn: "read" } }, { t: "みます" }], romaji: "chichi wa maiasa shinbun o yomimasu", english: "My father reads the newspaper every morning." },
@@ -1030,6 +1091,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👩", segments: [{ t: "母", f: "はは" }], romaji: "haha", english: "mother",
     czech: "matka (moje)", note: "Jen o vlastní matce. Cizí matka a oslovení = お母さん (おかあさん).",
+    noteEn: "Only about your own mother. Someone else's, or addressing her = お母さん (おかあさん).",
     example: { segments: [{ t: "母", f: "はは", hl: true }, { t: "は" }, { t: "優", f: "やさ" }, { t: "しいです" }], romaji: "haha wa yasashii desu", english: "My mother is kind." },
     examples: [
       { segments: [{ t: "母", f: "はは", hl: true }, { t: "の" }, { t: "料理", f: "りょうり", g: { romaji: "ryouri", text: "jídlo / vaření", textEn: "food / cooking" } }, { t: "は" }, { t: "おいしいです", g: { romaji: "oishii desu", text: "je chutný", textEn: "is tasty" } }], romaji: "haha no ryouri wa oishii desu", english: "My mother's cooking is delicious." },
@@ -1037,6 +1099,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👦", segments: [{ t: "兄", f: "あに" }], romaji: "ani", english: "older brother",
     czech: "starší bratr (můj)", note: "Jen o vlastním bratrovi. Cizí a oslovení = お兄さん (おにいさん).",
+    noteEn: "Only about your own brother. Someone else's, or addressing him = お兄さん (おにいさん).",
     example: { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ani wa genki desu", english: "My older brother is doing well." },
     examples: [
       { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "東京", f: "とうきょう", g: { romaji: "toukyou", text: "Tokio", textEn: "Tokyo" } }, { t: "に" }, { t: "住", f: "す", g: { romaji: "sumu", text: "bydlet / žít", textEn: "live" } }, { t: "んでいます" }], romaji: "ani wa toukyou ni sunde imasu", english: "My older brother lives in Tokyo." },
@@ -1044,6 +1107,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👧", segments: [{ t: "姉", f: "あね" }], romaji: "ane", english: "older sister",
     czech: "starší sestra (moje)", note: "Jen o vlastní sestře. Cizí a oslovení = お姉さん (おねえさん).",
+    noteEn: "Only about your own sister. Someone else's, or addressing her = お姉さん (おねえさん).",
     example: { segments: [{ t: "姉", f: "あね", hl: true }, { t: "は" }, { t: "先生", f: "せんせい", g: { romaji: "sensei", text: "učitel(ka)", textEn: "teacher" } }, { t: "です" }], romaji: "ane wa sensei desu", english: "My older sister is a teacher." },
     examples: [
       { segments: [{ t: "姉", f: "あね", hl: true }, { t: "は" }, { t: "料理", f: "りょうり", g: { romaji: "ryouri", text: "vaření", textEn: "cooking" } }, { t: "が" }, { t: "上手", f: "じょうず", g: { romaji: "jouzu", text: "šikovný / dobrý v něčem", textEn: "skilled / good at" } }, { t: "です" }], romaji: "ane wa ryouri ga jouzu desu", english: "My older sister is good at cooking." },
@@ -1051,6 +1115,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧒", segments: [{ t: "弟", f: "おとうと" }], romaji: "otouto", english: "younger brother",
     czech: "mladší bratr", note: "Mladší sourozence oslovuješ jménem. O cizím zdvořile 弟さん.",
+    noteEn: "Younger siblings are called by name. Someone else's, politely 弟さん.",
     example: { segments: [{ t: "弟", f: "おとうと", hl: true }, { t: "は" }, { t: "学生", f: "がくせい", g: { romaji: "gakusei", text: "student", textEn: "student" } }, { t: "です" }], romaji: "otouto wa gakusei desu", english: "My younger brother is a student." },
     examples: [
       { segments: [{ t: "弟", f: "おとうと", hl: true }, { t: "は" }, { t: "サッカー", g: { romaji: "sakkaa", text: "fotbal", textEn: "soccer" } }, { t: "が" }, { t: "好", f: "す", g: { romaji: "suki", text: "mít rád", textEn: "like" } }, { t: "きです" }], romaji: "otouto wa sakkaa ga suki desu", english: "My younger brother likes soccer." },
@@ -1058,6 +1123,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👧", segments: [{ t: "妹", f: "いもうと" }], romaji: "imouto", english: "younger sister",
     czech: "mladší sestra", note: "Mladší sourozence oslovuješ jménem. O cizí zdvořile 妹さん.",
+    noteEn: "Younger siblings are called by name. Someone else's, politely 妹さん.",
     example: { segments: [{ t: "妹", f: "いもうと", hl: true }, { t: "は" }, { t: "かわいいです" }], romaji: "imouto wa kawaii desu", english: "My younger sister is cute." },
     examples: [
       { segments: [{ t: "妹", f: "いもうと", hl: true }, { t: "は" }, { t: "まだ", g: { romaji: "mada", text: "ještě", textEn: "still / more" } }, { t: "小学生", f: "しょうがくせい", g: { romaji: "shougakusei", text: "žák(yně) základní školy", textEn: "elementary school pupil" } }, { t: "です" }], romaji: "imouto wa mada shougakusei desu", english: "My younger sister is still in elementary school." },
@@ -1065,6 +1131,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👪", segments: [{ t: "家族", f: "かぞく" }], romaji: "kazoku", english: "family",
     czech: "rodina", note: "O cizí rodině zdvořile ご家族 (ごかぞく).",
+    noteEn: "Someone else's family, politely ご家族 (ごかぞく).",
     example: { segments: [{ t: "家族", f: "かぞく", hl: true }, { t: "が" }, { t: "大好", f: "だいす" }, { t: "きです" }], romaji: "kazoku ga daisuki desu", english: "I love my family." },
     examples: [
       { segments: [{ t: "家族", f: "かぞく", hl: true }, { t: "は" }, { t: "四人", f: "よにん", g: { romaji: "yonin", text: "čtyři lidé", textEn: "four people" } }, { t: "です" }], romaji: "kazoku wa yonin desu", english: "There are four people in my family." },
@@ -1072,6 +1139,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧒", segments: [{ t: "子供", f: "こども" }], romaji: "kodomo", english: "child",
     czech: "dítě; děti", note: "Jedno i víc dětí. 子供の日 (5. května) = Den dětí.",
+    noteEn: "One child or several. 子供の日 (May 5) = Children's Day.",
     example: { segments: [{ t: "子供", f: "こども", hl: true }, { t: "が" }, { t: "三人", f: "さんにん", g: { romaji: "sannin", text: "tři lidé", textEn: "three people" } }, { t: "います" }], romaji: "kodomo ga sannin imasu", english: "There are three children." },
     examples: [
       { segments: [{ t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "で" }, { t: "子供", f: "こども", hl: true }, { t: "たち", g: { romaji: "tachi", text: "(množné číslo u lidí)", textEn: "(plural for people)" } }, { t: "が" }, { t: "遊", f: "あそ", g: { romaji: "asobu", text: "hrát si", textEn: "play" } }, { t: "んでいます" }], romaji: "kouen de kodomotachi ga asonde imasu", english: "Children are playing in the park." },
@@ -1079,6 +1147,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👶", segments: [{ t: "赤", f: "あか" }, { t: "ちゃん" }], romaji: "akachan", english: "baby",
     czech: "miminko", note: "Doslova malý červený: 赤 = červená + ちゃん (zdrobnělina).",
+    noteEn: "Literally little red one: 赤 = red + ちゃん (diminutive).",
     example: { segments: [{ t: "赤", f: "あか", hl: true }, { t: "ちゃん", hl: true }, { t: "が" }, { t: "かわいいです" }], romaji: "akachan ga kawaii desu", english: "The baby is cute." },
     examples: [
       { segments: [{ t: "赤", f: "あか", hl: true }, { t: "ちゃん", hl: true }, { t: "が" }, { t: "泣", f: "な", g: { romaji: "naku", text: "plakat", textEn: "cry" } }, { t: "いています" }], romaji: "akachan ga naite imasu", english: "The baby is crying." },
@@ -1086,6 +1155,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👴", segments: [{ t: "おじいさん" }], romaji: "ojiisan", english: "grandfather",
     czech: "dědeček; starý pán", note: "Zdvořile i o cizím starším muži. Vlastní dědeček = 祖父 (そふ).",
+    noteEn: "Politely also any elderly man. Your own grandfather = 祖父 (そふ).",
     example: { segments: [{ t: "おじいさん", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ojiisan wa genki desu", english: "Grandfather is doing well." },
     examples: [
       { segments: [{ t: "田中", f: "たなか", g: { romaji: "tanaka", text: "Tanaka (příjmení)", textEn: "Tanaka (surname)" } }, { t: "さん", g: { romaji: "san", text: "pan / paní", textEn: "Mr. / Ms." } }, { t: "の" }, { t: "おじいさん", hl: true }, { t: "は" }, { t: "九十歳", f: "きゅうじゅっさい", g: { romaji: "kyuujussai", text: "devadesát let", textEn: "ninety years old" } }, { t: "です" }], romaji: "tanaka san no ojiisan wa kyuujussai desu", english: "Mr. Tanaka's grandfather is ninety." },
@@ -1093,6 +1163,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👵", segments: [{ t: "おばあさん" }], romaji: "obaasan", english: "grandmother",
     czech: "babička; stará paní", note: "Zdvořile i o cizí starší ženě. Pozor: おばさん = teta.",
+    noteEn: "Politely also any elderly woman. Careful: おばさん = aunt.",
     example: { segments: [{ t: "おばあさん", hl: true }, { t: "は" }, { t: "優", f: "やさ" }, { t: "しいです" }], romaji: "obaasan wa yasashii desu", english: "Grandmother is kind." },
     examples: [
       { segments: [{ t: "おばあさん", hl: true }, { t: "の" }, { t: "家", f: "いえ", g: { romaji: "ie", text: "dům", textEn: "house" } }, { t: "は" }, { t: "どこ", g: { romaji: "doko", text: "kde", textEn: "where" } }, { t: "です" }, { t: "か" }], romaji: "obaasan no ie wa doko desu ka", english: "Where does your grandmother live?" },
@@ -1102,6 +1173,7 @@ const FLASHCARDS = [
   // Body
   { emoji: "👁️", segments: [{ t: "目", f: "め" }], romaji: "me", english: "eye",
     czech: "oko", note: "Dobře vidět = 目がいい, špatně = 目が悪い (わるい).",
+    noteEn: "Good eyesight = 目がいい, poor = 目が悪い (わるい).",
     example: { segments: [{ t: "目", f: "め", hl: true }, { t: "が" }, { t: "大", f: "おお" }, { t: "きいです" }], romaji: "me ga ookii desu", english: "My eyes are big." },
     examples: [
       { segments: [{ t: "目", f: "め", hl: true }, { t: "を" }, { t: "閉", f: "と", g: { romaji: "tojiru", text: "zavřít", textEn: "close" } }, { t: "じてください" }], romaji: "me o tojite kudasai", english: "Please close your eyes." },
@@ -1109,6 +1181,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👂", segments: [{ t: "耳", f: "みみ" }], romaji: "mimi", english: "ear",
     czech: "ucho", note: "Dobře slyšet = 耳がいい.",
+    noteEn: "Good hearing = 耳がいい.",
     example: { segments: [{ t: "うさぎ", g: { romaji: "usagi", text: "králík", textEn: "rabbit" } }, { t: "は" }, { t: "耳", f: "みみ", hl: true }, { t: "が" }, { t: "長", f: "なが" }, { t: "いです" }], romaji: "usagi wa mimi ga nagai desu", english: "Rabbits have long ears." },
     examples: [
       { segments: [{ t: "右", f: "みぎ", g: { romaji: "migi", text: "pravý", textEn: "right" } }, { t: "の" }, { t: "耳", f: "みみ", hl: true }, { t: "が" }, { t: "聞", f: "き", g: { romaji: "kikoeru", text: "slyšet", textEn: "hear" } }, { t: "こえません" }], romaji: "migi no mimi ga kikoemasen", english: "I can't hear with my right ear." },
@@ -1116,6 +1189,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👃", segments: [{ t: "鼻", f: "はな" }], romaji: "hana", english: "nose",
     czech: "nos", note: "Homonymum: 花 (はな) = květina. Sloní chobot je taky 鼻.",
+    noteEn: "Homonym: 花 (はな) = flower. An elephant's trunk is also 鼻.",
     example: { segments: [{ t: "鼻", f: "はな", hl: true }, { t: "が" }, { t: "高", f: "たか" }, { t: "いです" }], romaji: "hana ga takai desu", english: "The nose is long." },
     examples: [
       { segments: [{ t: "犬", f: "いぬ", g: { romaji: "inu", text: "pes", textEn: "dog" } }, { t: "は" }, { t: "鼻", f: "はな", hl: true }, { t: "が" }, { t: "いいです", g: { romaji: "ii desu", text: "je dobrý", textEn: "is good" } }], romaji: "inu wa hana ga ii desu", english: "Dogs have a good nose." },
@@ -1123,6 +1197,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👄", segments: [{ t: "口", f: "くち" }], romaji: "kuchi", english: "mouth",
     czech: "ústa", note: "入口 (いりぐち) = vchod, 出口 (でぐち) = východ.",
+    noteEn: "入口 (いりぐち) = entrance, 出口 (でぐち) = exit.",
     example: { segments: [{ t: "口", f: "くち", hl: true }, { t: "を" }, { t: "開", f: "あ" }, { t: "けます" }], romaji: "kuchi o akemasu", english: "I open my mouth." },
     examples: [
       { segments: [{ t: "赤", f: "あか", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "ちゃん", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "は" }, { t: "口", f: "くち", hl: true }, { t: "が" }, { t: "小", f: "ちい", g: { romaji: "chiisai", text: "malý", textEn: "small" } }, { t: "さいです" }], romaji: "akachan wa kuchi ga chiisai desu", english: "Babies have small mouths." },
@@ -1130,6 +1205,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "✋", segments: [{ t: "手", f: "て" }], romaji: "te", english: "hand",
     czech: "ruka (dlaň)", note: "Ruka od zápěstí dolů; paže je 腕 (うで). 上手 (じょうず) = šikovný.",
+    noteEn: "The hand below the wrist; the arm is 腕 (うで). 上手 (じょうず) = skilful.",
     example: { segments: [{ t: "手", f: "て", hl: true }, { t: "を" }, { t: "洗", f: "あら" }, { t: "います" }], romaji: "te o araimasu", english: "I wash my hands." },
     examples: [
       { segments: [{ t: "手", f: "て", hl: true }, { t: "が" }, { t: "冷", f: "つめ", g: { romaji: "tsumetai", text: "studený", textEn: "cold" } }, { t: "たいです" }], romaji: "te ga tsumetai desu", english: "My hands are cold." },
@@ -1137,6 +1213,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦶", segments: [{ t: "足", f: "あし" }], romaji: "ashi", english: "foot / leg",
     czech: "noha; chodidlo", note: "Celá noha i chodidlo. Stejný znak má 足りる (たりる) = stačit.",
+    noteEn: "The whole leg or just the foot. The same kanji is in 足りる (たりる) = to be enough.",
     example: { segments: [{ t: "足", f: "あし", hl: true }, { t: "が" }, { t: "痛", f: "いた", g: { romaji: "itai", text: "bolí", textEn: "hurts" } }, { t: "いです" }], romaji: "ashi ga itai desu", english: "My leg hurts." },
     examples: [
       { segments: [{ t: "たくさん", g: { romaji: "takusan", text: "hodně", textEn: "a lot / many" } }, { t: "歩", f: "ある", g: { romaji: "aruku", text: "chodit", textEn: "walk" } }, { t: "いて" }, { t: "、" }, { t: "足", f: "あし", hl: true }, { t: "が" }, { t: "疲", f: "つか", g: { romaji: "tsukareru", text: "unavit se", textEn: "get tired" } }, { t: "れました" }], romaji: "takusan aruite, ashi ga tsukaremashita", english: "I walked a lot and my feet got tired." },
@@ -1144,6 +1221,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "👆", segments: [{ t: "指", f: "ゆび" }], romaji: "yubi", english: "finger",
     czech: "prst", note: "Prsty na rukou i nohou. 指輪 (ゆびわ) = prsten.",
+    noteEn: "Fingers and toes alike. 指輪 (ゆびわ) = ring.",
     example: { segments: [{ t: "指", f: "ゆび", hl: true }, { t: "が" }, { t: "長", f: "なが" }, { t: "いです" }], romaji: "yubi ga nagai desu", english: "The fingers are long." },
     examples: [
       { segments: [{ t: "指", f: "ゆび", hl: true }, { t: "で" }, { t: "数", f: "かぞ", g: { romaji: "kazoeru", text: "počítat", textEn: "count" } }, { t: "えます" }], romaji: "yubi de kazoemasu", english: "I count on my fingers." },
@@ -1151,6 +1229,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🧠", segments: [{ t: "頭", f: "あたま" }], romaji: "atama", english: "head",
     czech: "hlava", note: "頭がいい = chytrý; 頭が痛い (いたい) = bolí mě hlava.",
+    noteEn: "頭がいい = smart; 頭が痛い (いたい) = I have a headache.",
     example: { segments: [{ t: "頭", f: "あたま", hl: true }, { t: "が" }, { t: "痛", f: "いた", g: { romaji: "itai", text: "bolí", textEn: "hurts" } }, { t: "いです" }], romaji: "atama ga itai desu", english: "I have a headache." },
     examples: [
       { segments: [{ t: "頭", f: "あたま", hl: true }, { t: "を" }, { t: "下", f: "さ", g: { romaji: "sageru", text: "sklonit / snížit", textEn: "lower" } }, { t: "げました" }], romaji: "atama o sagemashita", english: "I bowed my head." },
@@ -1158,6 +1237,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "❤️", segments: [{ t: "心", f: "こころ" }], romaji: "kokoro", english: "heart (feeling)",
     czech: "srdce (cit); mysl", note: "Srdce jako cit; orgán je 心臓 (しんぞう).",
+    noteEn: "The heart as feelings; the organ is 心臓 (しんぞう).",
     example: { segments: [{ t: "心", f: "こころ", hl: true }, { t: "が" }, { t: "優", f: "やさ" }, { t: "しいです" }], romaji: "kokoro ga yasashii desu", english: "(He) has a kind heart." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "歌", f: "うた", g: { romaji: "uta", text: "píseň", textEn: "song" } }, { t: "は" }, { t: "心", f: "こころ", hl: true }, { t: "に" }, { t: "残", f: "のこ", g: { romaji: "nokoru", text: "zůstat", textEn: "remain" } }, { t: "ります" }], romaji: "kono uta wa kokoro ni nokorimasu", english: "This song stays in my heart." },
@@ -1165,6 +1245,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🦷", segments: [{ t: "歯", f: "は" }], romaji: "ha", english: "tooth",
     czech: "zub", note: "Homonymum: částice は. Čistit si zuby = 歯を磨く (みがく).",
+    noteEn: "Homonym: the particle は. To brush your teeth = 歯を磨く (みがく).",
     example: { segments: [{ t: "歯", f: "は", hl: true }, { t: "が" }, { t: "痛", f: "いた", g: { romaji: "itai", text: "bolí", textEn: "hurts" } }, { t: "いです" }], romaji: "ha ga itai desu", english: "My tooth hurts." },
     examples: [
       { segments: [{ t: "寝", f: "ね", g: { romaji: "neru", text: "jít spát", textEn: "go to bed" } }, { t: "る" }, { t: "前", f: "まえ", g: { romaji: "mae", text: "před", textEn: "in front of" } }, { t: "に" }, { t: "歯", f: "は", hl: true }, { t: "を" }, { t: "磨", f: "みが", g: { romaji: "migaku", text: "čistit", textEn: "brush / polish" } }, { t: "きます" }], romaji: "neru mae ni ha o migakimasu", english: "I brush my teeth before bed." },
@@ -1174,6 +1255,7 @@ const FLASHCARDS = [
   // Colors
   { emoji: "🔴", segments: [{ t: "赤", f: "あか" }], romaji: "aka", english: "red",
     czech: "červená", note: "Přídavné jméno 赤い (あかい): 赤い花 = červená květina.",
+    noteEn: "Adjective 赤い (あかい): 赤い花 = a red flower.",
     example: { segments: [{ t: "りんご", g: { romaji: "ringo", text: "jablko", textEn: "apple" } }, { t: "は" }, { t: "赤", f: "あか", hl: true }, { t: "いです" }], romaji: "ringo wa akai desu", english: "Apples are red." },
     examples: [
       { segments: [{ t: "赤", f: "あか", hl: true }, { t: "い", hl: true }, { t: "傘", f: "かさ", g: { romaji: "kasa", text: "deštník", textEn: "umbrella" } }, { t: "を" }, { t: "買", f: "か", g: { romaji: "kau", text: "koupit", textEn: "buy" } }, { t: "いました" }], romaji: "akai kasa o kaimashita", english: "I bought a red umbrella." },
@@ -1181,6 +1263,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🔵", segments: [{ t: "青", f: "あお" }], romaji: "ao", english: "blue",
     czech: "modrá", note: "Zelená na semaforu je japonsky 青. Přídavné jméno 青い (あおい).",
+    noteEn: "A green traffic light is 青 in Japanese. Adjective 青い (あおい).",
     example: { segments: [{ t: "空", f: "そら", g: { romaji: "sora", text: "nebe", textEn: "sky" } }, { t: "は" }, { t: "青", f: "あお", hl: true }, { t: "いです" }], romaji: "sora wa aoi desu", english: "The sky is blue." },
     examples: [
       { segments: [{ t: "海", f: "うみ", g: { romaji: "umi", text: "moře", textEn: "sea" } }, { t: "の" }, { t: "青", f: "あお", hl: true }, { t: "が" }, { t: "きれいです", g: { romaji: "kirei desu", text: "je krásný", textEn: "is beautiful" } }], romaji: "umi no ao ga kirei desu", english: "The blue of the sea is beautiful." },
@@ -1188,6 +1271,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🟡", segments: [{ t: "黄色", f: "きいろ" }], romaji: "kiiro", english: "yellow",
     czech: "žlutá", note: "Přídavné jméno 黄色い (きいろい).",
+    noteEn: "Adjective 黄色い (きいろい).",
     example: { segments: [{ t: "バナナ", g: { romaji: "banana", text: "banán", textEn: "banana" } }, { t: "は" }, { t: "黄色", f: "きいろ", hl: true }, { t: "いです" }], romaji: "banana wa kiiroi desu", english: "Bananas are yellow." },
     examples: [
       { segments: [{ t: "黄色", f: "きいろ", hl: true }, { t: "い", hl: true }, { t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "が" }, { t: "咲", f: "さ", g: { romaji: "saku", text: "kvést", textEn: "bloom" } }, { t: "いています" }], romaji: "kiiroi hana ga saite imasu", english: "Yellow flowers are blooming." },
@@ -1195,6 +1279,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🟢", segments: [{ t: "緑", f: "みどり" }], romaji: "midori", english: "green",
     czech: "zelená", note: "Přídavné jméno má の: 緑の木 = zelený strom. Zelená na semaforu je ale 青.",
+    noteEn: "The adjective takes の: 緑の木 = a green tree. But a green traffic light is 青.",
     example: { segments: [{ t: "緑", f: "みどり", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "midori ga suki desu", english: "I like green." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "町", f: "まち", g: { romaji: "machi", text: "město", textEn: "town" } }, { t: "は" }, { t: "緑", f: "みどり", hl: true }, { t: "が" }, { t: "多", f: "おお", g: { romaji: "ooi", text: "hodně", textEn: "a lot / many" } }, { t: "いです" }], romaji: "kono machi wa midori ga ooi desu", english: "This town has a lot of greenery." },
@@ -1202,6 +1287,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "⚪", segments: [{ t: "白", f: "しろ" }], romaji: "shiro", english: "white",
     czech: "bílá", note: "Přídavné jméno 白い (しろい).",
+    noteEn: "Adjective 白い (しろい).",
     example: { segments: [{ t: "雪", f: "ゆき", g: { romaji: "yuki", text: "sníh", textEn: "snow" } }, { t: "は" }, { t: "白", f: "しろ", hl: true }, { t: "いです" }], romaji: "yuki wa shiroi desu", english: "Snow is white." },
     examples: [
       { segments: [{ t: "白", f: "しろ", hl: true }, { t: "い", hl: true }, { t: "シャツ", g: { romaji: "shatsu", text: "košile", textEn: "shirt" } }, { t: "を" }, { t: "着", f: "き", g: { romaji: "kiru", text: "mít na sobě / obléct", textEn: "wear / put on" } }, { t: "ています" }], romaji: "shiroi shatsu o kite imasu", english: "I'm wearing a white shirt." },
@@ -1209,6 +1295,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "⚫", segments: [{ t: "黒", f: "くろ" }], romaji: "kuro", english: "black",
     czech: "černá", note: "Přídavné jméno 黒い (くろい).",
+    noteEn: "Adjective 黒い (くろい).",
     example: { segments: [{ t: "黒", f: "くろ", hl: true }, { t: "い" }, { t: "猫", f: "ねこ", g: { romaji: "neko", text: "kočka", textEn: "cat" } }, { t: "が" }, { t: "います" }], romaji: "kuroi neko ga imasu", english: "There is a black cat." },
     examples: [
       { segments: [{ t: "黒", f: "くろ", hl: true }, { t: "い", hl: true }, { t: "かばん", g: { romaji: "kaban", text: "taška", textEn: "bag" } }, { t: "を" }, { t: "探", f: "さが", g: { romaji: "sagasu", text: "hledat", textEn: "look for" } }, { t: "しています" }], romaji: "kuroi kaban o sagashite imasu", english: "I'm looking for a black bag." },
@@ -1216,6 +1303,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🟣", segments: [{ t: "紫", f: "むらさき" }], romaji: "murasaki", english: "purple",
     czech: "fialová", note: "Přídavné jméno má の: 紫の花 = fialová květina.",
+    noteEn: "The adjective takes の: 紫の花 = a purple flower.",
     example: { segments: [{ t: "紫", f: "むらさき", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "murasaki ga suki desu", english: "I like purple." },
     examples: [
       { segments: [{ t: "紫", f: "むらさき", hl: true }, { t: "の" }, { t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "を" }, { t: "買", f: "か", g: { romaji: "kau", text: "koupit", textEn: "buy" } }, { t: "いました" }], romaji: "murasaki no hana o kaimashita", english: "I bought purple flowers." },
@@ -1223,6 +1311,7 @@ const FLASHCARDS = [
     ] },
   { emoji: "🟠", segments: [{ t: "オレンジ" }], romaji: "orenji", english: "orange (color)",
     czech: "oranžová; pomeranč", note: "Barva i ovoce. Barvu upřesní オレンジ色 (いろ).",
+    noteEn: "Both the color and the fruit. オレンジ色 (いろ) makes the color clear.",
     example: { segments: [{ t: "オレンジ", hl: true }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }], romaji: "orenji ga suki desu", english: "I like orange." },
     examples: [
       { segments: [{ t: "オレンジ", hl: true }, { t: "色", f: "いろ", g: { romaji: "iro", text: "barva", textEn: "color" } }, { t: "の" }, { t: "シャツ", g: { romaji: "shatsu", text: "košile", textEn: "shirt" } }, { t: "を" }, { t: "着", f: "き", g: { romaji: "kiru", text: "obléct si", textEn: "put on" } }, { t: "ました" }], romaji: "orenjiiro no shatsu o kimashita", english: "I wore an orange shirt." },
