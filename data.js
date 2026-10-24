@@ -150,43 +150,43 @@ const KATAKANA_YOON_ROWS = [
 // Each entry: { segments: [{t: text, f?: furigana}], romaji, english }
 // A segment without `f` is plain kana/punctuation and is rendered as-is.
 const SENTENCES = [
-  { segments: [{ t: "こんにちは" }], romaji: "konnichiwa", english: "Hello. / Good afternoon." },
-  { segments: [{ t: "おはよう" }], romaji: "ohayou", english: "Good morning." },
-  { segments: [{ t: "ありがとう" }], romaji: "arigatou", english: "Thank you." },
+  { segments: [{ t: "こんにちは" }], romaji: "konnichiwa", english: "Hello. / Good afternoon.", czech: "Dobrý den." },
+  { segments: [{ t: "おはよう" }], romaji: "ohayou", english: "Good morning.", czech: "Dobré ráno." },
+  { segments: [{ t: "ありがとう" }], romaji: "arigatou", english: "Thank you.", czech: "Díky." },
   { segments: [{ t: "私", f: "わたし" }, { t: "は" }, { t: "学生", f: "がくせい" }, { t: "です" }],
-    romaji: "watashi wa gakusei desu", english: "I am a student." },
+    romaji: "watashi wa gakusei desu", english: "I am a student.", czech: "Jsem student." },
   { segments: [{ t: "これは" }, { t: "本", f: "ほん" }, { t: "です" }],
-    romaji: "kore wa hon desu", english: "This is a book." },
+    romaji: "kore wa hon desu", english: "This is a book.", czech: "Tohle je kniha." },
   { segments: [{ t: "あれは" }, { t: "猫", f: "ねこ" }, { t: "です" }],
-    romaji: "are wa neko desu", english: "That is a cat." },
+    romaji: "are wa neko desu", english: "That is a cat.", czech: "Tamto je kočka." },
   { segments: [{ t: "今日", f: "きょう" }, { t: "は" }, { t: "暑", f: "あつ" }, { t: "いです" }],
-    romaji: "kyou wa atsui desu", english: "Today is hot." },
+    romaji: "kyou wa atsui desu", english: "Today is hot.", czech: "Dnes je horko." },
   { segments: [{ t: "私", f: "わたし" }, { t: "は" }, { t: "日本語", f: "にほんご" }, { t: "を" }, { t: "勉強", f: "べんきょう" }, { t: "します" }],
-    romaji: "watashi wa nihongo o benkyou shimasu", english: "I study Japanese." },
+    romaji: "watashi wa nihongo o benkyou shimasu", english: "I study Japanese.", czech: "Učím se japonsky." },
   { segments: [{ t: "毎日", f: "まいにち" }, { t: "コーヒーを" }, { t: "飲", f: "の" }, { t: "みます" }],
-    romaji: "mainichi koohii o nomimasu", english: "I drink coffee every day." },
+    romaji: "mainichi koohii o nomimasu", english: "I drink coffee every day.", czech: "Každý den piju kávu." },
   { segments: [{ t: "学校", f: "がっこう" }, { t: "は" }, { t: "遠", f: "とお" }, { t: "いです" }],
-    romaji: "gakkou wa tooi desu", english: "The school is far." },
+    romaji: "gakkou wa tooi desu", english: "The school is far.", czech: "Škola je daleko." },
   { segments: [{ t: "犬", f: "いぬ" }, { t: "が" }, { t: "好", f: "す" }, { t: "きです" }],
-    romaji: "inu ga suki desu", english: "I like dogs." },
+    romaji: "inu ga suki desu", english: "I like dogs.", czech: "Mám rád psy." },
   { segments: [{ t: "今", f: "いま" }, { t: "何時", f: "なんじ" }, { t: "ですか" }],
-    romaji: "ima nanji desu ka", english: "What time is it now?" },
+    romaji: "ima nanji desu ka", english: "What time is it now?", czech: "Kolik je teď hodin?" },
   { segments: [{ t: "これはいくらですか" }],
-    romaji: "kore wa ikura desu ka", english: "How much is this?" },
+    romaji: "kore wa ikura desu ka", english: "How much is this?", czech: "Kolik to stojí?" },
   { segments: [{ t: "明日", f: "あした" }, { t: "は" }, { t: "雨", f: "あめ" }, { t: "です" }],
-    romaji: "ashita wa ame desu", english: "Tomorrow it will rain." },
+    romaji: "ashita wa ame desu", english: "Tomorrow it will rain.", czech: "Zítra bude pršet." },
   { segments: [{ t: "私", f: "わたし" }, { t: "の" }, { t: "名前", f: "なまえ" }, { t: "は" }, { t: "田中", f: "たなか" }, { t: "です" }],
-    romaji: "watashi no namae wa tanaka desu", english: "My name is Tanaka." },
+    romaji: "watashi no namae wa tanaka desu", english: "My name is Tanaka.", czech: "Jmenuju se Tanaka." },
   { segments: [{ t: "寿司", f: "すし" }, { t: "が" }, { t: "食", f: "た" }, { t: "べたいです" }],
-    romaji: "sushi ga tabetai desu", english: "I want to eat sushi." },
+    romaji: "sushi ga tabetai desu", english: "I want to eat sushi.", czech: "Chci jíst sushi." },
   { segments: [{ t: "ここに" }, { t: "座", f: "すわ" }, { t: "ってもいいですか" }],
-    romaji: "koko ni suwattemo ii desu ka", english: "May I sit here?" },
+    romaji: "koko ni suwattemo ii desu ka", english: "May I sit here?", czech: "Můžu si sem sednout?" },
   { segments: [{ t: "図書館", f: "としょかん" }, { t: "はどこですか" }],
-    romaji: "toshokan wa doko desu ka", english: "Where is the library?" },
+    romaji: "toshokan wa doko desu ka", english: "Where is the library?", czech: "Kde je knihovna?" },
   { segments: [{ t: "音楽", f: "おんがく" }, { t: "を" }, { t: "聞", f: "き" }, { t: "きます" }],
-    romaji: "ongaku o kikimasu", english: "I listen to music." },
+    romaji: "ongaku o kikimasu", english: "I listen to music.", czech: "Poslouchám hudbu." },
   { segments: [{ t: "日本", f: "にほん" }, { t: "へ" }, { t: "行", f: "い" }, { t: "きたいです" }],
-    romaji: "nihon e ikitai desu", english: "I want to go to Japan." },
+    romaji: "nihon e ikitai desu", english: "I want to go to Japan.", czech: "Chci jet do Japonska." },
 ];
 
 // Short two-person dialogues for conversation practice.
@@ -196,123 +196,123 @@ const CONVERSATIONS = [
     title: "Pozdrav", titleEn: "Greeting",
     lines: [
       { speaker: "A", segments: [{ t: "こんにちは。" }],
-        romaji: "konnichiwa.", english: "Hello." },
+        romaji: "konnichiwa.", english: "Hello.", czech: "Dobrý den." },
       { speaker: "B", segments: [{ t: "こんにちは。" }, { t: "元気", f: "げんき" }, { t: "ですか。" }],
-        romaji: "konnichiwa. genki desu ka.", english: "Hello. How are you?" },
+        romaji: "konnichiwa. genki desu ka.", english: "Hello. How are you?", czech: "Dobrý den. Jak se máte?" },
       { speaker: "A", segments: [{ t: "元気", f: "げんき" }, { t: "です。あなたは？" }],
-        romaji: "genki desu. anata wa?", english: "I'm fine. And you?" },
+        romaji: "genki desu. anata wa?", english: "I'm fine. And you?", czech: "Dobře. A vy?" },
       { speaker: "B", segments: [{ t: "私", f: "わたし" }, { t: "も" }, { t: "元気", f: "げんき" }, { t: "です。" }],
-        romaji: "watashi mo genki desu.", english: "I'm fine too." },
+        romaji: "watashi mo genki desu.", english: "I'm fine too.", czech: "Já taky dobře." },
     ],
   },
   {
     title: "Seznámení", titleEn: "Introductions",
     lines: [
       { speaker: "A", segments: [{ t: "初", f: "はじ" }, { t: "めまして。" }, { t: "私", f: "わたし" }, { t: "は" }, { t: "田中", f: "たなか" }, { t: "です。" }],
-        romaji: "hajimemashite. watashi wa tanaka desu.", english: "Nice to meet you. I'm Tanaka." },
+        romaji: "hajimemashite. watashi wa tanaka desu.", english: "Nice to meet you. I'm Tanaka.", czech: "Těší mě. Jsem Tanaka." },
       { speaker: "B", segments: [{ t: "初", f: "はじ" }, { t: "めまして。" }, { t: "私", f: "わたし" }, { t: "は" }, { t: "スミスです。よろしくお" }, { t: "願", f: "ねが" }, { t: "いします。" }],
-        romaji: "hajimemashite. watashi wa sumisu desu. yoroshiku onegai shimasu.", english: "Nice to meet you. I'm Smith. Pleased to meet you." },
+        romaji: "hajimemashite. watashi wa sumisu desu. yoroshiku onegai shimasu.", english: "Nice to meet you. I'm Smith. Pleased to meet you.", czech: "Těší mě. Jsem Smith. Rád vás poznávám." },
       { speaker: "A", segments: [{ t: "こちらこそ、よろしくお" }, { t: "願", f: "ねが" }, { t: "いします。" }],
-        romaji: "kochira koso, yoroshiku onegai shimasu.", english: "Likewise, pleased to meet you." },
+        romaji: "kochira koso, yoroshiku onegai shimasu.", english: "Likewise, pleased to meet you.", czech: "Mě také těší." },
     ],
   },
   {
     title: "V kavárně", titleEn: "At the coffee shop",
     lines: [
       { speaker: "A", segments: [{ t: "いらっしゃいませ。" }, { t: "何", f: "なに" }, { t: "にしますか。" }],
-        romaji: "irasshaimase. nani ni shimasu ka.", english: "Welcome! What would you like?" },
+        romaji: "irasshaimase. nani ni shimasu ka.", english: "Welcome! What would you like?", czech: "Vítejte. Co si dáte?" },
       { speaker: "B", segments: [{ t: "コーヒーをお" }, { t: "願", f: "ねが" }, { t: "いします。" }],
-        romaji: "koohii o onegai shimasu.", english: "Coffee, please." },
+        romaji: "koohii o onegai shimasu.", english: "Coffee, please.", czech: "Kávu, prosím." },
       { speaker: "A", segments: [{ t: "かしこまりました。" }, { t: "三百円", f: "さんびゃくえん" }, { t: "です。" }],
-        romaji: "kashikomarimashita. sanbyaku en desu.", english: "Certainly. That's 300 yen." },
+        romaji: "kashikomarimashita. sanbyaku en desu.", english: "Certainly. That's 300 yen.", czech: "Dobře. To bude 300 jenů." },
       { speaker: "B", segments: [{ t: "ありがとうございます。" }],
-        romaji: "arigatou gozaimasu.", english: "Thank you." },
+        romaji: "arigatou gozaimasu.", english: "Thank you.", czech: "Děkuji." },
     ],
   },
   {
     title: "Cesta do knihovny", titleEn: "The way to the library",
     lines: [
       { speaker: "A", segments: [{ t: "すみません、" }, { t: "図書館", f: "としょかん" }, { t: "はどこですか。" }],
-        romaji: "sumimasen, toshokan wa doko desu ka.", english: "Excuse me, where is the library?" },
+        romaji: "sumimasen, toshokan wa doko desu ka.", english: "Excuse me, where is the library?", czech: "Promiňte, kde je knihovna?" },
       { speaker: "B", segments: [{ t: "あそこです。まっすぐ" }, { t: "行", f: "い" }, { t: "ってください。" }],
-        romaji: "asoko desu. massugu itte kudasai.", english: "It's over there. Please go straight." },
+        romaji: "asoko desu. massugu itte kudasai.", english: "It's over there. Please go straight.", czech: "Tamhle. Jděte rovně." },
       { speaker: "A", segments: [{ t: "ありがとうございます。" }],
-        romaji: "arigatou gozaimasu.", english: "Thank you." },
+        romaji: "arigatou gozaimasu.", english: "Thank you.", czech: "Děkuji." },
       { speaker: "B", segments: [{ t: "どういたしまして。" }],
-        romaji: "dou itashimashite.", english: "You're welcome." },
+        romaji: "dou itashimashite.", english: "You're welcome.", czech: "Není zač." },
     ],
   },
   {
     title: "Plány na víkend", titleEn: "Weekend plans",
     lines: [
       { speaker: "A", segments: [{ t: "週末", f: "しゅうまつ" }, { t: "、" }, { t: "何", f: "なに" }, { t: "をしますか。" }],
-        romaji: "shuumatsu, nani o shimasu ka.", english: "What are you doing this weekend?" },
+        romaji: "shuumatsu, nani o shimasu ka.", english: "What are you doing this weekend?", czech: "Co děláte o víkendu?" },
       { speaker: "B", segments: [{ t: "友達", f: "ともだち" }, { t: "と" }, { t: "映画", f: "えいが" }, { t: "を" }, { t: "見", f: "み" }, { t: "ます。" }],
-        romaji: "tomodachi to eiga o mimasu.", english: "I'm watching a movie with a friend." },
+        romaji: "tomodachi to eiga o mimasu.", english: "I'm watching a movie with a friend.", czech: "Půjdu s kamarádem na film." },
       { speaker: "A", segments: [{ t: "いいですね。" }, { t: "何", f: "なん" }, { t: "の" }, { t: "映画", f: "えいが" }, { t: "ですか。" }],
-        romaji: "ii desu ne. nan no eiga desu ka.", english: "Nice. What movie?" },
+        romaji: "ii desu ne. nan no eiga desu ka.", english: "Nice. What movie?", czech: "To zní dobře. Na jaký?" },
       { speaker: "B", segments: [{ t: "まだわかりません。" }],
-        romaji: "mada wakarimasen.", english: "I don't know yet." },
+        romaji: "mada wakarimasen.", english: "I don't know yet.", czech: "Ještě nevím." },
       { speaker: "A", segments: [{ t: "楽", f: "たの" }, { t: "しんでください。" }],
-        romaji: "tanoshinde kudasai.", english: "Have fun." },
+        romaji: "tanoshinde kudasai.", english: "Have fun.", czech: "Užijte si to." },
       { speaker: "B", segments: [{ t: "ありがとうございます。" }],
-        romaji: "arigatou gozaimasu.", english: "Thank you." },
+        romaji: "arigatou gozaimasu.", english: "Thank you.", czech: "Děkuji." },
     ],
   },
   {
     title: "Nákup oblečení", titleEn: "Buying clothes",
     lines: [
       { speaker: "A", segments: [{ t: "何", f: "なに" }, { t: "をさがしていますか。" }],
-        romaji: "nani o sagashite imasu ka.", english: "What are you looking for?" },
+        romaji: "nani o sagashite imasu ka.", english: "What are you looking for?", czech: "Co hledáte?" },
       { speaker: "B", segments: [{ t: "シャツをさがしています。" }],
-        romaji: "shatsu o sagashite imasu.", english: "I'm looking for a shirt." },
+        romaji: "shatsu o sagashite imasu.", english: "I'm looking for a shirt.", czech: "Hledám košili." },
       { speaker: "A", segments: [{ t: "こちらはいかがですか。" }],
-        romaji: "kochira wa ikaga desu ka.", english: "How about this one?" },
+        romaji: "kochira wa ikaga desu ka.", english: "How about this one?", czech: "Co třeba tahle?" },
       { speaker: "B", segments: [{ t: "いいですね。" }, { t: "試着", f: "しちゃく" }, { t: "してもいいですか。" }],
-        romaji: "ii desu ne. shichaku shitemo ii desu ka.", english: "Nice. Can I try it on?" },
+        romaji: "ii desu ne. shichaku shitemo ii desu ka.", english: "Nice. Can I try it on?", czech: "Pěkná. Můžu si ji vyzkoušet?" },
       { speaker: "A", segments: [{ t: "もちろんです。" }],
-        romaji: "mochiron desu.", english: "Of course." },
+        romaji: "mochiron desu.", english: "Of course.", czech: "Samozřejmě." },
     ],
   },
   {
     title: "Telefonát", titleEn: "A phone call",
     lines: [
       { speaker: "A", segments: [{ t: "もしもし、" }, { t: "田中", f: "たなか" }, { t: "です。" }, { t: "今", f: "いま" }, { t: "、" }, { t: "大丈夫", f: "だいじょうぶ" }, { t: "ですか。" }],
-        romaji: "moshi moshi, tanaka desu. ima, daijoubu desu ka.", english: "Hello, this is Tanaka. Is now a good time?" },
+        romaji: "moshi moshi, tanaka desu. ima, daijoubu desu ka.", english: "Hello, this is Tanaka. Is now a good time?", czech: "Haló, tady Tanaka. Hodí se vám to teď?" },
       { speaker: "B", segments: [{ t: "はい、" }, { t: "大丈夫", f: "だいじょうぶ" }, { t: "です。" }],
-        romaji: "hai, daijoubu desu.", english: "Yes, it's fine." },
+        romaji: "hai, daijoubu desu.", english: "Yes, it's fine.", czech: "Ano, hodí." },
       { speaker: "A", segments: [{ t: "すみません、" }, { t: "明日", f: "あした" }, { t: "は" }, { t: "忙", f: "いそが" }, { t: "しいです。" }],
-        romaji: "sumimasen, ashita wa isogashii desu.", english: "Sorry, I'm busy tomorrow." },
+        romaji: "sumimasen, ashita wa isogashii desu.", english: "Sorry, I'm busy tomorrow.", czech: "Promiňte, zítra nemám čas." },
       { speaker: "B", segments: [{ t: "わかりました。また" }, { t: "今度", f: "こんど" }, { t: "。" }],
-        romaji: "wakarimashita. mata kondo.", english: "Understood. Some other time." },
+        romaji: "wakarimashita. mata kondo.", english: "Understood. Some other time.", czech: "Rozumím. Tak někdy jindy." },
     ],
   },
   {
     title: "V restauraci", titleEn: "At the restaurant",
     lines: [
       { speaker: "A", segments: [{ t: "何", f: "なに" }, { t: "を" }, { t: "注文", f: "ちゅうもん" }, { t: "しますか。" }],
-        romaji: "nani o chuumon shimasu ka.", english: "What will you order?" },
+        romaji: "nani o chuumon shimasu ka.", english: "What will you order?", czech: "Co si objednáte?" },
       { speaker: "B", segments: [{ t: "すみません、" }, { t: "メニューを" }, { t: "見", f: "み" }, { t: "せてください。" }],
-        romaji: "sumimasen, menyuu o misete kudasai.", english: "Excuse me, please show me the menu." },
+        romaji: "sumimasen, menyuu o misete kudasai.", english: "Excuse me, please show me the menu.", czech: "Promiňte, ukažte mi prosím jídelní lístek." },
       { speaker: "A", segments: [{ t: "どうぞ。" }],
-        romaji: "douzo.", english: "Here you go." },
+        romaji: "douzo.", english: "Here you go.", czech: "Prosím." },
       { speaker: "B", segments: [{ t: "ラーメンをください。" }],
-        romaji: "raamen o kudasai.", english: "Ramen, please." },
+        romaji: "raamen o kudasai.", english: "Ramen, please.", czech: "Rámen, prosím." },
       { speaker: "A", segments: [{ t: "少々", f: "しょうしょう" }, { t: "お" }, { t: "待", f: "ま" }, { t: "ちください。" }],
-        romaji: "shoushou omachi kudasai.", english: "Please wait a moment." },
+        romaji: "shoushou omachi kudasai.", english: "Please wait a moment.", czech: "Moment, prosím." },
     ],
   },
   {
     title: "Malá řeč o počasí", titleEn: "Small talk about the weather",
     lines: [
       { speaker: "A", segments: [{ t: "今日", f: "きょう" }, { t: "は" }, { t: "寒", f: "さむ" }, { t: "いですね。" }],
-        romaji: "kyou wa samui desu ne.", english: "It's cold today, isn't it." },
+        romaji: "kyou wa samui desu ne.", english: "It's cold today, isn't it.", czech: "Dnes je zima, že?" },
       { speaker: "B", segments: [{ t: "そうですね。" }, { t: "明日", f: "あした" }, { t: "も" }, { t: "寒", f: "さむ" }, { t: "いです。" }],
-        romaji: "sou desu ne. ashita mo samui desu.", english: "That's right. Tomorrow will be cold too." },
+        romaji: "sou desu ne. ashita mo samui desu.", english: "That's right. Tomorrow will be cold too.", czech: "To je pravda. Zítra bude taky zima." },
       { speaker: "A", segments: [{ t: "風邪", f: "かぜ" }, { t: "に" }, { t: "気", f: "き" }, { t: "をつけてください。" }],
-        romaji: "kaze ni ki o tsukete kudasai.", english: "Please be careful not to catch a cold." },
+        romaji: "kaze ni ki o tsukete kudasai.", english: "Please be careful not to catch a cold.", czech: "Dejte si pozor, ať nenastydnete." },
       { speaker: "B", segments: [{ t: "ありがとうございます。" }],
-        romaji: "arigatou gozaimasu.", english: "Thank you." },
+        romaji: "arigatou gozaimasu.", english: "Thank you.", czech: "Děkuji." },
     ],
   },
 ];
@@ -323,6 +323,7 @@ const CONVERSATIONS = [
 const BUILDER_SENTENCES_HANDCRAFTED = [
   {
     english: "I am a student.",
+    czech: "Jsem student.",
     romaji: "watashi wa gakusei desu",
     tokens: [
       [{ t: "私", f: "わたし" }],
@@ -333,6 +334,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "This is a book.",
+    czech: "Tohle je kniha.",
     romaji: "kore wa hon desu",
     tokens: [
       [{ t: "これ" }],
@@ -343,6 +345,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I like dogs.",
+    czech: "Mám rád psy.",
     romaji: "inu ga suki desu",
     tokens: [
       [{ t: "犬", f: "いぬ" }],
@@ -353,6 +356,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I listen to music.",
+    czech: "Poslouchám hudbu.",
     romaji: "ongaku o kikimasu",
     tokens: [
       [{ t: "音楽", f: "おんがく" }],
@@ -362,6 +366,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I want to go to Japan.",
+    czech: "Chci jet do Japonska.",
     romaji: "nihon e ikitai desu",
     tokens: [
       [{ t: "日本", f: "にほん" }],
@@ -371,6 +376,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "My name is Tanaka.",
+    czech: "Jmenuju se Tanaka.",
     romaji: "watashi no namae wa tanaka desu",
     tokens: [
       [{ t: "私", f: "わたし" }],
@@ -383,6 +389,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "The school is far.",
+    czech: "Škola je daleko.",
     romaji: "gakkou wa tooi desu",
     tokens: [
       [{ t: "学校", f: "がっこう" }],
@@ -392,6 +399,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I drink coffee.",
+    czech: "Piju kávu.",
     romaji: "koohii o nomimasu",
     tokens: [
       [{ t: "コーヒー" }],
@@ -401,6 +409,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I like cats.",
+    czech: "Mám rád kočky.",
     romaji: "neko ga suki desu",
     tokens: [
       [{ t: "猫", f: "ねこ" }],
@@ -411,6 +420,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "It's raining today.",
+    czech: "Dnes prší.",
     romaji: "kyou wa ame desu",
     tokens: [
       [{ t: "今日", f: "きょう" }],
@@ -421,6 +431,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "This is not a cat.",
+    czech: "Tohle není kočka.",
     romaji: "kore wa neko ja nai desu",
     tokens: [
       [{ t: "これ" }],
@@ -431,6 +442,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "What is this?",
+    czech: "Co je tohle?",
     romaji: "kore wa nani desu ka",
     tokens: [
       [{ t: "これ" }],
@@ -441,6 +453,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "Please sit here.",
+    czech: "Posaďte se sem, prosím.",
     romaji: "koko ni suwatte kudasai",
     tokens: [
       [{ t: "ここ" }],
@@ -451,6 +464,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "Yesterday was rainy.",
+    czech: "Včera pršelo.",
     romaji: "kinou wa ame deshita",
     tokens: [
       [{ t: "昨日", f: "きのう" }],
@@ -461,6 +475,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I am a Japanese teacher.",
+    czech: "Jsem učitel japonštiny.",
     romaji: "watashi wa nihongo no sensei desu",
     tokens: [
       [{ t: "私", f: "わたし" }],
@@ -473,6 +488,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I go to school by train every day.",
+    czech: "Každý den jezdím do školy vlakem.",
     romaji: "mainichi densha de gakkou e ikimasu",
     tokens: [
       [{ t: "毎日", f: "まいにち" }],
@@ -485,6 +501,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I don't want to study today.",
+    czech: "Dnes se mi nechce učit.",
     romaji: "kyou wa benkyou shitakunai desu",
     tokens: [
       [{ t: "今日", f: "きょう" }],
@@ -495,6 +512,7 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
   },
   {
     english: "I like flowers and water.",
+    czech: "Mám rád květiny a vodu.",
     romaji: "hana to mizu ga suki desu",
     tokens: [
       [{ t: "花", f: "はな" }],
@@ -514,37 +532,37 @@ const BUILDER_SENTENCES_HANDCRAFTED = [
 // the builder deck scale to hundreds of exercises without hand-typing (and
 // risking furigana typos in) each one individually.
 const BUILDER_SUBJECTS = [
-  { t: "私", f: "わたし", romaji: "watashi", en: "I", thirdPerson: false },
-  { t: "あなた", romaji: "anata", en: "you", thirdPerson: false },
-  { t: "田中", f: "たなか", romaji: "tanaka", en: "Tanaka", thirdPerson: true },
-  { t: "スミス", romaji: "sumisu", en: "Smith", thirdPerson: true },
-  { t: "先生", f: "せんせい", romaji: "sensei", en: "the teacher", thirdPerson: true },
-  { t: "学生", f: "がくせい", romaji: "gakusei", en: "the student", thirdPerson: true },
-  { t: "友達", f: "ともだち", romaji: "tomodachi", en: "my friend", thirdPerson: true },
-  { t: "母", f: "はは", romaji: "haha", en: "my mother", thirdPerson: true },
+  { t: "私", f: "わたし", romaji: "watashi", en: "I", thirdPerson: false, cs: "Já", csPerson: 1, csRad: "rád" },
+  { t: "あなた", romaji: "anata", en: "you", thirdPerson: false, cs: "Ty", csPerson: 2, csRad: "rád" },
+  { t: "田中", f: "たなか", romaji: "tanaka", en: "Tanaka", thirdPerson: true, cs: "Tanaka", csPerson: 3, csRad: "rád" },
+  { t: "スミス", romaji: "sumisu", en: "Smith", thirdPerson: true, cs: "Smith", csPerson: 3, csRad: "rád" },
+  { t: "先生", f: "せんせい", romaji: "sensei", en: "the teacher", thirdPerson: true, cs: "Učitel", csPerson: 3, csRad: "rád" },
+  { t: "学生", f: "がくせい", romaji: "gakusei", en: "the student", thirdPerson: true, cs: "Student", csPerson: 3, csRad: "rád" },
+  { t: "友達", f: "ともだち", romaji: "tomodachi", en: "my friend", thirdPerson: true, cs: "Můj kamarád", csPerson: 3, csRad: "rád" },
+  { t: "母", f: "はは", romaji: "haha", en: "my mother", thirdPerson: true, cs: "Moje máma", csPerson: 3, csRad: "ráda" },
 ];
 
 const BUILDER_OBJECTS = [
-  { t: "猫", f: "ねこ", romaji: "neko", en: "cats", buyable: true },
-  { t: "犬", f: "いぬ", romaji: "inu", en: "dogs", buyable: true },
-  { t: "本", f: "ほん", romaji: "hon", en: "books", buyable: true },
-  { t: "水", f: "みず", romaji: "mizu", en: "water", buyable: true },
-  { t: "花", f: "はな", romaji: "hana", en: "flowers", buyable: true },
-  { t: "音楽", f: "おんがく", romaji: "ongaku", en: "music", buyable: true },
-  { t: "寿司", f: "すし", romaji: "sushi", en: "sushi", buyable: true },
-  { t: "コーヒー", romaji: "koohii", en: "coffee", buyable: true },
-  { t: "日本語", f: "にほんご", romaji: "nihongo", en: "Japanese", buyable: false },
-  { t: "映画", f: "えいが", romaji: "eiga", en: "movies", buyable: true },
-  { t: "魚", f: "さかな", romaji: "sakana", en: "fish", buyable: true },
-  { t: "りんご", romaji: "ringo", en: "apples", buyable: true },
-  { t: "パン", romaji: "pan", en: "bread", buyable: true },
-  { t: "たまご", romaji: "tamago", en: "eggs", buyable: true },
-  { t: "やさい", romaji: "yasai", en: "vegetables", buyable: true },
-  { t: "電車", f: "でんしゃ", romaji: "densha", en: "trains", buyable: false },
-  { t: "雨", f: "あめ", romaji: "ame", en: "rain", buyable: false },
-  { t: "学校", f: "がっこう", romaji: "gakkou", en: "school", buyable: false },
-  { t: "図書館", f: "としょかん", romaji: "toshokan", en: "libraries", buyable: false },
-  { t: "日本", f: "にほん", romaji: "nihon", en: "Japan", buyable: false },
+  { t: "猫", f: "ねこ", romaji: "neko", en: "cats", cs: "kočky", buyable: true },
+  { t: "犬", f: "いぬ", romaji: "inu", en: "dogs", cs: "psy", buyable: true },
+  { t: "本", f: "ほん", romaji: "hon", en: "books", cs: "knihy", buyable: true },
+  { t: "水", f: "みず", romaji: "mizu", en: "water", cs: "vodu", buyable: true },
+  { t: "花", f: "はな", romaji: "hana", en: "flowers", cs: "květiny", buyable: true },
+  { t: "音楽", f: "おんがく", romaji: "ongaku", en: "music", cs: "hudbu", buyable: true },
+  { t: "寿司", f: "すし", romaji: "sushi", en: "sushi", cs: "sushi", buyable: true },
+  { t: "コーヒー", romaji: "koohii", en: "coffee", cs: "kávu", buyable: true },
+  { t: "日本語", f: "にほんご", romaji: "nihongo", en: "Japanese", cs: "japonštinu", buyable: false },
+  { t: "映画", f: "えいが", romaji: "eiga", en: "movies", cs: "filmy", buyable: true },
+  { t: "魚", f: "さかな", romaji: "sakana", en: "fish", cs: "ryby", buyable: true },
+  { t: "りんご", romaji: "ringo", en: "apples", cs: "jablka", buyable: true },
+  { t: "パン", romaji: "pan", en: "bread", cs: "chléb", buyable: true },
+  { t: "たまご", romaji: "tamago", en: "eggs", cs: "vejce", buyable: true },
+  { t: "やさい", romaji: "yasai", en: "vegetables", cs: "zeleninu", buyable: true },
+  { t: "電車", f: "でんしゃ", romaji: "densha", en: "trains", cs: "vlaky", buyable: false },
+  { t: "雨", f: "あめ", romaji: "ame", en: "rain", cs: "déšť", buyable: false },
+  { t: "学校", f: "がっこう", romaji: "gakkou", en: "school", cs: "školu", buyable: false },
+  { t: "図書館", f: "としょかん", romaji: "toshokan", en: "libraries", cs: "knihovny", buyable: false },
+  { t: "日本", f: "にほん", romaji: "nihon", en: "Japan", cs: "Japonsko", buyable: false },
 ];
 
 function builderToken(item) {
@@ -554,6 +572,11 @@ function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// Czech verb forms by person (1 = já, 2 = ty, 3 = on/ona); objects carry the
+// accusative `cs`, subjects their `csRad` gender form of "mít rád".
+const BUILDER_CS_HAVE = { 1: "mám", 2: "máš", 3: "má" };
+const BUILDER_CS_BUY = { 1: "kupuju", 2: "kupuješ", 3: "kupuje" };
+
 function generateBuilderSentences() {
   const generated = [];
   BUILDER_SUBJECTS.forEach(subj => {
@@ -561,6 +584,7 @@ function generateBuilderSentences() {
       // Pattern 1: "X wa Y ga suki desu." — always valid, for any subject/object.
       generated.push({
         english: `${capitalize(subj.en)} ${subj.thirdPerson ? "likes" : "like"} ${obj.en}.`,
+        czech: `${subj.cs} ${BUILDER_CS_HAVE[subj.csPerson]} ${subj.csRad} ${obj.cs}.`,
         romaji: `${subj.romaji} wa ${obj.romaji} ga suki desu`,
         tokens: [
           builderToken(subj),
@@ -575,6 +599,7 @@ function generateBuilderSentences() {
       if (obj.buyable) {
         generated.push({
           english: `${capitalize(subj.en)} ${subj.thirdPerson ? "buys" : "buy"} ${obj.en}.`,
+          czech: `${subj.cs} ${BUILDER_CS_BUY[subj.csPerson]} ${obj.cs}.`,
           romaji: `${subj.romaji} wa ${obj.romaji} o kaimasu`,
           tokens: [
             builderToken(subj),

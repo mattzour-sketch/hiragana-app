@@ -445,7 +445,8 @@ function segmentsToPlainText(segments) {
 
 function renderSentences() {
   const container = document.getElementById("sentenceList");
-  SENTENCES.forEach(({ segments, romaji, english }) => {
+  SENTENCES.forEach(sentence => {
+    const { segments, romaji } = sentence;
     const plainText = segmentsToPlainText(segments);
     const card = document.createElement("div");
     card.className = "sentence-card";
@@ -459,7 +460,7 @@ function renderSentences() {
       </div>
       <div class="sentence-reveal">
         <div class="sentence-romaji">${romaji}</div>
-        <div class="sentence-translation">${english}</div>
+        <div class="sentence-translation">${sentenceTranslation(sentence)}</div>
       </div>
     `;
     const revealBtn = card.querySelector(".reveal-btn");
@@ -498,6 +499,10 @@ let flashcardExampleRevealed = false;
 // The card's meaning in the UI language: Czech where the card has one.
 function cardMeaning(card) {
   return lang === "cs" && card.czech ? card.czech : card.english;
+}
+// Sentence translation in the UI language: Czech where the sentence has one.
+function sentenceTranslation(s) {
+  return lang === "cs" && s.czech ? s.czech : s.english;
 }
 // Usage note in the UI language (English notes are `noteEn`).
 function noteText(card) {
@@ -633,10 +638,10 @@ function renderFlashcard() {
   const card = FLASHCARDS[flashcardOrder[flashcardIndex]];
   flashcardEl.classList.toggle("flipped", flashcardFlipped);
   // Abstract words (verbs, adjectives…) have no evocative emoji, so their
-  // front shows the English meaning as the prompt instead of a picture.
+  // front shows the meaning as the prompt instead of a picture.
   const frontMain = card.emoji
     ? `<div class="flashcard-emoji">${card.emoji}</div>`
-    : `<div class="flashcard-front-text">${card.english}</div>`;
+    : `<div class="flashcard-front-text">${cardMeaning(card)}</div>`;
   flashcardFrontEl.innerHTML = `
     ${frontMain}
     <div class="flashcard-hint-text">${t("fc.flipHint")}</div>
@@ -656,7 +661,7 @@ function renderFlashcard() {
           <button type="button" class="speak-btn fc-example-speak" title="${t("common.playSentence")}">🔊</button>
         </div>
         <div class="sentence-romaji">${ex.romaji}</div>
-        <div class="sentence-translation">${ex.english}</div>
+        <div class="sentence-translation">${sentenceTranslation(ex)}</div>
         <div class="flashcard-example-note">${t("fc.boldNote")}</div>
         <div class="flashcard-gloss-bar" hidden></div>
       </div>
@@ -893,7 +898,7 @@ function wodSentenceHtml(ex, card, i) {
       <div class="flashcard-gloss-bar" hidden></div>
       <div class="sentence-reveal">
         <div class="sentence-romaji">${ex.romaji}</div>
-        <div class="sentence-translation">${ex.english}</div>
+        <div class="sentence-translation">${sentenceTranslation(ex)}</div>
       </div>
     </div>`;
 }
@@ -1060,7 +1065,7 @@ function renderConversations() {
           <div class="chat-text">${segmentsToHtml(line.segments)}</div>
           <div class="chat-reveal">
             <div class="chat-romaji">${line.romaji}</div>
-            <div class="chat-translation">${line.english}</div>
+            <div class="chat-translation">${sentenceTranslation(line)}</div>
           </div>
         </div>
       `;
@@ -1125,7 +1130,7 @@ function setupBuilderExercise() {
   builderCheckBtn.hidden = false;
   builderResetBtn.hidden = false;
   builderNextBtn.hidden = true;
-  builderPromptEl.textContent = exercise.english;
+  builderPromptEl.textContent = sentenceTranslation(exercise);
   builderCountEl.textContent = `${builderIndex + 1} / ${BUILDER_SENTENCES.length}`;
   builderScoreEl.textContent = t("common.correctCount", { n: builderScore });
   renderBuilderChips(exercise);
@@ -1339,10 +1344,10 @@ function bindKanaRowChips(container, onChange) {
 
 // --- Quiz ---
 // Vocab pairs mirror the kana [prompt, answer] shape, with two extra fields:
-// [plainWord, english, rubyHtml, romaji]. isVocabPair() branches on length.
+// [plainWord, meaning, rubyHtml, romaji]. isVocabPair() branches on length.
 const VOCAB_PAIRS = FLASHCARDS.map(c => [
   segmentsToPlainText(c.segments),
-  c.english,
+  cardMeaning(c),
   segmentsToHtml(c.segments),
   c.romaji,
 ]);
@@ -1739,7 +1744,7 @@ function typingItemFromCard(card) {
   return {
     key: segmentsToPlainText(card.segments),
     promptHtml: segmentsToHtml(card.segments),
-    sub: card.english,
+    sub: cardMeaning(card),
     answer: card.romaji,
     isVocab: true,
   };
