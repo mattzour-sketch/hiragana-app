@@ -14,8 +14,8 @@ eval(dataSrc + "\n; box.FLASHCARDS = FLASHCARDS;");
 const { FLASHCARDS } = box;
 
 // Dávka 1 = karty 0–88 (úvodní blok až Colors), dávka 2 = 89–168 (Numbers až School & work),
-// dávka 3 = 169–261 (Verbs, i-adjektiva).
-const MEANINGS_DONE_UNTIL = 262;
+// dávka 3 = 169–261 (Verbs, i-adjektiva), dávka 4 = 262–351 (na-adjektiva až příslovce) – všechny karty.
+const MEANINGS_DONE_UNTIL = 352;
 
 const NOTE_MAX = 120;
 const word = (c) => c.segments.map((s) => s.t).join("");
