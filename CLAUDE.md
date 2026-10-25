@@ -1,0 +1,125 @@
+# hiragana-app — pravidla projektu
+
+Osobní PWA na učení japonštiny: hiragana a katakana, slovíčka s kartičkami a spaced repetition,
+příkladové věty, konverzace, částice, skládání vět, psaní romaji a kvíz. Jeden uživatel, běží
+v prohlížeči i offline (service worker), UI česky nebo anglicky (přepínač CS/EN).
+
+## Stack
+
+Čisté HTML + CSS + JavaScript (ES2020+, `const`/`let`, arrow funkce) bez frameworku, bez npm
+a bez build kroku. Data jen v `localStorage`, záloha pokroku do JSON souboru (Pokrok → Záloha).
+Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
+
+## Soubory
+
+- `index.html` — taby (`data-tab`) a jejich panely `<section class="tab-panel">`; statické texty
+  mají `data-i18n` / `data-i18n-html`.
+- `app.js` (~2 200 řádků) — veškerá logika: taby, zvuk (Web Speech), statistiky znaků, SRS,
+  Slovo dne, Kartičky, Konverzace, Gramatika, Skládání vět, výběr řad, Kvíz, Psaní, Pokrok, záloha.
+- `data.js` (~3 600 řádků, ~0,5 MB) — **obsah, nečti celý**: tabulky kany (`HIRAGANA_*`,
+  `KATAKANA_*`, `*_ROWS`), `SENTENCES`, `CONVERSATIONS`, `BUILDER_*`, `FLASHCARDS` (od ř. ~622),
+  `PARTICLES`, `PARTICLE_GLOSS`. Hledej grepem podle slova nebo klíče.
+- `i18n.js` — UI texty CS/EN v `I18N`, funkce `t(key, params)`; jazyk v `hiragana-lang`.
+- `style.css` — vzhled, světlý a tmavý motiv (`hiragana-theme`).
+- `service-worker.js` — offline cache app shellu (`CACHE_NAME`), `manifest.json`, `icons/`
+  (`gen_icons.py` generuje ikony).
+- `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
+  dnes `priklad-vety-karticky.md` a `slovo-dne.md`.
+- `tests/` — testy přes `node:test`, viz Ověřování.
+
+## Architektura
+
+**Pořadí načtení.** `i18n.js` → `data.js` → `app.js`, všechno jako globální skripty (bez modulů).
+`app.js` čte globální konstanty z `data.js` a `t()` z `i18n.js`.
+
+**Taby:** Slovo dne, Čtení, Věty, Kartičky, Konverzace, Gramatika, Skládání vět, Psaní, Kvíz,
+Pokrok (`showTab(id)`; návrat na tab přes `hiragana-return-tab`).
+
+**Učení a pokrok:**
+- Statistiky znaků (`hiragana-kana-stats`, `updateKanaStat`, `kanaWeight`) váží výběr v Kvízu
+  a Psaní k slabým znakům (`weightedSample`, `renderWeakSpots`).
+- SRS kartiček (`hiragana-srs`): přihrádky `SRS_INTERVALS_MS`, `scheduleSrs`, dávka
+  `REVIEW_BATCH`; „zvládnuté“ od `SRS_MASTERED_BOX`. Slovo se do opakování dostane jen
+  potvrzením „Naučeno“ ve Slově dne nebo hodnocením ✓/✗ v Kartičkách (`introduceCard`);
+  Kvíz a Psaní ho nezavádějí (`rescheduleIfIntroduced`). Pojmy viz `docs/specs/slovo-dne.md`.
+- Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
+  = pořadí v `FLASHCARDS`.
+- Aktivita po dnech (`hiragana-activity`): klíč dne je **místní** datum (`localDateKey`).
+- Výběr řad kany pro Kvíz a Psaní (`hiragana-kana-rows`): `kanaPoolFor`, `parseKanaRows`;
+  poslední řada nejde vypnout.
+
+**Záloha.** `buildBackup` / `parseBackup`: `{app: "hiragana-app", version: 1, exported, data}`,
+`data` obsahuje jen `BACKUP_KEYS` (kana-stats, srs, activity, word-of-day). Cizí, poškozený
+nebo jinou verzí označený soubor se odmítne celý.
+
+**localStorage klíče:** `hiragana-kana-stats`, `hiragana-srs`, `hiragana-activity`,
+`hiragana-word-of-day` (pokrok, jsou v záloze); `hiragana-kana-rows`, `hiragana-lang`,
+`hiragana-theme`, `hiragana-sound`, `hiragana-voice`, `hiragana-voice-notice`,
+`hiragana-review-notice`, `hiragana-return-tab` (předvolby, nejsou v záloze).
+
+**Testovatelnost.** Testy vytahují reálné funkce z `app.js` regulárním výrazem
+(`^function jméno(` … `^}`, `^const JMÉNO = … ;`). Testované helpery proto musí být
+deklarace na nejvyšší úrovni bez závislosti na DOM a uzávěrech.
+
+## Neporušitelná pravidla
+
+> **NÁVRH k potvrzení** — odvozeno z kódu a specifikací, uživatel zatím neschválil.
+
+1. **Pokrok uživatele se neztratí.** Formát `hiragana-srs`, `hiragana-kana-stats`,
+   `hiragana-activity` a `hiragana-word-of-day` neměň bez migrace; změna formátu zálohy
+   znamená nové `BACKUP_VERSION` a čtení staré verze.
+2. **Obnova ze zálohy je všechno, nebo nic.** Soubor, který neprojde `parseBackup`, nesmí
+   přepsat nic z uloženého pokroku.
+3. **Den je místní kalendářní den** (`localDateKey`), nikdy z `toISOString()`.
+4. **Do opakování (SRS) se slovo dostane jen vědomou akcí** — „Naučeno“ ve Slově dne nebo
+   ✓/✗ v Kartičkách. Kvíz, Psaní ani otočení karty ho nezavádějí.
+5. **Japonský text je čistý.** Ve slovech a větách nesmí být latinka a v romaji/překladech
+   japonské znaky (hlídá `tests/data-charset.test.js`).
+6. **Žádný server, žádné externí požadavky kromě hlasu prohlížeče, žádné API klíče.**
+7. **Do `innerHTML` jde jen text z `i18n.js` nebo `data.js`**, nikdy vstup uživatele ani obsah
+   zálohy.
+
+## Konvence
+
+- UI texty česky (a anglicky v `i18n.js`), věcně a stručně, bez motivačních frází, chvály
+  a oslavných emoji (hlídá `tests/ui-copy.test.js`). Každý nový text patří do obou jazyků.
+- Identifikátory a komentáře v kódu anglicky, commit zprávy anglicky. Komentáře v testech
+  jsou česky.
+- Změna `app.js`, `data.js`, `i18n.js` nebo `style.css` zvedá cache-busting `?v=N` v
+  `index.html` i v `APP_SHELL` a `CACHE_NAME` v `service-worker.js`, jinak se nainstalovaná
+  appka neaktualizuje.
+- Rozsáhlé doplňování obsahu do `data.js` se dělá po dávkách (jedna dávka = jeden commit
+  s testem obsahu).
+
+## Rozsah
+
+> **NÁVRH k potvrzení.**
+
+- Nové funkce navrhuj, ale neimplementuj bez souhlasu uživatele.
+- Žádné účty, synchronizace mezi zařízeními ani server — přenos pokroku je záloha JSON.
+- Obsah (slova, věty, překlady) se mění jen v `data.js`, UI texty jen v `i18n.js`.
+
+## Postup práce se subagenty
+Každá změna projde subagenty. Celý tým spouští `/feature <popis>`, kontrolu hotového kódu
+`/review`. U drobné opravy stačí minimálně `reviewer`. Po větší změně uprav tento soubor ve
+stejném commitu.
+
+Architekt je povinný, když změna sahá do formátu uložených dat (localStorage klíče, SRS,
+záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
+
+## Ověřování
+
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 121 testů); jeden soubor:
+`node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
+
+UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port
+8732; záložní `hiragana-app-alt` 8742 a `hiragana-app-alt2` 8752, config v `.claude/launch.json`).
+localStorage je vázané na port. Service worker drží starý shell v cache — po změně zvedni
+verze (viz Konvence) nebo ho v náhledu odregistruj.
+
+## Git
+
+- Vlastní repo, větev `main`, remote `origin` (GitHub `mattzour-sketch/hiragana-app`).
+  Push jen na výslovnou žádost uživatele.
+- LF všude (`.gitattributes`: `* text=auto eol=lf`).
+- Po testech ukliď pomocné soubory; `.claude/` a `icons/gen_icons.py` jsou dnes necommitnuté.
