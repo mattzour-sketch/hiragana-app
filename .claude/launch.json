@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hiragana-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8732"],
+      "port": 8732
+    },
+    {
+      "name": "hiragana-app-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8742"],
+      "port": 8742,
+      "autoPort": false
+    },
+    {
+      "name": "hiragana-app-alt2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8752"],
+      "port": 8752,
+      "autoPort": false
+    }
+  ]
+}
