@@ -15,7 +15,7 @@ const { SENTENCES, CONVERSATIONS, BUILDER_SENTENCES, FLASHCARDS } = box;
 
 // Karty, jejichž věty (example + examples) už mají český překlad. Dávky jako u významů:
 // 89 = karty 0–88, 168, 261, 352 = všechny.
-const CZECH_SENTENCES_DONE_UNTIL = 261;
+const CZECH_SENTENCES_DONE_UNTIL = 352;
 
 function czechErrors(s) {
   const c = s.czech;
