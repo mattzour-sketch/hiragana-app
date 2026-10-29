@@ -24,7 +24,7 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `service-worker.js` — offline cache app shellu (`CACHE_NAME`), `manifest.json`, `icons/`
   (`gen_icons.py` generuje ikony).
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md` a `slovo-dne.md`.
+  dnes `priklad-vety-karticky.md` a `slovo-dne.md`, ve specs navíc `ceske-vety-karticek.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -87,7 +87,8 @@ deklarace na nejvyšší úrovni bez závislosti na DOM a uzávěrech.
   jsou česky.
 - Změna `app.js`, `data.js`, `i18n.js` nebo `style.css` zvedá cache-busting `?v=N` v
   `index.html` i v `APP_SHELL` a `CACHE_NAME` v `service-worker.js`, jinak se nainstalovaná
-  appka neaktualizuje.
+  appka neaktualizuje. U nepushnutých commitů se `?v=` ani `CACHE_NAME` nezvedají; zvednou
+  se jednou před pushem.
 - Rozsáhlé doplňování obsahu do `data.js` se dělá po dávkách (jedna dávka = jeden commit
   s testem obsahu).
 
