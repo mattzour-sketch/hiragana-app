@@ -33,16 +33,12 @@
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" data-tab="wordOfDay" data-i18n="tab.wordOfDay">Slovo dne</button>
-  <button class="tab-btn" data-tab="read" data-i18n="tab.read">Čtení</button>
-  <button class="tab-btn" data-tab="sentences" data-i18n="tab.sentences">Věty</button>
-  <button class="tab-btn" data-tab="flashcards" data-i18n="tab.flashcards">Kartičky</button>
-  <button class="tab-btn" data-tab="conversations" data-i18n="tab.conversations">Konverzace</button>
-  <button class="tab-btn" data-tab="grammar" data-i18n="tab.grammar">Gramatika</button>
-  <button class="tab-btn" data-tab="builder" data-i18n="tab.builder">Skládání vět</button>
-  <button class="tab-btn" data-tab="typing" data-i18n="tab.typing">Psaní</button>
-  <button class="tab-btn" data-tab="quiz" data-i18n="tab.quiz">Kvíz</button>
-  <button class="tab-btn" data-tab="progress" data-i18n="tab.progress">Pokrok</button>
+  <button class="tab-btn active" data-group="wordOfDay" data-i18n="tab.wordOfDay">Slovo dne</button>
+  <button class="tab-btn" data-group="flashcards" data-i18n="tab.flashcards">Kartičky</button>
+  <button class="tab-btn" data-group="practice" data-i18n="group.practice">Procvičování</button>
+  <button class="tab-btn" data-group="phrases" data-i18n="group.phrases">Věty</button>
+  <button class="tab-btn" data-group="kana" data-i18n="tab.read">Znaky</button>
+  <button class="tab-btn" data-group="progress" data-i18n="tab.progress">Pokrok</button>
 </nav>
 
 <main>
@@ -54,6 +50,19 @@
   <div class="review-notice" id="voiceNotice" hidden>
     <p data-i18n="notice.voice">Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.</p>
     <button type="button" class="secondary-btn" id="voiceNoticeClose" data-i18n="common.close">Zavřít</button>
+  </div>
+
+  <!-- Sub-tab switchers; the order and panels match TAB_GROUPS in app.js. -->
+  <div class="subtabs" data-group="practice" role="group" aria-label="Procvičování" data-i18n-label="group.practice" hidden>
+    <button type="button" class="subtab-btn" data-tab="quiz" aria-pressed="true" data-i18n="tab.quiz">Kvíz</button>
+    <button type="button" class="subtab-btn" data-tab="typing" aria-pressed="false" data-i18n="tab.typing">Psaní</button>
+  </div>
+
+  <div class="subtabs" data-group="phrases" role="group" aria-label="Věty" data-i18n-label="group.phrases" hidden>
+    <button type="button" class="subtab-btn" data-tab="sentences" aria-pressed="true" data-i18n="tab.sentences">Příklady</button>
+    <button type="button" class="subtab-btn" data-tab="conversations" aria-pressed="false" data-i18n="tab.conversations">Konverzace</button>
+    <button type="button" class="subtab-btn" data-tab="grammar" aria-pressed="false" data-i18n="tab.grammar">Gramatika</button>
+    <button type="button" class="subtab-btn" data-tab="builder" aria-pressed="false" data-i18n="tab.builder">Skládání</button>
   </div>
 
   <section id="wordOfDay" class="tab-panel active">

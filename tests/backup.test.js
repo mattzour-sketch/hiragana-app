@@ -39,6 +39,7 @@ const stored = {
   "hiragana-activity": JSON.stringify({ "2026-10-23": 12 }),
   "hiragana-word-of-day": JSON.stringify({ date: "2026-10-23", key: "ねこ" }),
   "hiragana-theme": "dark",
+  "hiragana-subtabs": JSON.stringify({ phrases: "grammar", practice: "typing" }),
 };
 const read = (key) => (key in stored ? stored[key] : null);
 

@@ -12,7 +12,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 
 ## Soubory
 
-- `index.html` — taby (`data-tab`) a jejich panely `<section class="tab-panel">`; statické texty
+- `index.html` — hlavní lišta skupin (`.tab-btn[data-group]`), přepínače podzáložek
+  (`.subtabs` s `.subtab-btn[data-tab]`) a panely `<section class="tab-panel">`; statické texty
   mají `data-i18n` / `data-i18n-html`.
 - `app.js` (~2 200 řádků) — veškerá logika: taby, zvuk (Web Speech), statistiky znaků, SRS,
   Slovo dne, Kartičky, Konverzace, Gramatika, Skládání vět, výběr řad, Kvíz, Psaní, Pokrok, záloha.
@@ -24,8 +25,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `service-worker.js` — offline cache app shellu (`CACHE_NAME`), `manifest.json`, `icons/`
   (`gen_icons.py` generuje ikony).
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md`, `slovo-dne.md` a `uz-znam.md`, ve specs navíc
-  `ceske-vety-karticek.md`.
+  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md` a `slouceni-zalozek.md`,
+  ve specs navíc `ceske-vety-karticek.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -33,8 +34,15 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 **Pořadí načtení.** `i18n.js` → `data.js` → `app.js`, všechno jako globální skripty (bez modulů).
 `app.js` čte globální konstanty z `data.js` a `t()` z `i18n.js`.
 
-**Taby:** Slovo dne, Čtení, Věty, Kartičky, Konverzace, Gramatika, Skládání vět, Psaní, Kvíz,
-Pokrok (`showTab(id)`; návrat na tab přes `hiragana-return-tab`).
+**Taby:** Hlavní lišta má 6 skupin (`TAB_GROUPS` v `app.js`, pořadí pole = pořadí lišty):
+Slovo dne, Kartičky, Procvičování (podzáložky Kvíz `quiz`, Psaní `typing`), Věty (Příklady
+`sentences`, Konverzace, Gramatika, Skládání `builder`), Znaky (panel `read`), Pokrok. Id panelů
+se nezměnila. `showTab(id)` bere id panelu a odvodí skupinu i podzáložku (`groupOfPanel`), neznámé
+id nic neudělá. Klik na skupinu otevře `panelToOpen(group, subtabs)`, tj. zapamatovanou nebo první
+podzáložku. Paměť podzáložek je v `hiragana-subtabs` (`parseSubtabs`, tolerantní čtení), id skupin
+`phrases` a `practice` jsou v ní uložená, proto se nepřejmenovávají. Lišta a přepínače jsou
+statické HTML; shodu s `TAB_GROUPS` hlídá `tests/tab-groups.test.js`. Po přepnutí jazyka se otevře
+panel z `hiragana-return-tab` (neplatná hodnota → Slovo dne). Spec `docs/specs/slouceni-zalozek.md`.
 
 **Učení a pokrok:**
 - Statistiky znaků (`hiragana-kana-stats`, `updateKanaStat`, `kanaWeight`) váží výběr v Kvízu
@@ -61,7 +69,9 @@ nebo jinou verzí označený soubor se odmítne celý.
 **localStorage klíče:** `hiragana-kana-stats`, `hiragana-srs`, `hiragana-activity`,
 `hiragana-word-of-day` (pokrok, jsou v záloze); `hiragana-kana-rows`, `hiragana-lang`,
 `hiragana-theme`, `hiragana-sound`, `hiragana-voice`, `hiragana-voice-notice`,
-`hiragana-review-notice`, `hiragana-return-tab` (předvolby, nejsou v záloze).
+`hiragana-review-notice`, `hiragana-subtabs` (předvolby, nejsou v záloze).
+**sessionStorage:** `hiragana-return-tab` (id panelu otevřeného před přepnutím jazyka, po načtení
+se smaže).
 
 **Testovatelnost.** Testy vytahují reálné funkce z `app.js` regulárním výrazem
 (`^function jméno(` … `^}`, `^const JMÉNO = … ;`). Testované helpery proto musí být
@@ -116,7 +126,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 135 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 160 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

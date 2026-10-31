@@ -59,21 +59,89 @@ document.querySelectorAll(".lang-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     if (btn.dataset.lang === lang) return;
     localStorage.setItem(LANG_KEY, btn.dataset.lang);
-    sessionStorage.setItem(RETURN_TAB_KEY, document.querySelector(".tab-btn.active").dataset.tab);
+    // The panel id, so a sub-tab (Gramatika, Psaní) reopens too, not just its group.
+    sessionStorage.setItem(RETURN_TAB_KEY, document.querySelector(".tab-panel.active").id);
     location.reload();
   });
 });
 
 // --- Tabs ---
-// Also called from in-app links (word of the day ↔ flashcards).
+// The main bar shows groups; a group with more panels has a sub-tab switcher
+// above them. Array order = bar order, `panels` order = switcher order, and
+// panels[0] is the sub-tab a group opens on when none is remembered.
+// index.html repeats this layout (bar and .subtabs); tests/tab-groups.test.js
+// keeps the two in sync. Group ids are stored in SUBTABS_KEY, so keep them stable.
+const TAB_GROUPS = [
+  { id: "wordOfDay", panels: ["wordOfDay"] },
+  { id: "flashcards", panels: ["flashcards"] },
+  { id: "practice", panels: ["quiz", "typing"] },
+  { id: "phrases", panels: ["sentences", "conversations", "grammar", "builder"] },
+  { id: "kana", panels: ["read"] },
+  { id: "progress", panels: ["progress"] },
+];
+// Last sub-tab per group, { "<groupId>": "<panelId>" }. A preference, not progress:
+// it stays out of the backup.
+const SUBTABS_KEY = "hiragana-subtabs";
+
+// The group a panel belongs to, or null for anything that isn't a panel id.
+function groupOfPanel(id) {
+  return TAB_GROUPS.find(g => g.panels.includes(id)) || null;
+}
+
+// A valid sub-tab for every group that has a switcher; anything missing,
+// unreadable or belonging elsewhere falls back to that group's first panel.
+// Runs at startup above isPlainObject, so it must not use it (TDZ).
+function parseSubtabs(raw) {
+  let stored = null;
+  try { stored = JSON.parse(raw); } catch {}
+  const result = {};
+  TAB_GROUPS.filter(g => g.panels.length > 1).forEach(g => {
+    const value = stored !== null && typeof stored === "object" ? stored[g.id] : undefined;
+    result[g.id] = g.panels.includes(value) ? value : g.panels[0];
+  });
+  return result;
+}
+
+// The panel a click on a group opens: its remembered sub-tab, else its first panel.
+function panelToOpen(groupId, memory) {
+  const group = TAB_GROUPS.find(g => g.id === groupId);
+  if (!group) return null;
+  const remembered = memory ? memory[groupId] : undefined;
+  return group.panels.includes(remembered) ? remembered : group.panels[0];
+}
+
+// Read once; while the app runs the variable is the source of truth.
+let subtabs = parseSubtabs(localStorage.getItem(SUBTABS_KEY));
+
+// Takes a panel id; also called from in-app links (word of the day ↔ flashcards).
 function showTab(id) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  const group = groupOfPanel(id);
+  // An unknown id would hide every panel and leave a blank page.
+  if (!group) return;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.group === group.id));
   // On a phone most tabs sit off-screen; keep the active one in view, also
   // when it was opened from a link inside another tab.
   // Only the bar scrolls (sideways); scrollIntoView would also move the page.
-  const activeBtn = document.querySelector(`.tab-btn[data-tab="${id}"]`);
+  const activeBtn = document.querySelector(`.tab-btn[data-group="${group.id}"]`);
   if (activeBtn) tabsEl.scrollTo({ left: tabScrollTarget(activeBtn), behavior: "smooth" });
+  document.querySelectorAll(".subtabs").forEach(s => {
+    s.hidden = s.dataset.group !== group.id;
+    if (s.hidden) return;
+    s.querySelectorAll(".subtab-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === id)));
+  });
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === id));
+  // Remembered before the refreshes below, so an error in one can't lose it.
+  // Links count too: showTab("quiz") makes Kvíz the remembered sub-tab.
+  if (group.panels.length > 1 && subtabs[group.id] !== id) {
+    subtabs[group.id] = id;
+    // A failed write (storage full, private mode) only loses the memory across
+    // restarts; it must not skip the panel refreshes below.
+    try {
+      localStorage.setItem(SUBTABS_KEY, JSON.stringify(subtabs));
+    } catch (err) {
+      console.warn("Sub-tab memory not saved:", err);
+    }
+  }
   // These panels depend on stored progress that other tabs change, and on
   // wall-clock time (SRS due dates, the local day), so they refresh on every visit.
   if (id === "progress") renderProgress();
@@ -83,7 +151,11 @@ function showTab(id) {
   if (id === "typing" && typingRoundKey !== typingSettingsKey()) startTypingRound();
   if (id === "wordOfDay") renderWordOfDay();
 }
+// A click on the active group keeps its open sub-tab (it is the remembered one).
 document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => showTab(panelToOpen(btn.dataset.group, subtabs)));
+});
+document.querySelectorAll(".subtab-btn").forEach(btn => {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
 });
 
@@ -2250,8 +2322,8 @@ backupFileEl.addEventListener("change", async () => {
 renderProgress();
 startTypingRound();
 
+// The panel open before a language switch. It wins over the remembered sub-tab
+// (and becomes it); an empty or unknown value opens the word of the day.
 const returnTab = sessionStorage.getItem(RETURN_TAB_KEY);
-if (returnTab) {
-  sessionStorage.removeItem(RETURN_TAB_KEY);
-  showTab(returnTab);
-}
+sessionStorage.removeItem(RETURN_TAB_KEY);
+if (returnTab !== null) showTab(groupOfPanel(returnTab) ? returnTab : "wordOfDay");

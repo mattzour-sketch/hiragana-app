@@ -200,6 +200,70 @@ main {
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
+/* Sub-tab switcher (Věty, Procvičování): smaller underlined text on a thin
+   line, so it reads as part of the panel, not a second main bar and not a
+   .chip setting. Every item draws its own piece of the line (and the active
+   one its underline on it), so the line stays unbroken in each row even when
+   the items wrap; ::after carries it to the end of the last row. */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 1.25rem;
+}
+
+/* display:flex would override [hidden]. */
+.subtabs[hidden] {
+  display: none;
+}
+
+/* Takes almost all free space of the last row, so on one row the items keep
+   their natural width; a full row (above a wrap) is shared by its items. */
+.subtabs::after {
+  content: "";
+  flex: 1000 0 0;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+/* Font size and horizontal padding as .chip; the extra 1px top and bottom
+   stands in for .chip's border, so the touch area is at least as large.
+   box-shadow, unlike a border, draws the line without changing the size. */
+.subtab-btn {
+  flex: 1 0 auto;
+  background: none;
+  border: none;
+  box-shadow: inset 0 -1px 0 var(--border);
+  padding: calc(0.5rem + 1px) 1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subtab-btn:hover {
+  color: var(--text);
+}
+
+/* No font-weight change: a bolder label would widen and push its neighbours. */
+.subtab-btn[aria-pressed="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  cursor: default;
+}
+
+.subtab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Phone: the four Věty items fit one row of ~312px. Narrower padding and a
+   slightly smaller font; the vertical padding grows to keep the .chip height. */
+@media (max-width: 480px) {
+  .subtab-btn {
+    padding: calc(0.5rem + 2px) 0.4rem;
+    font-size: 0.85rem;
+  }
+}
+
 .hint {
   color: var(--text-muted);
   margin-top: 0;
