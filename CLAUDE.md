@@ -24,7 +24,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `service-worker.js` — offline cache app shellu (`CACHE_NAME`), `manifest.json`, `icons/`
   (`gen_icons.py` generuje ikony).
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md` a `slovo-dne.md`, ve specs navíc `ceske-vety-karticek.md`.
+  dnes `priklad-vety-karticky.md`, `slovo-dne.md` a `uz-znam.md`, ve specs navíc
+  `ceske-vety-karticek.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -40,10 +41,15 @@ Pokrok (`showTab(id)`; návrat na tab přes `hiragana-return-tab`).
   a Psaní k slabým znakům (`weightedSample`, `renderWeakSpots`).
 - SRS kartiček (`hiragana-srs`): přihrádky `SRS_INTERVALS_MS`, `scheduleSrs`, dávka
   `REVIEW_BATCH`; „zvládnuté“ od `SRS_MASTERED_BOX`. Slovo se do opakování dostane jen
-  potvrzením „Naučeno“ ve Slově dne nebo hodnocením ✓/✗ v Kartičkách (`introduceCard`);
-  Kvíz a Psaní ho nezavádějí (`rescheduleIfIntroduced`). Pojmy viz `docs/specs/slovo-dne.md`.
+  potvrzením „Naučeno“ (přihrádka 0, `introduceInSrs`) nebo „Už znám“ (rovnou přihrádka
+  `SRS_MASTERED_BOX`, `introduceAsKnown`) ve Slově dne, obojí přes `introduceCard(key, asKnown)`,
+  nebo hodnocením ✓/✗ v Kartičkách; Kvíz a Psaní ho nezavádějí (`rescheduleIfIntroduced`).
+  Pojmy viz `docs/specs/slovo-dne.md` a `docs/specs/uz-znam.md`.
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
-  = pořadí v `FLASHCARDS`.
+  = pořadí v `FLASHCARDS`. Další slovo a jeho pořadí `n` po „Další slovo“ i „Už znám“ počítá
+  `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“ i „Další slovo“ na
+  `WOD_NEXT_GUARD_MS` tyto akce i odkaz do Kartiček (`wodActionBlockedUntil`). „Už znám“ je
+  v hlavičce slova, „Naučeno“ dole.
 - Aktivita po dnech (`hiragana-activity`): klíč dne je **místní** datum (`localDateKey`).
 - Výběr řad kany pro Kvíz a Psaní (`hiragana-kana-rows`): `kanaPoolFor`, `parseKanaRows`;
   poslední řada nejde vypnout.
@@ -71,8 +77,8 @@ deklarace na nejvyšší úrovni bez závislosti na DOM a uzávěrech.
 2. **Obnova ze zálohy je všechno, nebo nic.** Soubor, který neprojde `parseBackup`, nesmí
    přepsat nic z uloženého pokroku.
 3. **Den je místní kalendářní den** (`localDateKey`), nikdy z `toISOString()`.
-4. **Do opakování (SRS) se slovo dostane jen vědomou akcí** — „Naučeno“ ve Slově dne nebo
-   ✓/✗ v Kartičkách. Kvíz, Psaní ani otočení karty ho nezavádějí.
+4. **Do opakování (SRS) se slovo dostane jen vědomou akcí** — „Naučeno“ nebo „Už znám“ ve
+   Slově dne nebo ✓/✗ v Kartičkách. Kvíz, Psaní ani otočení karty ho nezavádějí.
 5. **Japonský text je čistý.** Ve slovech a větách nesmí být latinka a v romaji/překladech
    japonské znaky (hlídá `tests/data-charset.test.js`).
 6. **Žádný server, žádné externí požadavky kromě hlasu prohlížeče, žádné API klíče.**
@@ -110,7 +116,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 121 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 135 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

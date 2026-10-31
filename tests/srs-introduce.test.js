@@ -39,7 +39,9 @@ function makeEnv(initial = {}) {
     grab(/^const SRS_KEY = .*$/m, "SRS_KEY") + "\n" +
     grab(/^const SRS_INTERVALS_MS = \[[\s\S]*?^\];/m, "SRS_INTERVALS_MS") + "\n" +
     grab(/^const SRS_MAX_BOX = .*$/m, "SRS_MAX_BOX") + "\n" +
-    ["loadSrs", "saveSrs", "scheduleSrs", "introduceInSrs", "rescheduleIfIntroduced", "introduceCard"]
+    grab(/^const SRS_MASTERED_BOX = .*$/m, "SRS_MASTERED_BOX") + "\n" +
+    ["loadSrs", "saveSrs", "scheduleSrs", "introduceInSrs", "introduceAsKnown", "rescheduleIfIntroduced",
+      "introduceCard"]
       .map(fnSrc).join("\n") +
     "\n; box.loadSrs = loadSrs; box.scheduleSrs = scheduleSrs;" +
     " box.rescheduleIfIntroduced = rescheduleIfIntroduced; box.introduceCard = introduceCard;" +
@@ -87,6 +89,27 @@ test("Naučeno s poškozeným SRS v úložišti nespadne (loadSrs → {})", () =
   const env = makeEnv({ "hiragana-srs": "{rozbité" });
   assert.strictEqual(env.introduceCard("犬"), true);
   assert.strictEqual(env.loadSrs()["犬"].box, 0);
+});
+
+test("Už znám: zavede rovnou do box 3, aktivita +1; dvojklik nic nepřepíše ani nepřičte", () => {
+  const env = makeEnv();
+  const before = Date.now();
+  assert.strictEqual(env.introduceCard("猫", true), true);
+  const first = env.loadSrs()["猫"];
+  assert.strictEqual(first.box, 3);
+  assert.ok(first.due >= before + env.SRS_INTERVALS_MS[3] && first.due <= Date.now() + env.SRS_INTERVALS_MS[3]);
+  assert.strictEqual(env.activity, 1);
+  assert.strictEqual(env.introduceCard("猫", true), false);
+  assert.deepStrictEqual(env.loadSrs()["猫"], first);
+  assert.strictEqual(env.activity, 1, "aktivita se nesmí započítat podruhé");
+});
+
+test("Už znám u slova, které už je v SRS: nic se nezmění, aktivita 0", () => {
+  const existing = { "猫": { box: 1, due: 5 }, "犬": { box: 2, due: 456 } };
+  const env = makeEnv({ "hiragana-srs": JSON.stringify(existing) });
+  assert.strictEqual(env.introduceCard("猫", true), false);
+  assert.deepStrictEqual(env.loadSrs(), existing);
+  assert.strictEqual(env.activity, 0);
 });
 
 test("verze assetů: index.html ?v= == APP_SHELL ?v= pro style/data/app", () => {

@@ -465,6 +465,28 @@ h2 {
   margin-top: 0.8rem;
 }
 
+/* "Už znám" in the word's head: its own line under 🔊, above the usage note. */
+.wod-head .wod-known-btn {
+  display: block;
+  margin: 0.8rem auto 0;
+}
+
+/* Note about the previous word after "Už znám", above the next word: a tinted
+   strip so it doesn't read as part of the new word. */
+.wod-known-note {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  color: var(--text);
+  text-align: left;
+}
+
+.flashcard-empty .wod-known-note {
+  margin: 0.8rem 0 0;
+}
+
 .flashcard-empty .primary-btn[data-action="review"],
 #flashcardGoWord {
   margin-top: 1rem;

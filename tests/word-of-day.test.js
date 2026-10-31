@@ -25,9 +25,11 @@ const FN_NAMES = [
   "localDateKey",
   "dueIndicesFrom",
   "introduceInSrs",
+  "introduceAsKnown",
   "firstUnintroducedIndex",
   "parseWordOfDayState",
   "resolveWordOfDay",
+  "nextWordOfDayState",
   "sentencesForCard",
   "resolveReviewNotice",
 ];
@@ -40,17 +42,19 @@ function loadAppFns() {
   };
   const fnSrc = (name) => grab(new RegExp("^function " + name + "\\([\\s\\S]*?^}", "m"), name);
   const intervals = grab(/^const SRS_INTERVALS_MS = \[[\s\S]*?^\];/m, "SRS_INTERVALS_MS");
+  const masteredBox = grab(/^const SRS_MASTERED_BOX = .*$/m, "SRS_MASTERED_BOX");
   const box = {};
-  eval(intervals + "\n" + FN_NAMES.map(fnSrc).join("\n") +
-       "\n; box.SRS_INTERVALS_MS = SRS_INTERVALS_MS;" +
+  eval(intervals + "\n" + masteredBox + "\n" + FN_NAMES.map(fnSrc).join("\n") +
+       "\n; box.SRS_INTERVALS_MS = SRS_INTERVALS_MS; box.SRS_MASTERED_BOX = SRS_MASTERED_BOX;" +
        FN_NAMES.map((n) => ` box.${n} = ${n};`).join(""));
   return box;
 }
 
 const { FLASHCARDS } = loadData();
 const {
-  SRS_INTERVALS_MS, localDateKey, dueIndicesFrom, introduceInSrs, firstUnintroducedIndex,
-  parseWordOfDayState, resolveWordOfDay, sentencesForCard, resolveReviewNotice,
+  SRS_INTERVALS_MS, SRS_MASTERED_BOX, localDateKey, dueIndicesFrom, introduceInSrs, introduceAsKnown,
+  firstUnintroducedIndex, parseWordOfDayState, resolveWordOfDay, nextWordOfDayState, sentencesForCard,
+  resolveReviewNotice,
 } = loadAppFns();
 
 const keyOf = (i) => FLASHCARDS[i].segments.map((s) => s.t).join("");
@@ -213,4 +217,52 @@ test("resolveWordOfDay: nový den začíná znovu prvním slovem dne (bez n)", (
   const state = { date: "2026-09-26", key: keyOf(4), n: 3 };
   assert.deepStrictEqual(resolveWordOfDay(state, "2026-09-27", FLASHCARDS, {}),
     { date: "2026-09-27", key: keyOf(0) });
+});
+
+test("introduceAsKnown: nový záznam rovnou v SRS_MASTERED_BOX (3), první opakování za 7 dní", () => {
+  const srs = {};
+  assert.strictEqual(introduceAsKnown(srs, "犬", NOW), true);
+  assert.deepStrictEqual(srs["犬"], { box: SRS_MASTERED_BOX, due: NOW + SRS_INTERVALS_MS[SRS_MASTERED_BOX] });
+  // kontrolně natvrdo, ať test zachytí i změnu konstant
+  assert.strictEqual(srs["犬"].box, 3);
+  assert.strictEqual(srs["犬"].due - NOW, 7 * 86400000);
+});
+
+test("introduceAsKnown: existující záznam (box 0 i box 5) nepřepíše", () => {
+  for (const entry of [{ box: 0, due: NOW + 600000 }, { box: 5, due: NOW - 1 }]) {
+    const srs = { "犬": { ...entry } };
+    assert.strictEqual(introduceAsKnown(srs, "犬", NOW), false);
+    assert.deepStrictEqual(srs["犬"], entry);
+  }
+});
+
+test("introduceAsKnown: ostatní klíče v SRS zůstanou netknuté", () => {
+  const others = { "猫": { box: 1, due: 5 }, "水": { box: 4, due: 9 } };
+  const srs = JSON.parse(JSON.stringify(others));
+  introduceAsKnown(srs, "犬", NOW);
+  const { "犬": added, ...rest } = srs;
+  assert.ok(added);
+  assert.deepStrictEqual(rest, others);
+});
+
+test("nextWordOfDayState: týž den → první nezavedené slovo s pořadím n + 1 (bez n = 1 → 2)", () => {
+  const srs = { [keyOf(0)]: { box: 3, due: NOW } };
+  assert.deepStrictEqual(nextWordOfDayState({ date: "2026-09-27", key: keyOf(0) }, "2026-09-27", FLASHCARDS, srs),
+    { date: "2026-09-27", key: keyOf(1), n: 2 });
+  assert.deepStrictEqual(nextWordOfDayState({ date: "2026-09-27", key: keyOf(0), n: 3 }, "2026-09-27", FLASHCARDS, srs),
+    { date: "2026-09-27", key: keyOf(1), n: 4 });
+});
+
+test("nextWordOfDayState: včerejší stav (přes půlnoc) nebo žádný stav → dnešní datum a n = 1", () => {
+  const srs = { [keyOf(0)]: { box: 0, due: NOW } };
+  assert.deepStrictEqual(nextWordOfDayState({ date: "2026-09-26", key: keyOf(0), n: 4 }, "2026-09-27", FLASHCARDS, srs),
+    { date: "2026-09-27", key: keyOf(1), n: 1 });
+  assert.deepStrictEqual(nextWordOfDayState(null, "2026-09-27", FLASHCARDS, srs),
+    { date: "2026-09-27", key: keyOf(1), n: 1 });
+});
+
+test("nextWordOfDayState: všechno zavedeno → null (stav se neukládá)", () => {
+  const all = {};
+  FLASHCARDS.forEach((_, i) => { all[keyOf(i)] = { box: 1, due: NOW }; });
+  assert.strictEqual(nextWordOfDayState({ date: "2026-09-27", key: keyOf(0) }, "2026-09-27", FLASHCARDS, all), null);
 });

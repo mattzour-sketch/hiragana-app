@@ -289,6 +289,14 @@ function introduceInSrs(srs, key, now) {
   srs[key] = { box: 0, due: now + SRS_INTERVALS_MS[0] };
   return true;
 }
+// "Už znám": puts a new word straight into SRS_MASTERED_BOX (first review after
+// SRS_INTERVALS_MS[SRS_MASTERED_BOX]). Never overwrites an existing entry;
+// returns whether an entry was added.
+function introduceAsKnown(srs, key, now) {
+  if (srs[key]) return false;
+  srs[key] = { box: SRS_MASTERED_BOX, due: now + SRS_INTERVALS_MS[SRS_MASTERED_BOX] };
+  return true;
+}
 function firstUnintroducedIndex(cards, srs) {
   return cards.findIndex(card => !srs[segmentsToPlainText(card.segments)]);
 }
@@ -303,11 +311,12 @@ function rescheduleIfIntroduced(key, correct) {
   if (!loadSrs()[key]) return null;
   return scheduleSrs(key, correct);
 }
-// "Naučeno" in the word of the day. Counts as activity only when the word was
-// really added, so a double click or an already introduced word changes nothing.
-function introduceCard(key) {
+// "Naučeno" (box 0) or "Už znám" (asKnown, SRS_MASTERED_BOX) in the word of the
+// day. Counts as activity only when the word was really added, so a double
+// click or an already introduced word changes nothing.
+function introduceCard(key, asKnown = false) {
   const srs = loadSrs();
-  const added = introduceInSrs(srs, key, Date.now());
+  const added = (asKnown ? introduceAsKnown : introduceInSrs)(srs, key, Date.now());
   if (added) {
     saveSrs(srs);
     recordActivity();
@@ -819,9 +828,10 @@ buildFlashcardDeck();
 
 // --- Word of the day ---
 // One new word per local calendar day, in FLASHCARDS order, with its example
-// sentences. "Naučeno" introduces the word into SRS; "Další slovo" moves on to
-// the next word not introduced yet. Only { date, key } is stored — the word
-// itself is always re-derived from FLASHCARDS and the SRS store.
+// sentences. "Naučeno" introduces the word into SRS (box 0), "Už znám" straight
+// into SRS_MASTERED_BOX and moves on; "Další slovo" moves on to the next word
+// not introduced yet. Only { date, key } is stored — the word itself is always
+// re-derived from FLASHCARDS and the SRS store.
 const WOD_KEY = "hiragana-word-of-day";
 
 // Validates the stored state. Anything unreadable, malformed or pointing at a
@@ -853,6 +863,15 @@ function resolveWordOfDay(state, today, cards, srs) {
   const i = firstUnintroducedIndex(cards, srs);
   if (i === -1) return null;
   return { date: today, key: segmentsToPlainText(cards[i].segments) };
+}
+
+// State after "Další slovo" or "Už znám": the first word not introduced yet,
+// as word n + 1 of today (n = 1 on a new day). null = nothing left to introduce.
+function nextWordOfDayState(current, today, cards, srs) {
+  const i = firstUnintroducedIndex(cards, srs);
+  if (i === -1) return null;
+  const n = current && current.date === today ? (current.n || 1) + 1 : 1;
+  return { date: today, key: segmentsToPlainText(cards[i].segments), n };
 }
 
 // The card's own example first, then the extra sentences (cards without
@@ -903,14 +922,24 @@ function wodSentenceHtml(ex, card, i) {
     </div>`;
 }
 
-// justLearned = rendered right after "Naučeno": says when the word comes back.
-function renderWordOfDay(justLearned = false) {
+// `after` = what the user just did, shown once in this render only:
+// { learned: true } after "Naučeno" (note in the actions, says when the word
+// comes back), { knownCard } after "Už znám" (note on top, above the next word).
+function renderWordOfDay(after = {}) {
   const srs = loadSrs();
   const state = resolveWordOfDay(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, srs);
   if (state) saveWordOfDayState(state);
 
-  const learnedHtml = justLearned
+  const learnedHtml = after.learned
     ? `<p class="wod-learned-note">${t("wod.learnedNote", { time: formatInterval(SRS_INTERVALS_MS[0]) })}</p>`
+    : "";
+  // Word and romaji come from data.js (the card), never from user input.
+  const knownHtml = after.knownCard
+    ? `<p class="wod-known-note">${t("wod.knownNote", {
+        word: segmentsToPlainText(after.knownCard.segments),
+        romaji: after.knownCard.romaji,
+        time: formatInterval(SRS_INTERVALS_MS[SRS_MASTERED_BOX]),
+      })}</p>`
     : "";
   const cardIndex = state
     ? FLASHCARDS.findIndex(card => segmentsToPlainText(card.segments) === state.key)
@@ -925,6 +954,7 @@ function renderWordOfDay(justLearned = false) {
       <div class="flashcard-empty">
         <p class="flashcard-empty-title">${t("wod.allInReview")}</p>
         ${learnedHtml}
+        ${knownHtml}
         <button type="button" class="primary-btn" data-action="review">${t("tab.flashcards")}</button>
       </div>`;
     return;
@@ -943,9 +973,15 @@ function renderWordOfDay(justLearned = false) {
        ${learnedHtml}
        <button type="button" class="secondary-btn" data-action="next">${t("wod.nextWord")}</button>`
     : `<button type="button" class="primary-btn" data-action="learn">${t("wod.learned")}</button>`;
+  // "Už znám" sits in the word's head, far from "Naučeno" (fewer wrong taps) and
+  // reachable without scrolling when skipping several known words in a row.
+  const knownBtnHtml = introduced
+    ? ""
+    : `<button type="button" class="secondary-btn wod-known-btn" data-action="known">${t("wod.known")}</button>`;
   const n = state.n || 1;
   const ordinal = n === 1 ? t("wod.today") : t("wod.nth", { n });
   wodContentEl.innerHTML = `
+    ${knownHtml}
     <p class="hint">${t("wod.hint")}</p>
     ${reviewHtml}
     <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}</p>
@@ -954,6 +990,7 @@ function renderWordOfDay(justLearned = false) {
       <div class="wod-romaji">${card.romaji}</div>
       ${meaningHtml(card, "wod")}
       <button type="button" class="speak-btn" data-action="speak-word" title="${t("common.playWord")}">🔊</button>
+      ${knownBtnHtml}
       ${noteText(card) ? `<p class="wod-note">${noteText(card)}</p>` : ""}
     </div>
     <div class="sentence-list wod-sentences">
@@ -962,16 +999,20 @@ function renderWordOfDay(justLearned = false) {
     <div class="wod-actions">${actionHtml}</div>`;
 }
 
-// Extra guard against a fast double tap on "Naučeno" reaching "Další slovo"
-// (and skipping a word): "next" is ignored briefly after the word is learned.
+// Extra guard against a fast double tap: the second tap would land on the
+// re-rendered screen (after "Naučeno" on "Další slovo", after "Už znám" on the
+// next word's buttons, after "Další slovo" on the next word's "Už znám") and skip
+// or introduce a word, or leave for Kartičky. "learn", "known" and "next" set
+// it; they and "review" honour it.
 const WOD_NEXT_GUARD_MS = 700;
-let wodNextBlockedUntil = 0;
+let wodActionBlockedUntil = 0;
 
 // One delegated listener: the content is re-rendered, the container is not.
 wodContentEl.addEventListener("click", (e) => {
   const actionEl = e.target.closest("[data-action]");
   const action = actionEl ? actionEl.dataset.action : "";
   if (action === "review") {
+    if (Date.now() < wodActionBlockedUntil) return;
     setFlashcardMode("review");
     showTab("flashcards");
     return;
@@ -980,20 +1021,32 @@ wodContentEl.addEventListener("click", (e) => {
   if (!card) return;
   const key = segmentsToPlainText(card.segments);
   if (action === "learn") {
+    if (Date.now() < wodActionBlockedUntil) return;
     introduceCard(key);
-    wodNextBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
-    renderWordOfDay(true);
+    wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
+    renderWordOfDay({ learned: true });
+    return;
+  }
+  if (action === "known") {
+    if (Date.now() < wodActionBlockedUntil) return;
+    wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
+    // Nothing written (the word got introduced elsewhere meanwhile): just show
+    // the real state, without the note and without moving on.
+    if (!introduceCard(key, true)) {
+      renderWordOfDay();
+      return;
+    }
+    const next = nextWordOfDayState(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, loadSrs());
+    if (next) saveWordOfDayState(next);
+    renderWordOfDay({ knownCard: card });
+    window.scrollTo(0, 0);
     return;
   }
   if (action === "next") {
-    if (Date.now() < wodNextBlockedUntil) return;
-    const next = firstUnintroducedIndex(FLASHCARDS, loadSrs());
-    if (next !== -1) {
-      const today = localDateKey(new Date());
-      const current = loadWordOfDayState();
-      const n = current && current.date === today ? (current.n || 1) + 1 : 1;
-      saveWordOfDayState({ date: today, key: segmentsToPlainText(FLASHCARDS[next].segments), n });
-    }
+    if (Date.now() < wodActionBlockedUntil) return;
+    wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
+    const next = nextWordOfDayState(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, loadSrs());
+    if (next) saveWordOfDayState(next);
     renderWordOfDay();
     window.scrollTo(0, 0);
     return;
