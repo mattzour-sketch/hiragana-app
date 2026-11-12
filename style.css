@@ -1,114 +1,260 @@
-/* Aizome — indigo (藍) ink on washi paper, with a vermilion (朱) reading accent.
-   --accent carries the brand/interaction; --reading marks kana readings only. */
+/* Aizome — indigo-dyed cloth (藍) and paper, with a vermilion (朱) reading accent.
+   --accent carries the brand and interaction; --reading marks kana readings only.
+   --band is the dyed field: the top bar and the panels that present a word
+   (word of the day, the back of a flashcard). Inside a band the tokens are
+   redefined (see "Indigo field"), so nested components adapt on their own. */
+/* Bundled fonts, built by fonts/gen_fonts.py from the characters the app uses.
+   M PLUS 2 (UI) has the Czech letters as well as kana and kanji. Klee One
+   lacks some Czech letters, so it is limited to Japanese characters and the
+   Latin text next to it falls through to the UI font. */
+@font-face {
+  font-family: "M PLUS 2";
+  src: url("fonts/m-plus-2.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Klee One";
+  src: url("fonts/klee-one-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF01-FF5E;
+}
+
+@font-face {
+  font-family: "Klee One";
+  src: url("fonts/klee-one-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF01-FF5E;
+}
+
 :root {
-  --bg: #eef0eb;
-  --surface: #f8f8f4;
-  --text: #1a1d1f;
-  --text-muted: #6c716c;
+  --bg: #f3f3ee;
+  --surface: #fdfdfb;
+  --text: #181b2c;
+  --text-muted: #5c6072;
   --accent: #29386e;
-  --accent-soft: #dde2f0;
+  --accent-soft: #e1e5f3;
   --on-accent: #ffffff;
-  --reading: #c0432c;
-  --border: #d7d9cf;
-  --grid-guide: rgba(41, 56, 110, 0.07);
-  --correct: #2e7d51;
-  --correct-bg: #dcebe0;
-  --wrong: #c0432c;
-  --wrong-bg: #f1ded8;
-  --radius: 12px;
+  --reading: #b93620;
+  --border: #dbdcd2;
+  --border-strong: #b9bbb0;
+  --band: #29386e;
+  --on-band: #ffffff;
+  --on-band-muted: rgba(255, 255, 255, 0.78);
+  --grid-guide: rgba(41, 56, 110, 0.18);
+  --correct: #23774a;
+  --correct-bg: #dceee2;
+  --wrong: #b3331f;
+  --wrong-bg: #f6e0da;
+  --shadow-card: 0 1px 2px rgba(24, 27, 44, 0.06), 0 10px 28px rgba(24, 27, 44, 0.12);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap: 2.75rem;
+  --font-ui: "M PLUS 2", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  /* Textbook hand: kana drawn the way they are written, not as print type. */
+  --font-study: "Klee One", "M PLUS 2", "UD Digi Kyokasho N-R", "YuKyokasho",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+
+  /* Icons drawn with mask-image, so they take the button's text colour. */
+  --icon-speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E");
+  --icon-muted: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z'/%3E%3Cpath d='m16 9 5 6m0-6-5 6'/%3E%3C/svg%3E");
+  --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E");
+  --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  /* Sashiko cross stitches on the dyed cloth. */
+  --stitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M7 10h6M10 7v6' stroke='white' stroke-opacity='.09'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
-  --bg: #14161c;
-  --surface: #1d2027;
-  --text: #e9eae4;
-  --text-muted: #9ba0a6;
-  --accent: #93a6e6;
-  --accent-soft: #262c3d;
-  --on-accent: #14161c;
-  --reading: #f0765b;
-  --border: #2e323c;
-  --grid-guide: rgba(147, 166, 230, 0.10);
-  --correct: #64c08a;
-  --correct-bg: #1f3328;
-  --wrong: #f0765b;
-  --wrong-bg: #3a2622;
+  --bg: #0f1220;
+  --surface: #181c2d;
+  --text: #e9eaf0;
+  --text-muted: #a3a8ba;
+  --accent: #a9b8f7;
+  --accent-soft: #252b45;
+  --on-accent: #10142a;
+  --reading: #ff8f73;
+  --border: #2b3048;
+  --border-strong: #3d4362;
+  --band: #25316c;
+  --grid-guide: rgba(169, 184, 247, 0.2);
+  --correct: #6fcf97;
+  --correct-bg: #19321f;
+  --wrong: #ff8f73;
+  --wrong-bg: #3d231e;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
 * { box-sizing: border-box; }
 
-html, body {
+/* Many rows below are display:flex, which would override the attribute. */
+[hidden] { display: none !important; }
+
+html {
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* Form controls do not inherit the page font by default. */
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+rt {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  user-select: none;
+}
+
+/* --- Indigo field ---
+   Tokens for content that sits on the dyed band: white ink, translucent
+   controls, a lighter vermilion for readings. */
+.topbar,
+.wod-head,
+.flashcard-back {
+  --surface: var(--band);
+  --bg: rgba(255, 255, 255, 0.1);
+  --text: var(--on-band);
+  --text-muted: var(--on-band-muted);
+  --accent: var(--on-band);
+  --on-accent: #232f61;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --reading: #ffc2b3;
+  --border: rgba(255, 255, 255, 0.22);
+  --border-strong: rgba(255, 255, 255, 0.4);
+  background-color: var(--band);
+  color: var(--text);
+}
+
+/* --- Top bar --- */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  padding: 1.1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 1rem;
+  padding-top: calc(0.6rem + env(safe-area-inset-top));
 }
 
 .topbar h1 {
   margin: 0;
-  font-family: "Zen Old Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
-  font-size: 1.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent);
+  font-family: var(--font-study);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .subtitle {
-  font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
-  font-size: 0.95rem;
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
   color: var(--text-muted);
-  font-weight: normal;
+  font-weight: 400;
   letter-spacing: 0;
-  margin-left: 0.55rem;
+  margin-left: 0.5rem;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
-.icon-btn {
-  background: var(--surface);
+.icon-btn,
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 50%;
-  width: 2.4rem;
-  height: 2.4rem;
-  font-size: 1.1rem;
+  color: var(--text);
+  /* app.js writes an emoji as the label; the icon is drawn by ::before. */
+  font-size: 0;
   cursor: pointer;
+}
+
+.icon-btn::before,
+.speak-btn::before,
+.play-prompt-btn::before {
+  content: "";
+  width: 1.2rem;
+  height: 1.2rem;
+  background: currentColor;
+  -webkit-mask: var(--icon-speaker) center / contain no-repeat;
+  mask: var(--icon-speaker) center / contain no-repeat;
+}
+
+#soundToggle[aria-pressed="false"]::before {
+  -webkit-mask-image: var(--icon-muted);
+  mask-image: var(--icon-muted);
+}
+
+#soundToggle[aria-pressed="false"] {
+  color: var(--text-muted);
+}
+
+#themeToggle::before {
+  -webkit-mask-image: var(--icon-moon);
+  mask-image: var(--icon-moon);
+}
+
+:root[data-theme="dark"] #themeToggle::before {
+  -webkit-mask-image: var(--icon-sun);
+  mask-image: var(--icon-sun);
 }
 
 /* CS | EN: the current language is filled. */
 .lang-switch {
   display: flex;
-  height: 2.4rem;
+  height: 2.5rem;
+  padding: 3px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  overflow: hidden;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .lang-btn {
   background: none;
   border: none;
+  border-radius: 999px;
   padding: 0 0.7rem;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--text-muted);
   cursor: pointer;
@@ -121,119 +267,251 @@ body {
 }
 
 .voice-select {
-  background: var(--surface);
+  height: 2.5rem;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 999px;
-  color: var(--text);
-  padding: 0.4rem 0.7rem;
+  padding: 0 0.7rem;
   font-size: 0.8rem;
   max-width: 150px;
   cursor: pointer;
 }
 
+/* The opened list is drawn by the system on a light surface. */
+.voice-select option {
+  color: #181b2c;
+}
+
 .install-btn {
+  height: 2.5rem;
   background: var(--accent);
   color: var(--on-accent);
   border: none;
   border-radius: 999px;
-  padding: 0.5rem 1rem;
+  padding: 0 1rem;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
 
+/* --- Main navigation ---
+   Phone: a fixed bar at the bottom, all six groups in reach of the thumb.
+   Each group is marked by one character: 日 day, 札 card, 練 practice,
+   文 sentence, あ kana, 歩 progress. Wide screens: tabs on the band. */
 .tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
   display: flex;
-  gap: 0.5rem;
-  padding: 1rem 1.5rem 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-/* Faded edges where more tabs are scrolled out of view (set in app.js). */
-.tabs.fade-right {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
-}
-
-.tabs.fade-left {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem);
-  mask-image: linear-gradient(to right, transparent, #000 3rem);
-}
-
-.tabs.fade-left.fade-right {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
 }
 
 .tab-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
   background: none;
   border: none;
-  border-bottom: 3px solid transparent;
-  padding: 0.6rem 0.2rem;
-  font-size: 1rem;
+  padding: 0.15rem 0.1rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--text-muted);
   cursor: pointer;
-  margin-right: 1.2rem;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
-.tab-btn.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
+.tab-btn::before {
+  display: block;
+  width: 2.9rem;
+  height: 1.8rem;
+  border-radius: 999px;
+  font-family: var(--font-study);
+  font-size: 1.15rem;
   font-weight: 600;
+  line-height: 1.8rem;
+  text-align: center;
+}
+
+.tab-btn[data-group="wordOfDay"]::before { content: "日"; }
+.tab-btn[data-group="flashcards"]::before { content: "札"; }
+.tab-btn[data-group="practice"]::before { content: "練"; }
+.tab-btn[data-group="phrases"]::before { content: "文"; }
+.tab-btn[data-group="kana"]::before { content: "あ"; }
+.tab-btn[data-group="progress"]::before { content: "歩"; }
+
+.tab-btn.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tab-btn.active::before {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 main {
-  max-width: 900px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.1rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
-/* Sub-tab switcher (Věty, Procvičování): smaller underlined text on a thin
-   line, so it reads as part of the panel, not a second main bar and not a
-   .chip setting. Every item draws its own piece of the line (and the active
-   one its underline on it), so the line stays unbroken in each row even when
-   the items wrap; ::after carries it to the end of the last row. */
+/* Narrowest phones: the six labels need a smaller size to stay apart. */
+@media (max-width: 359px) {
+  .tabs {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .tab-btn {
+    font-size: 0.6rem;
+  }
+
+  /* Keeps the name and the three controls on one row. */
+  .topbar {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .topbar h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .topbar-actions {
+    gap: 0.35rem;
+  }
+}
+
+@media (min-width: 480px) {
+  .subtitle { display: inline; }
+
+  /* The install button needs the room. */
+  .topbar:has(#installBtn:not([hidden])) .subtitle { display: none; }
+}
+
+@media (min-width: 820px) {
+  /* The shadow covers a hairline of page colour that fractional heights can
+     leave between the bar and the tabs below it. */
+  .topbar {
+    padding: 0.9rem max(1.5rem, calc((100% - 760px) / 2 + 1.5rem)) 0.5rem;
+    box-shadow: 0 1px 0 var(--band);
+  }
+
+  .topbar h1 { font-size: 1.7rem; }
+
+  .tabs {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    gap: 0.15rem;
+    background: var(--band);
+    border-top: none;
+    padding: 0.35rem max(1rem, calc((100% - 760px) / 2 + 1rem)) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  /* The six tabs fit; should a fallback font make them wider, the row
+     scrolls and app.js fades the edge where more tabs are out of view. */
+  .tabs.fade-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+
+  .tabs.fade-left {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem);
+    mask-image: linear-gradient(to right, transparent, #000 3rem);
+  }
+
+  .tabs.fade-left.fade-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.6rem 0.6rem;
+    border-radius: 10px 10px 0 0;
+    font-size: 0.95rem;
+    color: var(--on-band-muted);
+  }
+
+  .tab-btn::before {
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    font-size: 1.05rem;
+    line-height: inherit;
+  }
+
+  .tab-btn:hover { color: var(--on-band); }
+
+  /* The open tab is a paper tab cut out of the band. */
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .tab-btn.active::before {
+    background: none;
+    color: var(--reading);
+  }
+
+  .tab-btn:focus-visible {
+    outline-color: var(--on-band);
+    outline-offset: -3px;
+  }
+
+  main {
+    padding: 1.75rem 1.5rem 3rem;
+  }
+}
+
+/* --- Sub-tab switcher (Věty, Procvičování) ---
+   Underlined text on a thin line, so it reads as part of the panel, not a
+   second main bar and not a .chip setting. Every item draws its own piece of
+   the line (and the active one its underline on it), so the line stays
+   unbroken in each row even when the items wrap; ::after carries it to the end
+   of the last row. */
 .subtabs {
   display: flex;
   flex-wrap: wrap;
   margin: 0 0 1.25rem;
 }
 
-/* display:flex would override [hidden]. */
-.subtabs[hidden] {
-  display: none;
-}
-
-/* Takes almost all free space of the last row, so on one row the items keep
-   their natural width; a full row (above a wrap) is shared by its items. */
 .subtabs::after {
   content: "";
   flex: 1000 0 0;
   box-shadow: inset 0 -1px 0 var(--border);
 }
 
-/* Font size and horizontal padding as .chip; the extra 1px top and bottom
-   stands in for .chip's border, so the touch area is at least as large.
-   box-shadow, unlike a border, draws the line without changing the size. */
+/* box-shadow, unlike a border, draws the line without changing the size. */
 .subtab-btn {
   flex: 1 0 auto;
+  min-height: var(--tap);
   background: none;
   border: none;
   box-shadow: inset 0 -1px 0 var(--border);
-  padding: calc(0.5rem + 1px) 1rem;
-  font-size: 0.9rem;
+  padding: 0 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
   white-space: nowrap;
@@ -246,38 +524,171 @@ main {
 /* No font-weight change: a bolder label would widen and push its neighbours. */
 .subtab-btn[aria-pressed="true"] {
   color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
   cursor: default;
 }
 
 .subtab-btn:focus-visible {
-  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-/* Phone: the four Věty items fit one row of ~312px. Narrower padding and a
-   slightly smaller font; the vertical padding grows to keep the .chip height. */
+/* Phone: the items share the full row equally (the four Věty items fit one
+   row of ~312px), so each is a wide touch target. */
 @media (max-width: 480px) {
+  .subtabs::after {
+    display: none;
+  }
+
   .subtab-btn {
-    padding: calc(0.5rem + 2px) 0.4rem;
-    font-size: 0.85rem;
+    flex: 1 1 0;
+    min-width: min-content;
+    padding: 0 0.3rem;
+    font-size: 0.88rem;
   }
 }
 
+/* --- Text --- */
 .hint {
   color: var(--text-muted);
-  margin-top: 0;
+  font-size: 0.92rem;
+  margin: 0 0 1rem;
+  max-width: 62ch;
 }
 
 h2 {
-  font-size: 1.1rem;
-  margin: 1.6rem 0 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2rem 0 0.6rem;
 }
 
+.tab-panel > h2:first-child,
+.quiz-setup > h2:first-child {
+  margin-top: 0;
+}
+
+/* --- Buttons --- */
+.primary-btn,
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  border-radius: var(--radius-sm);
+  padding: 0 1.4rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  font-weight: 700;
+}
+
+.secondary-btn {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.primary-btn:disabled,
+.secondary-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chip-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: 2.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0 1rem;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.reveal-btn {
+  min-height: 2.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 1rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .secondary-btn:hover,
+  .chip:not(.active):not(:disabled):hover,
+  .reveal-btn:hover,
+  .speak-btn:hover,
+  .icon-btn:hover {
+    background: var(--accent-soft);
+  }
+
+  .primary-btn:hover,
+  .install-btn:hover {
+    filter: brightness(1.12);
+  }
+}
+
+/* --- Notices --- */
+.review-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem 0.75rem 1rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.92rem;
+}
+
+.review-notice p {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+
+.review-notice .secondary-btn {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  font-size: 0.88rem;
+}
+
+/* --- Kana chart ---
+   Practice-sheet squares: a dashed centre cross guides where the kana sits. */
 .chart {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  max-width: 32rem;
 }
 
 .chart-row {
@@ -290,68 +701,86 @@ h2 {
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* Genkō-yōshi manuscript squares: a faint center cross guides where the kana sits. */
 .kana-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.5rem;
   background:
-    linear-gradient(var(--grid-guide), var(--grid-guide)) center / 100% 1px no-repeat,
-    linear-gradient(var(--grid-guide), var(--grid-guide)) center / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--grid-guide) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat,
+    repeating-linear-gradient(0deg, var(--grid-guide) 0 4px, transparent 4px 8px) center / 1px 100% no-repeat,
     var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 0.6rem 0.3rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.2rem 0.25rem;
   text-align: center;
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
 }
 
-.kana-cell:hover {
+@media (hover: hover) {
+  .kana-cell:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+  }
+}
+
+.kana-cell:active {
   background-color: var(--accent-soft);
   border-color: var(--accent);
 }
 
 .kana-cell.empty {
-  background: transparent;
-  border: none;
+  background: none;
+  border-color: transparent;
   cursor: default;
 }
 
 .kana-char {
-  font-size: 1.6rem;
+  font-family: var(--font-study);
+  font-size: 1.9rem;
   display: block;
   line-height: 1.2;
 }
 
 .kana-romaji {
   font-size: 0.75rem;
+  line-height: 1.2;
   color: var(--text-muted);
+  /* Keeps the romaji readable where it crosses the guide. */
+  background: var(--surface);
+  padding: 0 0.3rem;
+  border-radius: 3px;
 }
 
-/* Sentences */
+/* --- Sentences --- */
 .sentence-list {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.75rem;
 }
 
 .sentence-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.2rem 1.4rem;
+  padding: 0.9rem 1.1rem 1rem;
 }
 
 .sentence-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   flex-wrap: wrap;
 }
 
 .sentence-text {
+  font-family: var(--font-study);
   font-size: 1.5rem;
   letter-spacing: 0.02em;
-  line-height: 2.4;
+  line-height: 2.3;
 }
 
 .sentence-text ruby {
@@ -360,39 +789,19 @@ h2 {
 
 .sentence-text rt {
   font-size: 0.7rem;
-  color: var(--accent);
-  font-weight: 600;
-  user-select: none;
 }
 
 .sentence-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.reveal-btn {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.45rem 1rem;
-  font-size: 0.85rem;
-  cursor: pointer;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.reveal-btn:hover {
-  background: var(--accent-soft);
-}
-
-.speak-btn {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  width: 2.2rem;
-  height: 2.2rem;
-  cursor: pointer;
-  font-size: 1rem;
+/* Phone: the actions always sit under the sentence, short or long. */
+@media (max-width: 560px) {
+  .sentence-top .sentence-text {
+    flex-basis: 100%;
+  }
 }
 
 .sentence-reveal {
@@ -407,25 +816,38 @@ h2 {
 }
 
 .sentence-romaji {
-  color: var(--accent);
-  font-weight: 600;
-  margin-bottom: 0.2rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
 }
 
 .sentence-translation {
   color: var(--text-muted);
 }
 
-/* Word of the day — reuses the sentence cards, gloss tokens and empty state */
+.gloss-token {
+  cursor: pointer;
+  border-bottom: 2px dotted var(--border-strong);
+}
+
+.gloss-token.active {
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
+  border-radius: 4px 4px 0 0;
+}
+
+/* --- Word of the day --- reuses the sentence cards, gloss tokens and empty state */
 .wod-review-link {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
   margin: 0 0 1rem;
-  padding: 0;
-  background: none;
+  padding: 0 1rem;
+  background: var(--accent-soft);
   border: none;
+  border-radius: 999px;
   color: var(--accent);
-  font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.92rem;
   cursor: pointer;
 }
 
@@ -434,58 +856,95 @@ h2 {
 }
 
 .wod-ordinal {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.5rem;
   color: var(--text-muted);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
+/* The word on the dyed cloth. Word, romaji, meanings and note take a full
+   row each; the two buttons share one. */
 .wod-head {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.2rem 1.4rem;
-  margin-bottom: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.6rem;
+  background-image: var(--stitch);
+  border-radius: 18px;
+  padding: 1.5rem 1.25rem 1.25rem;
+  margin-bottom: 1rem;
   text-align: center;
 }
 
+.wod-head > * {
+  flex: 0 0 100%;
+}
+
 .wod-word {
-  font-size: 2.4rem;
-  line-height: 2.2;
+  font-family: var(--font-study);
+  font-size: clamp(3rem, 16vw, 4.75rem);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.wod-word ruby {
+  ruby-align: center;
 }
 
 .wod-word rt {
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   color: var(--reading);
-  font-weight: 600;
-  user-select: none;
 }
 
 .wod-romaji {
   color: var(--reading);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .wod-meanings {
-  margin: 0.3rem 0 0.7rem;
+  margin: 0.5rem 0 1rem;
 }
 
 .wod-meaning {
-  font-size: 1.3rem;
-  font-weight: 600;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .wod-english {
   color: var(--text-muted);
 }
 
+.wod-head > .speak-btn,
+.wod-head > .wod-known-btn {
+  flex: 0 0 auto;
+}
+
+.wod-head > .speak-btn {
+  width: var(--tap);
+  height: var(--tap);
+}
+
+.wod-head .wod-known-btn {
+  background: none;
+  border-color: var(--border-strong);
+}
+
 /* Usage note: reads as prose, so left-aligned under the centred word. */
 .wod-note {
-  margin: 0.9rem 0 0;
-  padding-top: 0.8rem;
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--border);
   text-align: left;
-  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.wod-hint {
+  margin-bottom: 0.6rem;
 }
 
 /* On the flashcard the gloss bar sticks to the bottom of the scrolling card;
@@ -493,6 +952,10 @@ h2 {
 .wod-sentences .flashcard-gloss-bar {
   position: static;
   margin-top: 0.6rem;
+  border-top: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  text-align: left;
 }
 
 /* One column: after "Naučeno" the status fills that button's spot and
@@ -502,21 +965,28 @@ h2 {
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1.2rem;
+  margin-top: 1.25rem;
+}
+
+.wod-actions .primary-btn,
+.wod-actions .secondary-btn {
+  width: 100%;
+  max-width: 22rem;
+  min-height: 3.25rem;
 }
 
 .wod-actions .secondary-btn {
   margin-top: 0.4rem;
 }
 
-/* Same box height as .primary-btn ("Naučeno"), which it replaces. */
+/* Same box height as "Naučeno", which it replaces. */
 .wod-status {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
   margin: 0;
-  padding: 0.75rem 0;
-  font-size: 1rem;
-  line-height: normal;
   color: var(--correct);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .wod-learned-note {
@@ -529,21 +999,15 @@ h2 {
   margin-top: 0.8rem;
 }
 
-/* "Už znám" in the word's head: its own line under 🔊, above the usage note. */
-.wod-head .wod-known-btn {
-  display: block;
-  margin: 0.8rem auto 0;
-}
-
 /* Note about the previous word after "Už znám", above the next word: a tinted
    strip so it doesn't read as part of the new word. */
 .wod-known-note {
-  margin: 0 0 0.9rem;
-  padding: 0.6rem 0.9rem;
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 6px;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--correct-bg);
+  border-radius: var(--radius-sm);
   color: var(--text);
+  font-size: 0.92rem;
   text-align: left;
 }
 
@@ -552,67 +1016,43 @@ h2 {
 }
 
 .flashcard-empty .primary-btn[data-action="review"],
-#flashcardGoWord {
+#flashcardGoWord,
+#flashcardNextBatch {
   margin-top: 1rem;
 }
 
-.review-notice {
+/* --- Flashcards --- */
+.flashcard-progress,
+.typing-progress,
+.builder-progress,
+.quiz-progress {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  flex-wrap: wrap;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: 0.8rem 1rem;
-  margin-bottom: 1.2rem;
-}
-
-.review-notice[hidden] {
-  display: none;
-}
-
-.review-notice p {
-  margin: 0;
-  flex: 1;
-  min-width: 200px;
-}
-
-.review-notice .secondary-btn {
-  margin-top: 0;
-  color: var(--text);
-}
-
-/* Flashcards */
-.flashcard-progress {
-  display: flex;
-  justify-content: space-between;
   color: var(--text-muted);
-  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.75rem;
+}
+
+.flashcard-progress {
+  margin-top: 0.9rem;
 }
 
 .flashcard-stage {
   display: flex;
   justify-content: center;
   perspective: 1200px;
-  margin-bottom: 1.2rem;
-}
-
-/* These rows are display:flex, which would override [hidden] in the empty
-   review state (renderFlashcard hides them when the deck is empty). */
-.flashcard-stage[hidden],
-.flashcard-actions[hidden],
-.flashcard-know-actions[hidden] {
-  display: none;
+  margin-bottom: 1.1rem;
 }
 
 .flashcard {
-  width: 280px;
-  height: 380px;
+  width: min(340px, 100%);
+  /* Shorter on small phones, so the rating buttons need less scrolling. */
+  height: clamp(340px, 52vh, 430px);
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.5s;
+  transition: transform 0.45s;
   cursor: pointer;
 }
 
@@ -624,41 +1064,59 @@ h2 {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border-radius: var(--radius);
+  -webkit-backface-visibility: hidden;
+  border-radius: 18px;
   border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.8rem;
-  padding: 1rem;
+  gap: 0.6rem;
+  padding: 1.1rem;
   text-align: center;
 }
 
 .flashcard-front .flashcard-emoji {
   font-size: 5rem;
+  line-height: 1.2;
 }
 
 .flashcard-front .flashcard-front-text {
   font-size: 1.9rem;
-  font-weight: 600;
-  padding: 0 1rem;
+  font-weight: 700;
+  padding: 0 0.5rem;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .flashcard-front .flashcard-hint-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
   color: var(--text-muted);
   font-size: 0.85rem;
 }
 
+/* Fixed-height card: let the back scroll and keep the word centred even when
+   the example makes the content taller than the face. */
 .flashcard-back {
   transform: rotateY(180deg);
+  background-image: var(--stitch);
+  border-color: transparent;
+  overflow-y: auto;
+  justify-content: flex-start;
 }
 
 .flashcard-back .flashcard-word {
-  font-size: 2.2rem;
-  line-height: 2.2;
+  margin-top: auto;
+  font-family: var(--font-study);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 .flashcard-back .flashcard-word ruby {
@@ -666,19 +1124,18 @@ h2 {
 }
 
 .flashcard-back .flashcard-word rt {
-  font-size: 0.75rem;
-  color: var(--accent);
-  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--reading);
 }
 
 .flashcard-back .flashcard-romaji {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--reading);
+  font-weight: 700;
 }
 
 .flashcard-back .flashcard-meaning {
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .flashcard-back .flashcard-english {
@@ -686,16 +1143,16 @@ h2 {
 }
 
 .flashcard-back .flashcard-note {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  line-height: 1.4;
+  font-size: 0.86rem;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
 /* Example sentence on the back of a flashcard */
 .flashcard-example {
   width: 100%;
-  margin-top: 0.6rem;
+  margin-top: 0.3rem;
+  margin-bottom: auto;
 }
 
 .flashcard-example-actions {
@@ -711,23 +1168,19 @@ h2 {
 }
 
 .flashcard-example-jp {
-  font-size: 1.15rem;
+  font-family: var(--font-study);
+  font-size: 1.2rem;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
 
-.gloss-token {
-  cursor: pointer;
-  border-bottom: 1px dotted var(--accent);
-}
-
-.gloss-token.active {
-  background: var(--accent-soft);
-  border-radius: 4px;
+.flashcard-example-jp rt {
+  font-size: 0.6rem;
+  color: var(--reading);
 }
 
 .flashcard-example-note {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 0.4rem;
 }
@@ -736,53 +1189,37 @@ h2 {
   position: sticky;
   bottom: 0;
   margin-top: 0.5rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.45rem 0.7rem;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   text-align: center;
 }
 
 .flashcard-gloss-bar .gloss-romaji {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--reading);
+  font-weight: 700;
 }
 
-/* Fixed-height card: let the back scroll and keep the word centred even when the
-   example makes the content taller than the 380px face. */
-.flashcard-back {
-  overflow-y: auto;
-  justify-content: flex-start;
-}
-
-.flashcard-back .flashcard-word {
-  margin-top: auto;
-}
-
-.flashcard-back .flashcard-example {
-  margin-bottom: auto;
-}
-
+/* Rating first (the main action after a flip), paging below it. */
+.flashcard-know-actions,
 .flashcard-actions {
   display: flex;
-  gap: 0.7rem;
+  gap: 0.6rem;
   justify-content: center;
-  margin-bottom: 1rem;
-}
-
-.flashcard-know-actions {
-  display: flex;
-  gap: 0.7rem;
-  justify-content: center;
+  width: min(340px, 100%);
+  margin: 0 auto;
 }
 
 .know-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 0.6rem 1.3rem;
-  font-size: 0.95rem;
+  flex: 1 1 0;
+  min-height: 3.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
 }
 
 .dont-know-btn {
@@ -801,9 +1238,42 @@ h2 {
   cursor: default;
 }
 
+.srs-hint {
+  text-align: center;
+  max-width: none;
+  margin: 0.7rem 0 0.4rem;
+  min-height: 1.4rem;
+}
+
+.flashcard-actions .secondary-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 0.45rem;
+  padding: 0 0.4rem;
+  background: none;
+  border-color: transparent;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Chevrons for Předchozí / Další. */
+#flashcardPrev::before,
+#flashcardNext::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+
+#flashcardNext::after {
+  transform: rotate(-135deg);
+}
+
 .flashcard-empty {
   background: var(--surface);
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -812,7 +1282,7 @@ h2 {
 
 .flashcard-empty-title {
   font-size: 1.3rem;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0 0 0.4rem;
 }
 
@@ -821,91 +1291,102 @@ h2 {
   margin: 0;
 }
 
-.srs-hint {
-  text-align: center;
-  margin-top: 1rem;
-  min-height: 1.2rem;
-}
-
-/* Typing drills */
-.typing-progress {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-.typing-card {
+/* --- Practice cards (Kvíz, Psaní, Skládání) --- */
+.quiz-card,
+.typing-card,
+.builder-card,
+.quiz-result {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 2rem 1.5rem;
+  padding: 1.5rem 1.1rem;
   text-align: center;
 }
 
+.quiz-prompt,
 .typing-prompt {
-  font-size: 3.5rem;
-  line-height: 1.6;
-  margin-bottom: 0.3rem;
+  font-family: var(--font-study);
+  font-size: clamp(2.6rem, 13vw, 4rem);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
+.quiz-prompt ruby,
 .typing-prompt ruby {
   ruby-align: center;
 }
 
+.quiz-prompt rt,
 .typing-prompt rt {
   font-size: 1rem;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--reading);
+}
+
+/* --- Typing drill --- */
+.typing-prompt {
+  margin-bottom: 0.2rem;
 }
 
 .typing-sub {
   color: var(--text-muted);
-  margin-bottom: 1.2rem;
-  min-height: 1.2rem;
+  margin-bottom: 1.1rem;
+  min-height: 1.5rem;
 }
 
 .typing-input {
   width: 100%;
-  max-width: 320px;
+  max-width: 20rem;
+  min-height: 3.4rem;
   background: var(--bg);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-size: 1.4rem;
   text-align: center;
-  padding: 0.7rem 1rem;
-  font-family: inherit;
+  padding: 0.5rem 1rem;
+}
+
+.typing-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .typing-input:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.typing-feedback {
+.typing-feedback,
+.builder-feedback {
   min-height: 1.6rem;
   margin: 0.9rem 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.typing-feedback.correct { color: var(--correct); }
-.typing-feedback.wrong { color: var(--wrong); }
+.typing-feedback.correct,
+.builder-feedback.correct { color: var(--correct); }
 
-.typing-actions {
+.typing-feedback.wrong,
+.builder-feedback.wrong { color: var(--wrong); }
+
+.typing-actions,
+.builder-actions,
+.quiz-result-actions,
+.backup-actions {
   display: flex;
-  gap: 0.7rem;
+  gap: 0.6rem;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
 }
 
-/* Primary and secondary buttons share one row here. */
-.typing-actions .secondary-btn {
-  margin-top: 0;
+.backup-actions {
+  justify-content: flex-start;
 }
 
-/* Progress dashboard */
+/* --- Progress --- */
 .progress-bars {
   display: flex;
   flex-direction: column;
@@ -920,57 +1401,62 @@ h2 {
 }
 
 .progress-label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .progress-value {
   color: var(--text-muted);
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-bar {
   display: flex;
-  height: 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  height: 0.75rem;
+  background: var(--accent-soft);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill.mastered { background: var(--correct); }
-.progress-fill.learning { background: var(--accent); opacity: 0.5; }
+.progress-fill.learning { background: var(--accent); opacity: 0.55; }
 
 .progress-legend {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 0.35rem;
 }
 
 .progress-srs {
-  display: flex;
-  gap: 0.7rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+@media (min-width: 640px) {
+  .progress-srs {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .srs-stat {
-  flex: 1;
-  min-width: 130px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem;
-  text-align: center;
+  padding: 0.9rem 0.75rem;
 }
 
 .srs-stat-value {
   display: block;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .srs-stat-label {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
@@ -982,7 +1468,7 @@ h2 {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem;
-  height: 120px;
+  height: 130px;
 }
 
 .activity-day {
@@ -999,10 +1485,12 @@ h2 {
   width: 100%;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
 }
 
 .activity-bar {
   width: 100%;
+  max-width: 2.5rem;
   background: var(--accent);
   border-radius: 4px 4px 0 0;
   min-height: 2px;
@@ -1019,8 +1507,13 @@ h2 {
   margin: 0.7rem 0 0;
 }
 
-/* Conversations */
+.backup-status {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
 
+/* --- Conversations --- */
 .conversation-list {
   display: flex;
   flex-direction: column;
@@ -1029,6 +1522,7 @@ h2 {
 
 .conversation-title {
   font-size: 1.1rem;
+  font-weight: 700;
   margin: 0 0 0.8rem;
 }
 
@@ -1040,7 +1534,7 @@ h2 {
 
 .chat-row {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-items: flex-start;
 }
 
@@ -1060,29 +1554,34 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.2rem;
+  margin-top: 0.5rem;
 }
 
 .chat-row.speaker-b .speaker-badge {
-  background: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
 }
 
 .chat-bubble {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.7rem 1rem;
-  max-width: 80%;
+  border-radius: 4px 16px 16px 16px;
+  padding: 0.5rem 1rem;
+  max-width: 82%;
   cursor: pointer;
 }
 
 .chat-row.speaker-b .chat-bubble {
   background: var(--accent-soft);
+  border-color: transparent;
+  border-radius: 16px 4px 16px 16px;
 }
 
 .chat-text {
-  font-size: 1.25rem;
-  line-height: 2.2;
+  font-family: var(--font-study);
+  font-size: 1.3rem;
+  line-height: 2.1;
 }
 
 .chat-text ruby {
@@ -1091,17 +1590,14 @@ h2 {
 
 .chat-text rt {
   font-size: 0.65rem;
-  color: var(--accent);
-  font-weight: 600;
-  user-select: none;
 }
 
 .chat-reveal {
   display: none;
-  margin-top: 0.5rem;
+  margin: 0.3rem 0 0.4rem;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.85rem;
+  border-top: 1px solid var(--border-strong);
+  font-size: 0.9rem;
 }
 
 .chat-reveal.visible {
@@ -1109,8 +1605,7 @@ h2 {
 }
 
 .chat-romaji {
-  color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.15rem;
 }
 
@@ -1118,163 +1613,180 @@ h2 {
   color: var(--text-muted);
 }
 
-/* Grammar */
+/* --- Grammar --- */
 .grammar-box {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.2rem 1.4rem;
+  padding: 1.1rem 1.2rem;
   margin: 1rem 0 1.6rem;
 }
 
 .grammar-compare {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.6rem 1.25rem;
   flex-wrap: wrap;
 }
 
 .grammar-lang {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.15rem;
 }
 
 .lang-label {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .lang-sentence {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+}
+
+.lang-sentence em,
+.grammar-note em {
+  color: var(--reading);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.lang-sentence b,
+.grammar-note b {
+  color: var(--accent);
 }
 
 .grammar-arrow {
-  color: var(--accent);
+  color: var(--text-muted);
   font-size: 1.3rem;
+}
+
+@media (max-width: 560px) {
+  .grammar-compare {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grammar-arrow {
+    transform: rotate(90deg);
+    margin-left: 0.3rem;
+  }
 }
 
 .grammar-note {
   margin: 0.9rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
-.particle-list {
+.particle-list,
+.pattern-list {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 
-.particle-card {
+.particle-card,
+.pattern-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.2rem;
+  padding: 0.9rem 1.1rem;
+}
+
+.particle-card {
   display: flex;
   gap: 1rem;
   align-items: flex-start;
   cursor: pointer;
 }
 
-.particle-card:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .particle-card:hover {
+    border-color: var(--accent);
+  }
 }
 
 .particle-glyph {
-  font-size: 1.8rem;
-  font-weight: 700;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0 0.4rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  font-family: var(--font-study);
+  font-size: 1.6rem;
+  font-weight: 600;
   color: var(--accent);
-  min-width: 2.2rem;
-  text-align: center;
 }
 
 .particle-body {
   flex: 1;
+  min-width: 0;
 }
 
 .particle-reading {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  margin-bottom: 0.2rem;
 }
 
 .particle-role {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 
 .particle-example {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
 }
 
 .particle-example b {
-  color: var(--accent);
-}
-
-.pattern-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.pattern-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.2rem;
+  color: var(--reading);
 }
 
 .pattern-formula {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: var(--font-study);
+  font-size: 1.2rem;
+  font-weight: 600;
   color: var(--accent);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.2rem;
 }
 
 .pattern-desc {
   color: var(--text-muted);
+  font-size: 0.95rem;
   margin-bottom: 0.4rem;
 }
 
 .pattern-example {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
 }
 
-/* Sentence builder */
-.builder-progress {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
+/* --- Sentence builder --- */
 .builder-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.5rem;
+  padding: 1.25rem 1rem;
 }
 
 .builder-prompt {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   margin-bottom: 1rem;
-  text-align: center;
 }
 
 .builder-answer {
-  min-height: 3.4rem;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 0.6rem;
+  min-height: 4.2rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.1rem;
 }
 
 .builder-bank {
@@ -1282,18 +1794,20 @@ h2 {
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
-  margin-bottom: 1rem;
-  min-height: 2.6rem;
+  min-height: 3.2rem;
 }
 
 .word-chip {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.5rem 1rem;
-  font-size: 1.15rem;
+  min-height: 3rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.9rem;
+  font-family: var(--font-study);
+  font-size: 1.25rem;
   cursor: pointer;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .word-chip ruby {
@@ -1302,8 +1816,7 @@ h2 {
 
 .word-chip rt {
   font-size: 0.6rem;
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--reading);
 }
 
 .builder-answer .word-chip {
@@ -1312,126 +1825,26 @@ h2 {
 }
 
 .builder-feedback {
-  min-height: 1.6rem;
-  text-align: center;
-  font-weight: 600;
-  margin-bottom: 0.8rem;
+  margin: 0.8rem 0;
 }
 
-.builder-feedback.correct { color: var(--correct); }
-.builder-feedback.wrong { color: var(--wrong); }
-
-.builder-actions {
-  display: flex;
-  gap: 0.7rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-/* Quiz */
+/* --- Quiz --- */
 .setup-group {
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.25rem;
 }
 
-.builder-hint {
-  margin: 1rem 0 0.4rem;
-}
-
-.weak-spots {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.weak-spots-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-right: 0.2rem;
-}
-
-.weak-chip {
-  background: var(--wrong-bg);
-  color: var(--wrong);
-  border-radius: 999px;
-  padding: 0.3rem 0.7rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.weak-count {
-  font-size: 0.8rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-.practice-weak-btn {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.progress-weak .practice-weak-btn {
-  margin-top: 0.7rem;
-}
-
-/* Own line under the weak spots, apart from "Procvičit". */
-.weak-spots-footer {
-  flex-basis: 100%;
-  margin-top: 1.2rem;
-}
-
-.reset-stats-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--text-muted);
-  text-decoration: underline;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.setup-group label {
+.setup-group label,
+.rows-title {
   display: block;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
 }
 
 #audioDirectionHint {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
-}
-
-.chip-group {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.chip {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-.chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
-.chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* Psaní: collapsed row picker – title, summary and toggle on one line. */
@@ -1443,136 +1856,160 @@ h2 {
 }
 
 .rows-title {
-  font-weight: 600;
+  margin-bottom: 0;
 }
 
 .rows-summary .chip {
   margin-left: auto;
-  padding: 0.35rem 0.9rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
 }
 
 .rows-summary + .row-chips {
   margin-top: 0.6rem;
 }
 
-/* display:flex from .chip-group would override [hidden]. */
-.row-chips[hidden] {
-  display: none;
-}
-
 /* Row picker: one-kana labels, so the chips can be narrower. */
 .row-chips .row-chip {
-  min-width: 2.6rem;
-  padding: 0.45rem 0.7rem;
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
   font-size: 1rem;
 }
 
-.primary-btn {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
-  border-radius: var(--radius);
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  cursor: pointer;
+#startQuiz {
+  width: 100%;
+  max-width: 22rem;
+  min-height: 3.25rem;
 }
 
-.secondary-btn {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.6rem 1.2rem;
-  color: var(--text-muted);
-  cursor: pointer;
-  margin-top: 1.5rem;
+.builder-hint {
+  margin: 1rem 0 0.6rem;
 }
 
-.backup-actions {
+.weak-spots {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.backup-actions .secondary-btn {
-  margin-top: 0;
-}
-
-.backup-status {
-  margin-top: 0.6rem;
-  font-size: 0.9rem;
+.weak-spots-label {
+  font-size: 0.88rem;
   color: var(--text-muted);
+  margin-right: 0.2rem;
 }
 
-.quiz-progress {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-.quiz-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2rem 1.5rem;
-  text-align: center;
-}
-
-.quiz-prompt {
-  font-size: 3rem;
-  margin-bottom: 1.5rem;
-  line-height: 1.8;
-}
-
-.quiz-prompt ruby {
-  ruby-align: center;
-}
-
-.quiz-prompt rt {
-  font-size: 1rem;
-  color: var(--accent);
+.weak-chip {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-study);
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
+.weak-count {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.practice-weak-btn {
+  min-height: 2.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Pokrok: the button follows the chips as a sibling, not inside their row. */
+.progress-weak .practice-weak-btn {
+  margin-top: 0.7rem;
+}
+
+/* Own line under the weak spots, apart from "Procvičit". */
+.weak-spots-footer {
+  flex-basis: 100%;
+  margin-top: 1rem;
+}
+
+.reset-stats-btn {
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  color: var(--text-muted);
+  text-decoration: underline;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.quiz-prompt {
+  margin-bottom: 1.25rem;
+}
+
 .play-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
   background: var(--accent);
   color: var(--on-accent);
   border: none;
   border-radius: 50%;
-  width: 4.5rem;
-  height: 4.5rem;
-  font-size: 2rem;
+  font-size: 0;
   cursor: pointer;
+}
+
+.play-prompt-btn::before {
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 .quiz-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 
 .option-btn {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.9rem;
-  font-size: 1.1rem;
+  min-height: 3.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+  font-family: var(--font-study);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   cursor: pointer;
   color: var(--text);
 }
 
 .option-btn rt {
   font-size: 0.7rem;
+  color: var(--reading);
 }
 
-.option-btn:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .option-btn:not(:disabled):hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
 }
 
 .option-btn.correct {
   background: var(--correct-bg);
   border-color: var(--correct);
   color: var(--correct);
+  font-weight: 700;
 }
 
 .option-btn.wrong {
@@ -1585,19 +2022,29 @@ h2 {
   cursor: default;
 }
 
+.quiz-next-btn {
+  margin-top: 1.1rem;
+  min-width: 10rem;
+  min-height: 3.25rem;
+}
+
+#quitQuiz {
+  margin-top: 1rem;
+  background: none;
+  border-color: transparent;
+  color: var(--text-muted);
+  text-decoration: underline;
+  padding: 0 0.25rem;
+}
+
 .quiz-result {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2rem;
-  text-align: center;
+  padding: 1.75rem 1.25rem;
 }
 
 .quiz-result h2 { margin-top: 0; }
 
-.quiz-next-btn {
-  margin-top: 1.2rem;
-  min-width: 8rem;
+.quiz-result #resultText {
+  font-size: 1.1rem;
 }
 
 .quiz-mistakes {
@@ -1620,12 +2067,13 @@ h2 {
 .quiz-mistake-list li {
   padding: 0.5rem 0.2rem;
   border-bottom: 1px solid var(--border);
+  font-family: var(--font-study);
   font-size: 1.1rem;
   line-height: 1.9;
 }
 
 .quiz-mistake-list .mistake-a {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .quiz-mistake-list .mistake-reading {
@@ -1639,30 +2087,18 @@ h2 {
   color: var(--reading);
 }
 
-.quiz-result-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  justify-content: center;
-  align-items: center;
-}
-
-.quiz-result-actions .secondary-btn {
-  margin-top: 0;
-}
-
 /* Kana readings — furigana over kanji and romaji lines — carry the vermilion
-   seal accent (朱), like a teacher's reading marks, while indigo stays the brand.
-   Same specificity as the per-context rules above, but later, so these win. */
+   seal accent (朱), like a teacher's reading marks, while indigo stays the brand. */
 .sentence-text rt,
-.flashcard-back .flashcard-word rt,
-.typing-prompt rt,
 .chat-text rt,
-.word-chip rt,
-.quiz-prompt rt,
 .sentence-romaji,
-.flashcard-back .flashcard-romaji,
-.flashcard-gloss-bar .gloss-romaji,
 .chat-romaji {
   color: var(--reading);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard,
+  .kana-cell {
+    transition: none;
+  }
 }

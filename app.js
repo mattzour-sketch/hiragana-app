@@ -1054,7 +1054,6 @@ function renderWordOfDay(after = {}) {
   const ordinal = n === 1 ? t("wod.today") : t("wod.nth", { n });
   wodContentEl.innerHTML = `
     ${knownHtml}
-    <p class="hint">${t("wod.hint")}</p>
     ${reviewHtml}
     <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}</p>
     <div class="wod-head">
@@ -1065,6 +1064,7 @@ function renderWordOfDay(after = {}) {
       ${knownBtnHtml}
       ${noteText(card) ? `<p class="wod-note">${noteText(card)}</p>` : ""}
     </div>
+    <p class="hint wod-hint">${t("wod.hint")}</p>
     <div class="sentence-list wod-sentences">
       ${sentencesForCard(card).map((ex, i) => wodSentenceHtml(ex, card, i)).join("")}
     </div>

@@ -38,7 +38,7 @@ a zároveň neztratí kontrolu — když ho za 7 dní nezná, ✗ ho vrátí do 
 
 ### Tlačítko
 
-- [ ] Given Slovo dne zobrazuje **nezavedené** slovo, Then v hlavičce slova (pod významem a 🔊,
+- [ ] Given Slovo dne zobrazuje **nezavedené** slovo, Then v hlavičce slova (pod významem, vedle 🔊,
       nad poznámkou ke kartě a nad větami) je tlačítko **„Už znám“** (EN „I know it“), vizuálně
       méně výrazné než „Naučeno“ (sekundární tlačítko). Je daleko od „Naučeno“ (méně omylů)
       a dá se klikat bez posouvání, když uživatel přeskakuje víc známých slov za sebou.

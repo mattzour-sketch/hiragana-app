@@ -266,6 +266,9 @@ Potvrzeno uživatelem (Martin):
 
 1. **Telefon:** posouvání lišty se ztmavenými okraji stačí; všech 6 skupin bez posouvání
    je povinné až od 900 px (AK5, AK34).
+   *Změna 2026-11-12 (redesign):* pod 820 px je lišta pevně dole a všech 6 skupin se vejde
+   bez posouvání; od 820 px jsou záložky v indigovém pruhu nahoře. Posouvání se ztmavenými
+   okraji (AK5) zůstává jen jako pojistka, kdyby se záložky v pruhu nevešly.
 2. **Název podzáložky:** podzáložka „Věty“ se přejmenuje na „Příklady“ (EN „Examples“);
    skupina zůstává „Věty“. Podzáložky: Příklady · Konverzace · Gramatika · Skládání (AK6).
 3. **Paměť podzáložek:** přetrvá zavření aplikace, v novém klíči `localStorage` jako

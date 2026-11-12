@@ -21,9 +21,11 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   `KATAKANA_*`, `*_ROWS`), `SENTENCES`, `CONVERSATIONS`, `BUILDER_*`, `FLASHCARDS` (od ř. ~622),
   `PARTICLES`, `PARTICLE_GLOSS`. Hledej grepem podle slova nebo klíče.
 - `i18n.js` — UI texty CS/EN v `I18N`, funkce `t(key, params)`; jazyk v `hiragana-lang`.
-- `style.css` — vzhled, světlý a tmavý motiv (`hiragana-theme`).
+- `style.css` — vzhled, světlý a tmavý motiv (`hiragana-theme`); viz Architektura → Vzhled.
 - `service-worker.js` — offline cache app shellu (`CACHE_NAME`), `manifest.json`, `icons/`
   (`gen_icons.py` generuje ikony).
+- `fonts/` — přibalená písma (woff2) ořezaná na znaky appky, licence OFL, `charset.txt`
+  (seznam pokrytých znaků) a generátor `gen_fonts.py`; viz Architektura → Vzhled.
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
   dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md` a `slouceni-zalozek.md`,
   ve specs navíc `ceske-vety-karticek.md`.
@@ -43,6 +45,21 @@ podzáložku. Paměť podzáložek je v `hiragana-subtabs` (`parseSubtabs`, tole
 `phrases` a `practice` jsou v ní uložená, proto se nepřejmenovávají. Lišta a přepínače jsou
 statické HTML; shodu s `TAB_GROUPS` hlídá `tests/tab-groups.test.js`. Po přepnutí jazyka se otevře
 panel z `hiragana-return-tab` (neplatná hodnota → Slovo dne). Spec `docs/specs/slouceni-zalozek.md`.
+
+**Vzhled (`style.css`).** Barvy, písma a ikony jsou proměnné v `:root` (tmavý motiv je
+přepisuje). Indigový pruh `--band` nese horní lištu a panely se slovem (`.wod-head`,
+`.flashcard-back`); tyhle tři selektory si uvnitř předefinují `--text`, `--border`, `--accent`…,
+takže vnořené komponenty se přizpůsobí samy a nepotřebují vlastní „tmavé“ varianty. Japonský text
+k učení je v učebnicovém písmu `--font-study` (Klee One), UI v `--font-ui` (M PLUS 2, umí češtinu
+i japonštinu). Obě písma jsou přibalená ve `fonts/` a ořezaná na znaky použité v appce; Klee One
+nemá č, ř, ň, proto má v `@font-face` `unicode-range` jen na japonské znaky a latinka vedle něj
+padá na UI písmo. Po přidání nových kanji do `data.js` spusť `python fonts/gen_fonts.py` (potřebuje
+`pip install fonttools brotli`, zdrojová písma si stáhne do `fonts/src/`, které git ignoruje);
+chybějící znak ohlásí `tests/fonts.test.js`. Hlavní navigace je na
+mobilu pevná lišta dole, od 820 px záložky v pruhu nahoře; znak u skupiny (日 札 練 文 あ 歩) kreslí
+CSS `::before` podle `data-group`. Ikony reproduktoru, ztlumení a motivu kreslí `::before` přes
+`mask` (`--icon-*`); emoji, které do tlačítek píše `app.js`, schovává `font-size: 0`. Atribut
+`hidden` platí vždy (`[hidden] { display: none !important }`).
 
 **Učení a pokrok:**
 - Statistiky znaků (`hiragana-kana-stats`, `updateKanaStat`, `kanaWeight`) váží výběr v Kvízu
@@ -106,7 +123,7 @@ deklarace na nejvyšší úrovni bez závislosti na DOM a uzávěrech.
   appka neaktualizuje. U nepushnutých commitů se `?v=` ani `CACHE_NAME` nezvedají; zvednou
   se jednou před pushem.
 - Rozsáhlé doplňování obsahu do `data.js` se dělá po dávkách (jedna dávka = jeden commit
-  s testem obsahu).
+  s testem obsahu). Přibudou-li nové znaky, patří do stejného commitu i přegenerovaná písma.
 
 ## Rozsah
 
@@ -126,7 +143,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 160 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 166 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port
@@ -139,4 +156,4 @@ verze (viz Konvence) nebo ho v náhledu odregistruj.
 - Vlastní repo, větev `main`, remote `origin` (GitHub `mattzour-sketch/hiragana-app`).
   Push jen na výslovnou žádost uživatele.
 - LF všude (`.gitattributes`: `* text=auto eol=lf`).
-- Po testech ukliď pomocné soubory; `.claude/` a `icons/gen_icons.py` jsou dnes necommitnuté.
+- Po testech ukliď pomocné soubory; `icons/gen_icons.py` je dnes necommitnutý.
