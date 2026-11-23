@@ -422,3 +422,15 @@ test("examples: tázací か není přilepená k predikátu (ですか → で�
   });
   assert.deepStrictEqual(bad, []);
 });
+
+test("věty karet: sousední segmenty nemají stejnou glosu (glosa jen u části s kanji)", () => {
+  // např. 赤(あか)+ちゃん nebo 夏休+み: klepnutí na kterýkoli kus by ukázalo totéž dvakrát
+  const bad = [];
+  FLASHCARDS.forEach((c, i) => {
+    sentencesOf(c).forEach((e, k) => e.segments.forEach((s, j) => {
+      const prev = e.segments[j - 1];
+      if (s.g && prev && prev.g && JSON.stringify(s.g) === JSON.stringify(prev.g)) bad.push(`#${i}|${k}: ${prev.t}+${s.t}`);
+    }));
+  });
+  assert.deepStrictEqual(bad, []);
+});

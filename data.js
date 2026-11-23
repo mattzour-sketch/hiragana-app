@@ -1125,7 +1125,7 @@ const FLASHCARDS = [
   { emoji: "👦", segments: [{ t: "兄", f: "あに" }], romaji: "ani", english: "older brother",
     czech: "starší bratr (můj)", note: "Jen o vlastním bratrovi. Cizí a oslovení = お兄さん (おにいさん).",
     noteEn: "Only about your own brother. Someone else's, or addressing him = お兄さん (おにいさん).",
-    example: { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ani wa genki desu", english: "My older brother is doing well.", czech: "Můj starší bratr se má dobře." },
+    example: { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pořádku / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ani wa genki desu", english: "My older brother is doing well.", czech: "Můj starší bratr se má dobře." },
     examples: [
       { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "東京", f: "とうきょう", g: { romaji: "toukyou", text: "Tokio", textEn: "Tokyo" } }, { t: "に" }, { t: "住", f: "す", g: { romaji: "sumu", text: "bydlet / žít", textEn: "live" } }, { t: "んでいます" }], romaji: "ani wa toukyou ni sunde imasu", english: "My older brother lives in Tokyo.", czech: "Můj starší bratr bydlí v Tokiu." },
       { segments: [{ t: "兄", f: "あに", hl: true }, { t: "は" }, { t: "車", f: "くるま", g: { romaji: "kuruma", text: "auto", textEn: "car" } }, { t: "を" }, { t: "持", f: "も", g: { romaji: "motsu", text: "mít / držet", textEn: "have / hold" } }, { t: "っていません" }], romaji: "ani wa kuruma o motte imasen", english: "My older brother doesn't have a car.", czech: "Můj starší bratr nemá auto." },
@@ -1181,7 +1181,7 @@ const FLASHCARDS = [
   { emoji: "👴", segments: [{ t: "おじいさん" }], romaji: "ojiisan", english: "grandfather",
     czech: "dědeček; starý pán", note: "Zdvořile i o cizím starším muži. Vlastní dědeček = 祖父 (そふ).",
     noteEn: "Politely also any elderly man. Your own grandfather = 祖父 (そふ).",
-    example: { segments: [{ t: "おじいさん", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ojiisan wa genki desu", english: "Grandfather is doing well.", czech: "Dědeček se má dobře." },
+    example: { segments: [{ t: "おじいさん", hl: true }, { t: "は" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pořádku / zdravý", textEn: "well / healthy" } }, { t: "です" }], romaji: "ojiisan wa genki desu", english: "Grandfather is doing well.", czech: "Dědeček se má dobře." },
     examples: [
       { segments: [{ t: "田中", f: "たなか", g: { romaji: "tanaka", text: "Tanaka (příjmení)", textEn: "Tanaka (surname)" } }, { t: "さん", g: { romaji: "san", text: "pan / paní", textEn: "Mr. / Ms." } }, { t: "の" }, { t: "おじいさん", hl: true }, { t: "は" }, { t: "九十歳", f: "きゅうじゅっさい", g: { romaji: "kyuujussai", text: "devadesát let", textEn: "ninety years old" } }, { t: "です" }], romaji: "tanaka san no ojiisan wa kyuujussai desu", english: "Mr. Tanaka's grandfather is ninety.", czech: "Dědečkovi pana Tanaky je devadesát." },
       { segments: [{ t: "おじいさん", hl: true }, { t: "と" }, { t: "一緒", f: "いっしょ", g: { romaji: "issho", text: "spolu", textEn: "together" } }, { t: "に" }, { t: "住", f: "す", g: { romaji: "sumu", text: "bydlet / žít", textEn: "live" } }, { t: "んでいます" }, { t: "か" }], romaji: "ojiisan to issho ni sunde imasu ka", english: "Do you live with your grandfather?", czech: "Bydlíš s dědečkem?" },
@@ -1225,7 +1225,7 @@ const FLASHCARDS = [
     noteEn: "入口 (いりぐち) = entrance, 出口 (でぐち) = exit.",
     example: { segments: [{ t: "口", f: "くち", hl: true }, { t: "を" }, { t: "開", f: "あ" }, { t: "けます" }], romaji: "kuchi o akemasu", english: "I open my mouth.", czech: "Otevřu ústa." },
     examples: [
-      { segments: [{ t: "赤", f: "あか", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "ちゃん", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "は" }, { t: "口", f: "くち", hl: true }, { t: "が" }, { t: "小", f: "ちい", g: { romaji: "chiisai", text: "malý", textEn: "small" } }, { t: "さいです" }], romaji: "akachan wa kuchi ga chiisai desu", english: "Babies have small mouths.", czech: "Miminka mají malá ústa." },
+      { segments: [{ t: "赤", f: "あか", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "ちゃん" }, { t: "は" }, { t: "口", f: "くち", hl: true }, { t: "が" }, { t: "小", f: "ちい", g: { romaji: "chiisai", text: "malý", textEn: "small" } }, { t: "さいです" }], romaji: "akachan wa kuchi ga chiisai desu", english: "Babies have small mouths.", czech: "Miminka mají malá ústa." },
       { segments: [{ t: "口", f: "くち", hl: true }, { t: "の" }, { t: "中", f: "なか", g: { romaji: "naka", text: "vnitřek / uvnitř", textEn: "inside" } }, { t: "が" }, { t: "痛", f: "いた", g: { romaji: "itai", text: "bolí", textEn: "hurts" } }, { t: "いです" }], romaji: "kuchi no naka ga itai desu", english: "The inside of my mouth hurts.", czech: "Bolí mě v ústech." },
     ] },
   { emoji: "✋", segments: [{ t: "手", f: "て" }], romaji: "te", english: "hand",
@@ -1366,7 +1366,7 @@ const FLASHCARDS = [
     example: { segments: [{ t: "三", f: "さん", hl: true }, { t: "時", f: "じ", g: { romaji: "ji", text: "hodina (počítadlo)", textEn: "o'clock (counter)" } }, { t: "です" }], romaji: "sanji desu", english: "It is three o'clock.", czech: "Jsou tři hodiny." },
     examples: [
       { segments: [{ t: "三", f: "さん", hl: true }, { t: "月", f: "がつ", g: { romaji: "gatsu", text: "měsíc (v datu)", textEn: "month (in dates)" } }, { t: "に" }, { t: "桜", f: "さくら", g: { romaji: "sakura", text: "sakura (třešeň)", textEn: "sakura (cherry blossom)" } }, { t: "が" }, { t: "咲", f: "さ", g: { romaji: "saku", text: "kvést", textEn: "bloom" } }, { t: "きます" }], romaji: "sangatsu ni sakura ga sakimasu", english: "Cherry blossoms bloom in March.", czech: "V březnu kvetou sakury." },
-      { segments: [{ t: "三", f: "さん", hl: true }, { t: "時間", f: "じかん", g: { romaji: "jikan", text: "hodina (doba)", textEn: "hour (duration)" } }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studovat", textEn: "study" } }, { t: "しました", g: { romaji: "shimashita", text: "udělal(a) jsem", textEn: "I did" } }], romaji: "sanjikan benkyou shimashita", english: "I studied for three hours.", czech: "Učil jsem se tři hodiny." },
+      { segments: [{ t: "三", f: "さん", hl: true }, { t: "時間", f: "じかん", g: { romaji: "jikan", text: "hodina (doba)", textEn: "hour (duration)" } }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studium", textEn: "study" } }, { t: "しました", g: { romaji: "shimashita", text: "udělal(a) jsem", textEn: "I did" } }], romaji: "sanjikan benkyou shimashita", english: "I studied for three hours.", czech: "Učil jsem se tři hodiny." },
     ] },
   { emoji: "4️⃣", segments: [{ t: "四", f: "よん" }], romaji: "yon", english: "four",
     czech: "čtyři", note: "Čte se i し, ale zní jako smrt (死), proto spíš よん. 四月 (しがつ) = duben.",
@@ -1453,7 +1453,7 @@ const FLASHCARDS = [
   { emoji: "🌅", segments: [{ t: "朝", f: "あさ" }], romaji: "asa", english: "morning",
     czech: "ráno", note: "朝ご飯 (あさごはん) = snídaně; 毎朝 (まいあさ) = každé ráno.",
     noteEn: "朝ご飯 (あさごはん) = breakfast; 毎朝 (まいあさ) = every morning.",
-    example: { segments: [{ t: "朝", f: "あさ", hl: true }, { t: "、" }, { t: "パン", g: { romaji: "pan", text: "chleba", textEn: "bread" } }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "asa, pan o tabemasu", english: "I eat bread in the morning.", czech: "Ráno jím chleba." },
+    example: { segments: [{ t: "朝", f: "あさ", hl: true }, { t: "、" }, { t: "パン", g: { romaji: "pan", text: "chléb", textEn: "bread" } }, { t: "を" }, { t: "食", f: "た" }, { t: "べます" }], romaji: "asa, pan o tabemasu", english: "I eat bread in the morning.", czech: "Ráno jím chleba." },
     examples: [
       { segments: [{ t: "朝", f: "あさ", hl: true }, { t: "は" }, { t: "六時", f: "ろくじ", g: { romaji: "rokuji", text: "šest hodin", textEn: "six o'clock" } }, { t: "に" }, { t: "起", f: "お", g: { romaji: "okiru", text: "vstávat", textEn: "get up" } }, { t: "きます" }], romaji: "asa wa rokuji ni okimasu", english: "In the morning I get up at six.", czech: "Ráno vstávám v šest." },
       { segments: [{ t: "朝", f: "あさ", hl: true }, { t: "の" }, { t: "電車", f: "でんしゃ", g: { romaji: "densha", text: "vlak", textEn: "train" } }, { t: "は" }, { t: "とても", g: { romaji: "totemo", text: "velmi", textEn: "very" } }, { t: "混", f: "こ", g: { romaji: "komu", text: "být přeplněný", textEn: "be crowded" } }, { t: "んでいます" }], romaji: "asa no densha wa totemo konde imasu", english: "Morning trains are very crowded.", czech: "Ranní vlaky jsou hodně přeplněné." },
@@ -1609,7 +1609,7 @@ const FLASHCARDS = [
   { emoji: "🏪", segments: [{ t: "店", f: "みせ" }], romaji: "mise", english: "shop",
     czech: "obchod", note: "Zdvořile お店. Obchod s něčím se tvoří příponou 屋 (や): 本屋 = knihkupectví.",
     noteEn: "Politely お店. Shops for a product take 屋 (や): 本屋 = bookstore.",
-    example: { segments: [{ t: "店", f: "みせ", hl: true }, { t: "で" }, { t: "パン", g: { romaji: "pan", text: "chleba", textEn: "bread" } }, { t: "を" }, { t: "買", f: "か" }, { t: "います" }], romaji: "mise de pan o kaimasu", english: "I buy bread at the shop.", czech: "V obchodě kupuju chleba." },
+    example: { segments: [{ t: "店", f: "みせ", hl: true }, { t: "で" }, { t: "パン", g: { romaji: "pan", text: "chléb", textEn: "bread" } }, { t: "を" }, { t: "買", f: "か" }, { t: "います" }], romaji: "mise de pan o kaimasu", english: "I buy bread at the shop.", czech: "V obchodě kupuju chleba." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "店", f: "みせ", hl: true }, { t: "は" }, { t: "何時", f: "なんじ", g: { romaji: "nanji", text: "v kolik hodin", textEn: "at what time" } }, { t: "に" }, { t: "閉", f: "し", g: { romaji: "shimaru", text: "zavřít (se)", textEn: "close" } }, { t: "まります" }, { t: "か" }], romaji: "kono mise wa nanji ni shimarimasu ka", english: "What time does this shop close?", czech: "V kolik zavírá tenhle obchod?" },
       { segments: [{ t: "駅", f: "えき", g: { romaji: "eki", text: "nádraží", textEn: "station" } }, { t: "の" }, { t: "近", f: "ちか", g: { romaji: "chikaku", text: "blízko", textEn: "near / nearby" } }, { t: "く" }, { t: "に" }, { t: "新", f: "あたら", g: { romaji: "atarashii", text: "nový", textEn: "new" } }, { t: "しい" }, { t: "店", f: "みせ", hl: true }, { t: "が" }, { t: "できました", g: { romaji: "dekimashita", text: "vzniklo / otevřelo se", textEn: "was built / opened" } }], romaji: "eki no chikaku ni atarashii mise ga dekimashita", english: "A new shop opened near the station.", czech: "U nádraží otevřeli nový obchod." },
@@ -2031,7 +2031,7 @@ const FLASHCARDS = [
     noteEn: "Irregular: 来ます (きます), 来ない (こない). Movement toward the speaker.",
     example: { segments: [{ t: "友達", f: "ともだち", g: { romaji: "tomodachi", text: "kamarád", textEn: "friend" } }, { t: "が" }, { t: "来", f: "き", hl: true }, { t: "ます", hl: true }], romaji: "tomodachi ga kimasu", english: "A friend comes.", czech: "Přijde kamarád." },
     examples: [
-      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "maminka", textEn: "mom" } }, { t: "が" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "に" }, { t: "来", f: "き", hl: true }, { t: "ました", hl: true }], romaji: "haha ga nihon ni kimashita", english: "My mother came to Japan.", czech: "Maminka přijela do Japonska." },
+      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "が" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "に" }, { t: "来", f: "き", hl: true }, { t: "ました", hl: true }], romaji: "haha ga nihon ni kimashita", english: "My mother came to Japan.", czech: "Maminka přijela do Japonska." },
       { segments: [{ t: "また", g: { romaji: "mata", text: "znovu", textEn: "again" } }, { t: "来", f: "き", hl: true }, { t: "て", hl: true }, { t: "ください" }], romaji: "mata kite kudasai", english: "Please come again.", czech: "Přijďte prosím zase." },
     ] },
   { segments: [{ t: "見", f: "み" }, { t: "る" }], romaji: "miru", english: "to see / watch",
@@ -2083,7 +2083,7 @@ const FLASHCARDS = [
       { segments: [{ t: "新", f: "あたら", g: { romaji: "atarashii", text: "nový", textEn: "new" } }, { t: "しい" }, { t: "靴", f: "くつ", g: { romaji: "kutsu", text: "boty", textEn: "shoes" } }, { t: "が" }, { t: "買", f: "か", hl: true }, { t: "いたい", hl: true }, { t: "です" }], romaji: "atarashii kutsu ga kaitai desu", english: "I want to buy new shoes.", czech: "Chci si koupit nové boty." },
     ] },
   { segments: [{ t: "する" }], romaji: "suru", english: "to do",
-    czech: "dělat", note: "Nepravidelné: します, した. Ze jmen tvoří slovesa: 勉強する = učit se.",
+    czech: "dělat; hrát (sport), učit se", note: "Nepravidelné: します, した. Ze jmen tvoří slovesa: 勉強する = učit se.",
     noteEn: "Irregular: します, した. Turns nouns into verbs: 勉強する = to study.",
     example: { segments: [{ t: "宿題", f: "しゅくだい", g: { romaji: "shukudai", text: "úkol", textEn: "homework" } }, { t: "を" }, { t: "します", hl: true }], romaji: "shukudai o shimasu", english: "I do homework.", czech: "Dělám úkol." },
     examples: [
@@ -2095,16 +2095,16 @@ const FLASHCARDS = [
     noteEn: "料理を作る = to cook. Unlike する, it produces a finished result.",
     example: { segments: [{ t: "料理", f: "りょうり", g: { romaji: "ryouri", text: "jídlo / vaření", textEn: "food / cooking" } }, { t: "を" }, { t: "作", f: "つく", hl: true }, { t: "ります", hl: true }], romaji: "ryouri o tsukurimasu", english: "I make food.", czech: "Vařím jídlo." },
     examples: [
-      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "maminka", textEn: "mom" } }, { t: "が" }, { t: "ケーキ", g: { romaji: "keeki", text: "dort", textEn: "cake" } }, { t: "を" }, { t: "作", f: "つく", hl: true }, { t: "りました", hl: true }], romaji: "haha ga keeki o tsukurimashita", english: "My mother made a cake.", czech: "Maminka udělala dort." },
+      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "が" }, { t: "ケーキ", g: { romaji: "keeki", text: "dort", textEn: "cake" } }, { t: "を" }, { t: "作", f: "つく", hl: true }, { t: "りました", hl: true }], romaji: "haha ga keeki o tsukurimashita", english: "My mother made a cake.", czech: "Maminka udělala dort." },
       { segments: [{ t: "今晩", f: "こんばん", g: { romaji: "konban", text: "dnes večer", textEn: "tonight" } }, { t: "カレー", g: { romaji: "karee", text: "kari", textEn: "curry" } }, { t: "を" }, { t: "作", f: "つく", hl: true }, { t: "りましょう", hl: true }], romaji: "konban karee o tsukurimashou", english: "Let's make curry tonight.", czech: "Dnes večer uvaříme kari." },
     ] },
   { segments: [{ t: "寝", f: "ね" }, { t: "る" }], romaji: "neru", english: "to sleep",
     czech: "spát; jít spát", note: "Znamená i jít si lehnout: 十時に寝る. Ru-sloveso: 寝ます.",
     noteEn: "Also means go to bed: 十時に寝る. Ru-verb: 寝ます.",
-    example: { segments: [{ t: "早", f: "はや", g: { romaji: "hayaku", text: "brzy", textEn: "early / soon" } }, { t: "く" }, { t: "寝", f: "ね", hl: true }, { t: "ます", hl: true }], romaji: "hayaku nemasu", english: "I sleep early.", czech: "Chodím spát brzy." },
+    example: { segments: [{ t: "早", f: "はや", g: { romaji: "hayaku", text: "brzy", textEn: "early / soon" } }, { t: "く" }, { t: "寝", f: "ね", hl: true }, { t: "ます", hl: true }], romaji: "hayaku nemasu", english: "I go to bed early.", czech: "Chodím spát brzy." },
     examples: [
       { segments: [{ t: "昨日", f: "きのう", g: { romaji: "kinou", text: "včera", textEn: "yesterday" } }, { t: "は" }, { t: "十時", f: "じゅうじ", g: { romaji: "juuji", text: "deset hodin", textEn: "ten o'clock" } }, { t: "に" }, { t: "寝", f: "ね", hl: true }, { t: "ました", hl: true }], romaji: "kinou wa juuji ni nemashita", english: "Yesterday I went to bed at ten.", czech: "Včera jsem šel spát v deset." },
-      { segments: [{ t: "赤", f: "あか", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "ちゃん", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "が" }, { t: "寝", f: "ね", hl: true }, { t: "ています", hl: true }], romaji: "akachan ga nete imasu", english: "The baby is sleeping.", czech: "Miminko spí." },
+      { segments: [{ t: "赤", f: "あか", g: { romaji: "akachan", text: "miminko", textEn: "baby" } }, { t: "ちゃん" }, { t: "が" }, { t: "寝", f: "ね", hl: true }, { t: "ています", hl: true }], romaji: "akachan ga nete imasu", english: "The baby is sleeping.", czech: "Miminko spí." },
     ] },
   { segments: [{ t: "起", f: "お" }, { t: "きる" }], romaji: "okiru", english: "to wake up",
     czech: "vstát, probudit se", note: "Opak 寝る. 七時に起きる = vstávám v sedm.",
@@ -2171,7 +2171,7 @@ const FLASHCARDS = [
       { segments: [{ t: "毎日", f: "まいにち", g: { romaji: "mainichi", text: "každý den", textEn: "every day" } }, { t: "自転車", f: "じてんしゃ", g: { romaji: "jitensha", text: "kolo", textEn: "bicycle" } }, { t: "を" }, { t: "使", f: "つか", hl: true }, { t: "っています", hl: true }], romaji: "mainichi jitensha o tsukatte imasu", english: "I use my bicycle every day.", czech: "Každý den používám kolo." },
     ] },
   { segments: [{ t: "取", f: "と" }, { t: "る" }], romaji: "toru", english: "to take",
-    czech: "vzít; podat", note: "取ってください = podejte mi to. Fotit = 写真を撮る (とる), jiný znak.",
+    czech: "vzít; podat; dostat (známku)", note: "取ってください = podejte mi to. Fotit = 写真を撮る (とる), jiný znak.",
     noteEn: "取ってください = please pass it. Take a photo = 写真を撮る (とる), a different kanji.",
     example: { segments: [{ t: "本", f: "ほん", g: { romaji: "hon", text: "kniha", textEn: "book" } }, { t: "を" }, { t: "取", f: "と", hl: true }, { t: "ります", hl: true }], romaji: "hon o torimasu", english: "I take a book.", czech: "Vezmu si knihu." },
     examples: [
@@ -2215,7 +2215,7 @@ const FLASHCARDS = [
     noteEn: "The place takes で: 海で泳ぐ. Past 泳いだ.",
     example: { segments: [{ t: "海", f: "うみ", g: { romaji: "umi", text: "moře", textEn: "sea" } }, { t: "で" }, { t: "泳", f: "およ", hl: true }, { t: "ぎます", hl: true }], romaji: "umi de oyogimasu", english: "I swim in the sea.", czech: "Plavu v moři." },
     examples: [
-      { segments: [{ t: "夏休", f: "なつやす", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "み", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "に" }, { t: "川", f: "かわ", g: { romaji: "kawa", text: "řeka", textEn: "river" } }, { t: "で" }, { t: "泳", f: "およ", hl: true }, { t: "ぎました", hl: true }], romaji: "natsuyasumi ni kawa de oyogimashita", english: "I swam in the river during the summer holidays.", czech: "O letních prázdninách jsem plaval v řece." },
+      { segments: [{ t: "夏休", f: "なつやす", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "み" }, { t: "に" }, { t: "川", f: "かわ", g: { romaji: "kawa", text: "řeka", textEn: "river" } }, { t: "で" }, { t: "泳", f: "およ", hl: true }, { t: "ぎました", hl: true }], romaji: "natsuyasumi ni kawa de oyogimashita", english: "I swam in the river during the summer holidays.", czech: "O letních prázdninách jsem plaval v řece." },
       { segments: [{ t: "私", f: "わたし", g: { romaji: "watashi", text: "já", textEn: "I" } }, { t: "は" }, { t: "泳", f: "およ", hl: true }, { t: "げません", hl: true }], romaji: "watashi wa oyogemasen", english: "I can't swim.", czech: "Neumím plavat." },
     ] },
   { segments: [{ t: "住", f: "す" }, { t: "む" }], romaji: "sumu", english: "to live (reside)",
@@ -2235,7 +2235,7 @@ const FLASHCARDS = [
       { segments: [{ t: "昨日", f: "きのう", g: { romaji: "kinou", text: "včera", textEn: "yesterday" } }, { t: "は" }, { t: "夜", f: "よる", g: { romaji: "yoru", text: "noc", textEn: "night" } }, { t: "まで" }, { t: "働", f: "はたら", hl: true }, { t: "きました", hl: true }], romaji: "kinou wa yoru made hatarakimashita", english: "Yesterday I worked until night.", czech: "Včera jsem pracoval až do noci." },
     ] },
   { segments: [{ t: "休", f: "やす" }, { t: "む" }], romaji: "yasumu", english: "to rest",
-    czech: "odpočívat; mít volno", note: "学校を休む = nejít do školy. 休み = volno, prázdniny.",
+    czech: "odpočívat; mít volno; chybět (ve škole)", note: "学校を休む = nejít do školy. 休み = volno, prázdniny.",
     noteEn: "学校を休む = stay home from school. 休み = day off, holiday.",
     example: { segments: [{ t: "家", f: "いえ", g: { romaji: "ie", text: "domov", textEn: "home" } }, { t: "で" }, { t: "休", f: "やす", hl: true }, { t: "みます", hl: true }], romaji: "ie de yasumimasu", english: "I rest at home.", czech: "Odpočívám doma." },
     examples: [
@@ -2243,7 +2243,7 @@ const FLASHCARDS = [
       { segments: [{ t: "風邪", f: "かぜ", g: { romaji: "kaze", text: "nachlazení", textEn: "cold (illness)" } }, { t: "で" }, { t: "学校", f: "がっこう", g: { romaji: "gakkou", text: "škola", textEn: "school" } }, { t: "を" }, { t: "休", f: "やす", hl: true }, { t: "みました", hl: true }], romaji: "kaze de gakkou o yasumimashita", english: "I stayed home from school with a cold.", czech: "Kvůli nachlazení jsem nešel do školy." },
     ] },
   { segments: [{ t: "教", f: "おし" }, { t: "える" }], romaji: "oshieru", english: "to teach",
-    czech: "učit; prozradit", note: "Komu s に: 子供に英語を教える. Také říct: 名前を教えて = řekni mi jméno.",
+    czech: "učit; poradit (cestu)", note: "Komu s に: 子供に英語を教える. Také říct: 名前を教えて = řekni mi jméno.",
     noteEn: "To whom with に: 子供に英語を教える. Also tell: 名前を教えて = tell me your name.",
     example: { segments: [{ t: "日本語", f: "にほんご", g: { romaji: "nihongo", text: "japonština", textEn: "Japanese (language)" } }, { t: "を" }, { t: "教", f: "おし", hl: true }, { t: "えます", hl: true }], romaji: "nihongo o oshiemasu", english: "I teach Japanese.", czech: "Učím japonštinu." },
     examples: [
@@ -2251,11 +2251,11 @@ const FLASHCARDS = [
       { segments: [{ t: "姉", f: "あね", g: { romaji: "ane", text: "starší sestra", textEn: "older sister" } }, { t: "は" }, { t: "小学校", f: "しょうがっこう", g: { romaji: "shougakkou", text: "základní škola", textEn: "elementary school" } }, { t: "で" }, { t: "英語", f: "えいご", g: { romaji: "eigo", text: "angličtina", textEn: "English (language)" } }, { t: "を" }, { t: "教", f: "おし", hl: true }, { t: "えています", hl: true }], romaji: "ane wa shougakkou de eigo o oshiete imasu", english: "My older sister teaches English at an elementary school.", czech: "Starší sestra učí angličtinu na základní škole." },
     ] },
   { segments: [{ t: "遊", f: "あそ" }, { t: "ぶ" }], romaji: "asobu", english: "to play",
-    czech: "hrát si; bavit se", note: "Nejen o dětech: 友達と遊ぶ = jít se bavit s kamarády. Na nástroj se hraje 弾く (ひく).",
+    czech: "hrát si; bavit se; zajít na návštěvu", note: "Nejen o dětech: 友達と遊ぶ = jít se bavit s kamarády. Na nástroj se hraje 弾く (ひく).",
     noteEn: "Not just for kids: 友達と遊ぶ = hang out with friends. An instrument is played with 弾く (ひく).",
     example: { segments: [{ t: "友達", f: "ともだち", g: { romaji: "tomodachi", text: "kamarád", textEn: "friend" } }, { t: "と" }, { t: "遊", f: "あそ", hl: true }, { t: "びます", hl: true }], romaji: "tomodachi to asobimasu", english: "I play with a friend.", czech: "Jdu se bavit s kamarádem." },
     examples: [
-      { segments: [{ t: "子供", f: "こども", g: { romaji: "kodomotachi", text: "děti", textEn: "children" } }, { t: "たち", g: { romaji: "kodomotachi", text: "děti", textEn: "children" } }, { t: "が" }, { t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "で" }, { t: "遊", f: "あそ", hl: true }, { t: "んでいます", hl: true }], romaji: "kodomotachi ga kouen de asonde imasu", english: "The children are playing in the park.", czech: "Děti si hrají v parku." },
+      { segments: [{ t: "子供", f: "こども", g: { romaji: "kodomotachi", text: "děti", textEn: "children" } }, { t: "たち" }, { t: "が" }, { t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "で" }, { t: "遊", f: "あそ", hl: true }, { t: "んでいます", hl: true }], romaji: "kodomotachi ga kouen de asonde imasu", english: "The children are playing in the park.", czech: "Děti si hrají v parku." },
       { segments: [{ t: "今度", f: "こんど", g: { romaji: "kondo", text: "příště", textEn: "next time" } }, { t: "、" }, { t: "うち", g: { romaji: "uchi", text: "náš domov", textEn: "our home" } }, { t: "に" }, { t: "遊", f: "あそ", hl: true }, { t: "びに", hl: true }, { t: "来", f: "き", g: { romaji: "kuru", text: "přijít", textEn: "come" } }, { t: "て" }, { t: "ください" }], romaji: "kondo, uchi ni asobi ni kite kudasai", english: "Please come over to my place next time.", czech: "Příště k nám přijďte na návštěvu." },
     ] },
   { segments: [{ t: "歌", f: "うた" }, { t: "う" }], romaji: "utau", english: "to sing",
@@ -2291,7 +2291,7 @@ const FLASHCARDS = [
       { segments: [{ t: "店", f: "みせ", g: { romaji: "mise", text: "obchod", textEn: "shop" } }, { t: "を" }, { t: "八時", f: "はちじ", g: { romaji: "hachiji", text: "osm hodin", textEn: "eight o'clock" } }, { t: "に" }, { t: "閉", f: "し", hl: true }, { t: "めました", hl: true }], romaji: "mise o hachiji ni shimemashita", english: "I closed the shop at eight.", czech: "Obchod jsem zavřel v osm." },
     ] },
   { segments: [{ t: "入", f: "はい" }, { t: "る" }], romaji: "hairu", english: "to enter",
-    czech: "vejít, vstoupit", note: "Kam s に: 部屋に入る. U-sloveso: 入ります. お風呂に入る = vykoupat se.",
+    czech: "vejít, vstoupit; vykoupat se (ve vaně)", note: "Kam s に: 部屋に入る. U-sloveso: 入ります. お風呂に入る = vykoupat se.",
     noteEn: "Where with に: 部屋に入る. U-verb: 入ります. お風呂に入る = take a bath.",
     example: { segments: [{ t: "部屋", f: "へや", g: { romaji: "heya", text: "pokoj", textEn: "room" } }, { t: "に" }, { t: "入", f: "はい", hl: true }, { t: "ります", hl: true }], romaji: "heya ni hairimasu", english: "I enter the room.", czech: "Vejdu do pokoje." },
     examples: [
@@ -2312,10 +2312,10 @@ const FLASHCARDS = [
     example: { segments: [{ t: "家", f: "いえ", g: { romaji: "ie", text: "domov", textEn: "home" } }, { t: "に" }, { t: "帰", f: "かえ", hl: true }, { t: "ります", hl: true }], romaji: "ie ni kaerimasu", english: "I go home.", czech: "Vracím se domů." },
     examples: [
       { segments: [{ t: "何時", f: "なんじ", g: { romaji: "nanji", text: "kolik hodin", textEn: "what time" } }, { t: "に" }, { t: "帰", f: "かえ", hl: true }, { t: "ります", hl: true }, { t: "か" }], romaji: "nanji ni kaerimasu ka", english: "What time will you go home?", czech: "V kolik se vrátíte domů?" },
-      { segments: [{ t: "正月", f: "しょうがつ", g: { romaji: "shougatsu", text: "Nový rok", textEn: "New Year" } }, { t: "に" }, { t: "国", f: "くに", g: { romaji: "kuni", text: "vlast", textEn: "home country" } }, { t: "へ" }, { t: "帰", f: "かえ", hl: true }, { t: "りました", hl: true }], romaji: "shougatsu ni kuni e kaerimashita", english: "I went back to my home country for New Year.", czech: "Na Nový rok jsem se vrátil do vlasti." },
+      { segments: [{ t: "正月", f: "しょうがつ", g: { romaji: "shougatsu", text: "Nový rok", textEn: "New Year" } }, { t: "に" }, { t: "国", f: "くに", g: { romaji: "kuni", text: "země / domovina", textEn: "country / home country" } }, { t: "へ" }, { t: "帰", f: "かえ", hl: true }, { t: "りました", hl: true }], romaji: "shougatsu ni kuni e kaerimashita", english: "I went back to my home country for New Year.", czech: "Na Nový rok jsem se vrátil do rodné země." },
     ] },
   { segments: [{ t: "乗", f: "の" }, { t: "る" }], romaji: "noru", english: "to ride",
-    czech: "jet (čím), nastoupit", note: "Dopravní prostředek s に, ne を: 電車に乗る. Vystoupit = 降りる (おりる).",
+    czech: "jet (čím), nastoupit; letět, jezdit", note: "Dopravní prostředek s に, ne を: 電車に乗る. Vystoupit = 降りる (おりる).",
     noteEn: "The vehicle takes に, not を: 電車に乗る. Get off = 降りる (おりる).",
     example: { segments: [{ t: "電車", f: "でんしゃ", g: { romaji: "densha", text: "vlak", textEn: "train" } }, { t: "に" }, { t: "乗", f: "の", hl: true }, { t: "ります", hl: true }], romaji: "densha ni norimasu", english: "I ride the train.", czech: "Jedu vlakem." },
     examples: [
@@ -2413,7 +2413,7 @@ const FLASHCARDS = [
   { segments: [{ t: "手伝", f: "てつだ" }, { t: "う" }], romaji: "tetsudau", english: "to help",
     czech: "pomoci", note: "S čím s を: 宿題を手伝う. Pomoc = 手伝い (てつだい).",
     noteEn: "The task takes を: 宿題を手伝う. Help as a noun = 手伝い (てつだい).",
-    example: { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "máma", textEn: "mom" } }, { t: "を" }, { t: "手伝", f: "てつだ", hl: true }, { t: "います", hl: true }], romaji: "haha o tetsudaimasu", english: "I help my mother.", czech: "Pomáhám mámě." },
+    example: { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "を" }, { t: "手伝", f: "てつだ", hl: true }, { t: "います", hl: true }], romaji: "haha o tetsudaimasu", english: "I help my mother.", czech: "Pomáhám mámě." },
     examples: [
       { segments: [{ t: "ちょっと", g: { romaji: "chotto", text: "trochu", textEn: "a little" } }, { t: "手伝", f: "てつだ", hl: true }, { t: "って", hl: true }, { t: "ください" }], romaji: "chotto tetsudatte kudasai", english: "Please help me a little.", czech: "Pomozte mi prosím trochu." },
       { segments: [{ t: "父", f: "ちち", g: { romaji: "chichi", text: "táta", textEn: "dad" } }, { t: "の" }, { t: "仕事", f: "しごと", g: { romaji: "shigoto", text: "práce", textEn: "work / job" } }, { t: "を" }, { t: "手伝", f: "てつだ", hl: true }, { t: "いました", hl: true }], romaji: "chichi no shigoto o tetsudaimashita", english: "I helped my father with his work.", czech: "Pomohl jsem tátovi s prací." },
@@ -2423,7 +2423,7 @@ const FLASHCARDS = [
     noteEn: "メールを送る = send an email. Also see someone off: 駅まで送る.",
     example: { segments: [{ t: "メール", g: { romaji: "meeru", text: "e-mail", textEn: "email" } }, { t: "を" }, { t: "送", f: "おく", hl: true }, { t: "ります", hl: true }], romaji: "meeru o okurimasu", english: "I send an email.", czech: "Posílám e-mail." },
     examples: [
-      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "maminka", textEn: "mom" } }, { t: "に" }, { t: "写真", f: "しゃしん", g: { romaji: "shashin", text: "fotka", textEn: "photo" } }, { t: "を" }, { t: "送", f: "おく", hl: true }, { t: "りました", hl: true }], romaji: "haha ni shashin o okurimashita", english: "I sent photos to my mother.", czech: "Poslal jsem mamince fotky." },
+      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "に" }, { t: "写真", f: "しゃしん", g: { romaji: "shashin", text: "fotka", textEn: "photo" } }, { t: "を" }, { t: "送", f: "おく", hl: true }, { t: "りました", hl: true }], romaji: "haha ni shashin o okurimashita", english: "I sent photos to my mother.", czech: "Poslal jsem mamince fotky." },
       { segments: [{ t: "荷物", f: "にもつ", g: { romaji: "nimotsu", text: "balík", textEn: "package" } }, { t: "を" }, { t: "まだ", g: { romaji: "mada", text: "ještě", textEn: "still / more" } }, { t: "送", f: "おく", hl: true }, { t: "っていません", hl: true }], romaji: "nimotsu o mada okutte imasen", english: "I haven't sent the package yet.", czech: "Balík jsem ještě neposlal." },
     ] },
   { segments: [{ t: "着", f: "き" }, { t: "る" }], romaji: "kiru", english: "to wear",
@@ -2633,13 +2633,13 @@ const FLASHCARDS = [
     noteEn: "Weak at something with に: お酒に弱い = cannot hold your drink.",
     example: { segments: [{ t: "私", f: "わたし", g: { romaji: "watashi", text: "já", textEn: "I" } }, { t: "は" }, { t: "弱", f: "よわ", hl: true }, { t: "いです", hl: true }], romaji: "watashi wa yowai desu", english: "I am weak.", czech: "Jsem slabý." },
     examples: [
-      { segments: [{ t: "弟", f: "おとうと", g: { romaji: "otouto", text: "mladší bratr", textEn: "younger brother" } }, { t: "は" }, { t: "体", f: "からだ", g: { romaji: "karada", text: "tělo", textEn: "body" } }, { t: "が" }, { t: "弱", f: "よわ", hl: true }, { t: "い", hl: true }, { t: "です" }], romaji: "otouto wa karada ga yowai desu", english: "My younger brother is physically weak.", czech: "Mladší bratr má slabé zdraví." },
+      { segments: [{ t: "弟", f: "おとうと", g: { romaji: "otouto", text: "mladší bratr", textEn: "younger brother" } }, { t: "は" }, { t: "体", f: "からだ", g: { romaji: "karada", text: "tělo", textEn: "body" } }, { t: "が" }, { t: "弱", f: "よわ", hl: true }, { t: "い", hl: true }, { t: "です" }], romaji: "otouto wa karada ga yowai desu", english: "My younger brother has poor health.", czech: "Mladší bratr má slabé zdraví." },
       { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "チーム", g: { romaji: "chiimu", text: "tým", textEn: "team" } }, { t: "は" }, { t: "弱", f: "よわ", hl: true }, { t: "くない", hl: true }, { t: "です" }], romaji: "kono chiimu wa yowakunai desu", english: "This team isn't weak.", czech: "Tenhle tým není slabý." },
     ] },
   { segments: [{ t: "忙", f: "いそが" }, { t: "しい" }], romaji: "isogashii", english: "busy",
     czech: "zaneprázdněný", note: "Lidé i dny: 忙しい日. Opak 暇 (ひま) = mít volno.",
     noteEn: "People and days: 忙しい日. Opposite: 暇 (ひま) = free.",
-    example: { segments: [{ t: "今日", f: "きょう", g: { romaji: "kyou", text: "dnes", textEn: "today" } }, { t: "は" }, { t: "忙", f: "いそが", hl: true }, { t: "しいです", hl: true }], romaji: "kyou wa isogashii desu", english: "Today is busy.", czech: "Dnes jsem zaneprázdněný." },
+    example: { segments: [{ t: "今日", f: "きょう", g: { romaji: "kyou", text: "dnes", textEn: "today" } }, { t: "は" }, { t: "忙", f: "いそが", hl: true }, { t: "しいです", hl: true }], romaji: "kyou wa isogashii desu", english: "I'm busy today.", czech: "Dnes jsem zaneprázdněný." },
     examples: [
       { segments: [{ t: "先週", f: "せんしゅう", g: { romaji: "senshuu", text: "minulý týden", textEn: "last week" } }, { t: "は" }, { t: "仕事", f: "しごと", g: { romaji: "shigoto", text: "práce", textEn: "work / job" } }, { t: "が" }, { t: "忙", f: "いそが", hl: true }, { t: "しかった", hl: true }, { t: "です" }], romaji: "senshuu wa shigoto ga isogashikatta desu", english: "I was busy with work last week.", czech: "Minulý týden jsem byl zaneprázdněný prací." },
       { segments: [{ t: "明日", f: "あした", g: { romaji: "ashita", text: "zítra", textEn: "tomorrow" } }, { t: "は" }, { t: "忙", f: "いそが", hl: true }, { t: "しい", hl: true }, { t: "です" }, { t: "か" }], romaji: "ashita wa isogashii desu ka", english: "Are you busy tomorrow?", czech: "Jste zítra zaneprázdněný?" },
@@ -2703,7 +2703,7 @@ const FLASHCARDS = [
   { segments: [{ t: "優", f: "やさ" }, { t: "しい" }], romaji: "yasashii", english: "kind / gentle",
     czech: "laskavý, hodný", note: "Stejně se čte 易しい (やさしい) = snadný.",
     noteEn: "易しい, also read やさしい, means easy.",
-    example: { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "máma", textEn: "mom" } }, { t: "は" }, { t: "優", f: "やさ", hl: true }, { t: "しいです", hl: true }], romaji: "haha wa yasashii desu", english: "My mother is kind.", czech: "Máma je hodná." },
+    example: { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "は" }, { t: "優", f: "やさ", hl: true }, { t: "しいです", hl: true }], romaji: "haha wa yasashii desu", english: "My mother is kind.", czech: "Máma je hodná." },
     examples: [
       { segments: [{ t: "祖母", f: "そぼ", g: { romaji: "sobo", text: "babička", textEn: "grandmother" } }, { t: "は" }, { t: "いつも", g: { romaji: "itsumo", text: "vždycky", textEn: "always" } }, { t: "優", f: "やさ", hl: true }, { t: "しい", hl: true }, { t: "です" }], romaji: "sobo wa itsumo yasashii desu", english: "My grandmother is always kind.", czech: "Babička je vždycky hodná." },
       { segments: [{ t: "動物", f: "どうぶつ", g: { romaji: "doubutsu", text: "zvířata", textEn: "animals" } }, { t: "に" }, { t: "優", f: "やさ", hl: true }, { t: "しく", hl: true }, { t: "して", g: { romaji: "suru", text: "dělat", textEn: "do" } }, { t: "ください" }], romaji: "doubutsu ni yasashiku shite kudasai", english: "Please be gentle with animals.", czech: "Buďte prosím ke zvířatům hodní." },
@@ -2727,7 +2727,7 @@ const FLASHCARDS = [
   { segments: [{ t: "狭", f: "せま" }, { t: "い" }], romaji: "semai", english: "narrow",
     czech: "úzký, stísněný", note: "O prostoru: 狭い部屋 = malý pokoj. Malý předmět je 小さい.",
     noteEn: "For space: 狭い部屋 = a cramped room. A small object is 小さい.",
-    example: { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "部屋", f: "へや", g: { romaji: "heya", text: "pokoj", textEn: "room" } }, { t: "は" }, { t: "狭", f: "せま", hl: true }, { t: "いです", hl: true }], romaji: "kono heya wa semai desu", english: "This room is narrow.", czech: "Tenhle pokoj je stísněný." },
+    example: { segments: [{ t: "この", g: { romaji: "kono", text: "tento", textEn: "this" } }, { t: "部屋", f: "へや", g: { romaji: "heya", text: "pokoj", textEn: "room" } }, { t: "は" }, { t: "狭", f: "せま", hl: true }, { t: "いです", hl: true }], romaji: "kono heya wa semai desu", english: "This room is cramped.", czech: "Tenhle pokoj je stísněný." },
     examples: [
       { segments: [{ t: "この", g: { romaji: "kono", text: "tato", textEn: "this" } }, { t: "道", f: "みち", g: { romaji: "michi", text: "ulice", textEn: "street" } }, { t: "は" }, { t: "狭", f: "せま", hl: true }, { t: "い", hl: true }, { t: "から" }, { t: "、" }, { t: "気", f: "き", g: { romaji: "ki o tsukeru", text: "dávat pozor", textEn: "be careful" } }, { t: "を" }, { t: "つけて" }, { t: "ください" }], romaji: "kono michi wa semai kara, ki o tsukete kudasai", english: "This street is narrow, so please be careful.", czech: "Tahle ulice je úzká, dávejte si prosím pozor." },
       { segments: [{ t: "東京", f: "とうきょう", g: { romaji: "toukyou", text: "Tokio", textEn: "Tokyo" } }, { t: "の" }, { t: "アパート", g: { romaji: "apaato", text: "byt", textEn: "apartment" } }, { t: "は" }, { t: "狭", f: "せま", hl: true }, { t: "かった", hl: true }, { t: "です" }], romaji: "toukyou no apaato wa semakatta desu", english: "My apartment in Tokyo was cramped.", czech: "Byt v Tokiu byl stísněný." },
@@ -2755,7 +2755,7 @@ const FLASHCARDS = [
     noteEn: "Na-adjective with が: 犬が好きです = I like dogs. Favorite X = 好きな + noun.",
     example: { segments: [{ t: "犬", f: "いぬ", g: { romaji: "inu", text: "pes", textEn: "dog" } }, { t: "が" }, { t: "好", f: "す", hl: true }, { t: "き", hl: true }, { t: "です" }], romaji: "inu ga suki desu", english: "I like dogs.", czech: "Mám rád psy." },
     examples: [
-      { segments: [{ t: "好", f: "す", hl: true }, { t: "き", hl: true }, { t: "な" }, { t: "料理", f: "りょうり", g: { romaji: "ryouri", text: "jídlo", textEn: "food" } }, { t: "は" }, { t: "何", f: "なん", g: { romaji: "nan", text: "co", textEn: "what" } }, { t: "です" }, { t: "か" }], romaji: "suki na ryouri wa nan desu ka", english: "What's your favorite food?", czech: "Jaké je vaše oblíbené jídlo?" },
+      { segments: [{ t: "好", f: "す", hl: true }, { t: "き", hl: true }, { t: "な" }, { t: "色", f: "いろ", g: { romaji: "iro", text: "barva", textEn: "color" } }, { t: "は" }, { t: "何", f: "なん", g: { romaji: "nan", text: "co", textEn: "what" } }, { t: "です" }, { t: "か" }], romaji: "suki na iro wa nan desu ka", english: "What's your favorite color?", czech: "Jakou barvu máte nejradši?" },
       { segments: [{ t: "子供", f: "こども", g: { romaji: "kodomo", text: "dítě", textEn: "child" } }, { t: "の" }, { t: "時", f: "とき", g: { romaji: "toki", text: "doba / když", textEn: "time / when" } }, { t: "、" }, { t: "野菜", f: "やさい", g: { romaji: "yasai", text: "zelenina", textEn: "vegetables" } }, { t: "が" }, { t: "好", f: "す", hl: true }, { t: "き", hl: true }, { t: "じゃなかった" }, { t: "です" }], romaji: "kodomo no toki, yasai ga suki ja nakatta desu", english: "As a child, I didn't like vegetables.", czech: "Jako dítě jsem neměl rád zeleninu." },
     ] },
   { segments: [{ t: "嫌", f: "きら" }, { t: "い" }], romaji: "kirai", english: "disliked",
@@ -2767,7 +2767,7 @@ const FLASHCARDS = [
       { segments: [{ t: "嫌", f: "きら", hl: true }, { t: "い", hl: true }, { t: "な" }, { t: "野菜", f: "やさい", g: { romaji: "yasai", text: "zelenina", textEn: "vegetables" } }, { t: "は" }, { t: "あります", g: { romaji: "aru", text: "být (věc)", textEn: "be (thing)" } }, { t: "か" }], romaji: "kirai na yasai wa arimasu ka", english: "Are there any vegetables you dislike?", czech: "Je nějaká zelenina, kterou nemáte rád?" },
     ] },
   { emoji: "💪", segments: [{ t: "元気", f: "げんき" }], romaji: "genki", english: "healthy / energetic",
-    czech: "zdravý, čilý", note: "お元気ですか = Jak se máte? Odpověď: 元気です. Na-adjektivum.",
+    czech: "zdravý, čilý; mít se dobře", note: "お元気ですか = Jak se máte? Odpověď: 元気です. Na-adjektivum.",
     noteEn: "お元気ですか = How are you? Reply: 元気です. A na-adjective.",
     example: { segments: [{ t: "私", f: "わたし", g: { romaji: "watashi", text: "já", textEn: "I" } }, { t: "は" }, { t: "元気", f: "げんき", hl: true }, { t: "です" }], romaji: "watashi wa genki desu", english: "I am well.", czech: "Mám se dobře." },
     examples: [
@@ -2807,7 +2807,7 @@ const FLASHCARDS = [
       { segments: [{ t: "仕事", f: "しごと", g: { romaji: "shigoto", text: "práce", textEn: "work / job" } }, { t: "と" }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studium", textEn: "study" } }, { t: "で" }, { t: "毎日", f: "まいにち", g: { romaji: "mainichi", text: "každý den", textEn: "every day" } }, { t: "大変", f: "たいへん", hl: true }, { t: "です" }], romaji: "shigoto to benkyou de mainichi taihen desu", english: "With work and study, every day is hard.", czech: "Kvůli práci a studiu je každý den náročný." },
     ] },
   { segments: [{ t: "大切", f: "たいせつ" }], romaji: "taisetsu", english: "important",
-    czech: "důležitý, drahý srdci", note: "Spíš citově: 大切な人 = blízký člověk. Věcně důležitý je 大事 nebo 重要.",
+    czech: "důležitý, drahý srdci; vážit si", note: "Spíš citově: 大切な人 = blízký člověk. Věcně důležitý je 大事 nebo 重要.",
     noteEn: "Often emotional: 大切な人 = someone dear. Plain important: 大事 or 重要.",
     example: { segments: [{ t: "家族", f: "かぞく", g: { romaji: "kazoku", text: "rodina", textEn: "family" } }, { t: "が" }, { t: "大切", f: "たいせつ", hl: true }, { t: "です" }], romaji: "kazoku ga taisetsu desu", english: "Family is important.", czech: "Rodina je důležitá." },
     examples: [
@@ -2859,9 +2859,9 @@ const FLASHCARDS = [
   { segments: [{ t: "水曜日", f: "すいようび" }], romaji: "suiyoubi", english: "Wednesday",
     czech: "středa", note: "水 = voda (Merkur). Krátce 水曜, v kalendáři jen 水.",
     noteEn: "水 = water (Mercury). Short form 水曜; calendars show just 水.",
-    example: { segments: [{ t: "水曜日", f: "すいようび", hl: true }, { t: "に" }, { t: "会", f: "あ" }, { t: "います" }], romaji: "suiyoubi ni aimasu", english: "I'll meet on Wednesday.", czech: "Ve středu se sejdeme." },
+    example: { segments: [{ t: "水曜日", f: "すいようび", hl: true }, { t: "に" }, { t: "会", f: "あ" }, { t: "います" }], romaji: "suiyoubi ni aimasu", english: "We'll meet on Wednesday.", czech: "Ve středu se sejdeme." },
     examples: [
-      { segments: [{ t: "水曜日", f: "すいようび", hl: true }, { t: "は" }, { t: "図書館", f: "としょかん", g: { romaji: "toshokan", text: "knihovna", textEn: "library" } }, { t: "が" }, { t: "休", f: "やす", g: { romaji: "yasumi", text: "volno / zavřeno", textEn: "day off / closed" } }, { t: "み", g: { romaji: "yasumi", text: "volno / zavřeno", textEn: "day off / closed" } }, { t: "です" }], romaji: "suiyoubi wa toshokan ga yasumi desu", english: "The library is closed on Wednesdays.", czech: "Ve středu má knihovna zavřeno." },
+      { segments: [{ t: "水曜日", f: "すいようび", hl: true }, { t: "は" }, { t: "図書館", f: "としょかん", g: { romaji: "toshokan", text: "knihovna", textEn: "library" } }, { t: "が" }, { t: "休", f: "やす", g: { romaji: "yasumi", text: "volno / zavřeno", textEn: "day off / closed" } }, { t: "み" }, { t: "です" }], romaji: "suiyoubi wa toshokan ga yasumi desu", english: "The library is closed on Wednesdays.", czech: "Ve středu má knihovna zavřeno." },
       { segments: [{ t: "水曜日", f: "すいようび", hl: true }, { t: "まで" }, { t: "に" }, { t: "宿題", f: "しゅくだい", g: { romaji: "shukudai", text: "domácí úkol", textEn: "homework" } }, { t: "を" }, { t: "出", f: "だ", g: { romaji: "dasu", text: "odevzdat", textEn: "hand in" } }, { t: "してください" }], romaji: "suiyoubi made ni shukudai o dashite kudasai", english: "Please hand in the homework by Wednesday.", czech: "Odevzdejte prosím domácí úkol do středy." },
     ] },
   { segments: [{ t: "木曜日", f: "もくようび" }], romaji: "mokuyoubi", english: "Thursday",
@@ -2915,10 +2915,10 @@ const FLASHCARDS = [
   { segments: [{ t: "来週", f: "らいしゅう" }], romaji: "raishuu", english: "next week",
     czech: "příští týden", note: "来 = přijít, příští. Bez に: 来週会いましょう. Stejně 来月, 来年.",
     noteEn: "来 = come, next. No に: 来週会いましょう. Likewise 来月, 来年.",
-    example: { segments: [{ t: "来週", f: "らいしゅう", hl: true }, { t: "、" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "raishuu, nihon e ikimasu", english: "Next week I go to Japan.", czech: "Příští týden jedu do Japonska." },
+    example: { segments: [{ t: "来週", f: "らいしゅう", hl: true }, { t: "、" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "raishuu, nihon e ikimasu", english: "I'm going to Japan next week.", czech: "Příští týden jedu do Japonska." },
     examples: [
       { segments: [{ t: "また", g: { romaji: "mata", text: "zase", textEn: "again" } }, { t: "来週", f: "らいしゅう", hl: true }, { t: "会", f: "あ", g: { romaji: "au", text: "potkat", textEn: "meet" } }, { t: "いましょう" }], romaji: "mata raishuu aimashou", english: "Let's meet again next week.", czech: "Sejdeme se zase příští týden." },
-      { segments: [{ t: "来週", f: "らいしゅう", hl: true }, { t: "から" }, { t: "夏休", f: "なつやす", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "み", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "です" }], romaji: "raishuu kara natsuyasumi desu", english: "Summer vacation starts next week.", czech: "Letní prázdniny začínají příští týden." },
+      { segments: [{ t: "来週", f: "らいしゅう", hl: true }, { t: "から" }, { t: "夏休", f: "なつやす", g: { romaji: "natsuyasumi", text: "letní prázdniny", textEn: "summer vacation" } }, { t: "み" }, { t: "です" }], romaji: "raishuu kara natsuyasumi desu", english: "Summer vacation starts next week.", czech: "Letní prázdniny začínají příští týden." },
     ] },
   { segments: [{ t: "先週", f: "せんしゅう" }], romaji: "senshuu", english: "last week",
     czech: "minulý týden", note: "先 = předchozí. Bez に, sloveso v minulém čase: 先週見ました. Loni je ale 去年.",
@@ -2966,20 +2966,20 @@ const FLASHCARDS = [
     example: { segments: [{ t: "午後", f: "ごご", hl: true }, { t: "に" }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studium", textEn: "study" } }, { t: "します" }], romaji: "gogo ni benkyou shimasu", english: "I study in the afternoon.", czech: "Odpoledne se učím." },
     examples: [
       { segments: [{ t: "午後", f: "ごご", hl: true }, { t: "三時", f: "さんじ", g: { romaji: "sanji", text: "tři hodiny", textEn: "three o'clock" } }, { t: "に" }, { t: "友達", f: "ともだち", g: { romaji: "tomodachi", text: "kamarád", textEn: "friend" } }, { t: "が" }, { t: "来", f: "き", g: { romaji: "kuru", text: "přijít", textEn: "come" } }, { t: "ます" }], romaji: "gogo sanji ni tomodachi ga kimasu", english: "My friend is coming at 3 p.m.", czech: "Ve tři odpoledne přijde kamarád." },
-      { segments: [{ t: "午後", f: "ごご", hl: true }, { t: "から" }, { t: "雨", f: "あめ", g: { romaji: "ame", text: "déšť", textEn: "rain" } }, { t: "が" }, { t: "降", f: "ふ", g: { romaji: "furu", text: "padá (déšť/sníh)", textEn: "falls (rain/snow)" } }, { t: "りました" }], romaji: "gogo kara ame ga furimashita", english: "It rained from the afternoon on.", czech: "Odpoledne začalo pršet." },
+      { segments: [{ t: "午後", f: "ごご", hl: true }, { t: "から" }, { t: "雨", f: "あめ", g: { romaji: "ame", text: "déšť", textEn: "rain" } }, { t: "が" }, { t: "降", f: "ふ", g: { romaji: "furu", text: "padá (déšť/sníh)", textEn: "falls (rain/snow)" } }, { t: "りました" }], romaji: "gogo kara ame ga furimashita", english: "It started raining in the afternoon.", czech: "Odpoledne začalo pršet." },
     ] },
   { segments: [{ t: "年", f: "とし" }], romaji: "toshi", english: "year",
     czech: "rok; věk", note: "Samo とし: 年をとる = stárnout. S číslem ねん: 2025年, 3年.",
     noteEn: "Alone it is とし: 年をとる = grow old. With numbers ねん: 2025年, 3年.",
     example: { segments: [{ t: "今年", f: "ことし", g: { romaji: "kotoshi", text: "letos", textEn: "this year" } }, { t: "は" }, { t: "いい", g: { romaji: "ii", text: "dobrý", textEn: "good" } }, { t: "年", f: "とし", hl: true }, { t: "です" }], romaji: "kotoshi wa ii toshi desu", english: "This year is a good year.", czech: "Letos je to dobrý rok." },
     examples: [
-      { segments: [{ t: "年", f: "とし", hl: true }, { t: "の" }, { t: "初", f: "はじ", g: { romaji: "hajime", text: "začátek", textEn: "beginning" } }, { t: "め", g: { romaji: "hajime", text: "začátek", textEn: "beginning" } }, { t: "に" }, { t: "神社", f: "じんじゃ", g: { romaji: "jinja", text: "šintoistická svatyně", textEn: "Shinto shrine" } }, { t: "へ" }, { t: "行", f: "い", g: { romaji: "iku", text: "jít", textEn: "go" } }, { t: "きます" }], romaji: "toshi no hajime ni jinja e ikimasu", english: "At the start of the year we go to a shrine.", czech: "Na začátku roku chodíme do svatyně." },
-      { segments: [{ t: "年", f: "とし", hl: true }, { t: "の" }, { t: "終", f: "お", g: { romaji: "owari", text: "konec", textEn: "end" } }, { t: "わり", g: { romaji: "owari", text: "konec", textEn: "end" } }, { t: "は" }, { t: "忙", f: "いそが", g: { romaji: "isogashii", text: "zaneprázdněný", textEn: "busy" } }, { t: "しいです" }], romaji: "toshi no owari wa isogashii desu", english: "The end of the year is busy.", czech: "Na konci roku mám napilno." },
+      { segments: [{ t: "年", f: "とし", hl: true }, { t: "の" }, { t: "初", f: "はじ", g: { romaji: "hajime", text: "začátek", textEn: "beginning" } }, { t: "め" }, { t: "に" }, { t: "神社", f: "じんじゃ", g: { romaji: "jinja", text: "šintoistická svatyně", textEn: "Shinto shrine" } }, { t: "へ" }, { t: "行", f: "い", g: { romaji: "iku", text: "jít", textEn: "go" } }, { t: "きます" }], romaji: "toshi no hajime ni jinja e ikimasu", english: "At the start of the year we go to a shrine.", czech: "Na začátku roku chodíme do svatyně." },
+      { segments: [{ t: "年", f: "とし", hl: true }, { t: "の" }, { t: "終", f: "お", g: { romaji: "owari", text: "konec", textEn: "end" } }, { t: "わり" }, { t: "は" }, { t: "忙", f: "いそが", g: { romaji: "isogashii", text: "zaneprázdněný", textEn: "busy" } }, { t: "しいです" }], romaji: "toshi no owari wa isogashii desu", english: "The end of the year is busy.", czech: "Na konci roku mám napilno." },
     ] },
   { segments: [{ t: "今年", f: "ことし" }], romaji: "kotoshi", english: "this year",
     czech: "letos", note: "Nepravidelné čtení ことし (ne こんねん). Bez に: 今年行きます.",
     noteEn: "Irregular reading ことし (not こんねん). No に: 今年行きます.",
-    example: { segments: [{ t: "今年", f: "ことし", hl: true }, { t: "、" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "kotoshi, nihon e ikimasu", english: "This year I go to Japan.", czech: "Letos jedu do Japonska." },
+    example: { segments: [{ t: "今年", f: "ことし", hl: true }, { t: "、" }, { t: "日本", f: "にほん", g: { romaji: "nihon", text: "Japonsko", textEn: "Japan" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "kotoshi, nihon e ikimasu", english: "I'm going to Japan this year.", czech: "Letos jedu do Japonska." },
     examples: [
       { segments: [{ t: "今年", f: "ことし", hl: true }, { t: "の" }, { t: "夏", f: "なつ", g: { romaji: "natsu", text: "léto", textEn: "summer" } }, { t: "は" }, { t: "とても", g: { romaji: "totemo", text: "velmi", textEn: "very" } }, { t: "暑", f: "あつ", g: { romaji: "atsui", text: "horký", textEn: "hot" } }, { t: "いです" }], romaji: "kotoshi no natsu wa totemo atsui desu", english: "This summer is very hot.", czech: "Letošní léto je velmi horké." },
       { segments: [{ t: "今年", f: "ことし", hl: true }, { t: "から" }, { t: "英語", f: "えいご", g: { romaji: "eigo", text: "angličtina", textEn: "English (language)" } }, { t: "を" }, { t: "習", f: "なら", g: { romaji: "narau", text: "učit se", textEn: "learn" } }, { t: "っています" }], romaji: "kotoshi kara eigo o naratte imasu", english: "I've been learning English since the start of this year.", czech: "Od letoška se učím anglicky." },
@@ -2987,7 +2987,7 @@ const FLASHCARDS = [
   { segments: [{ t: "来年", f: "らいねん" }], romaji: "rainen", english: "next year",
     czech: "příští rok", note: "Pravidelné čtení らいねん. Bez に: 来年行きます.",
     noteEn: "Regular reading らいねん. No に: 来年行きます.",
-    example: { segments: [{ t: "来年", f: "らいねん", hl: true }, { t: "、" }, { t: "大学", f: "だいがく", g: { romaji: "daigaku", text: "univerzita", textEn: "university" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "rainen, daigaku e ikimasu", english: "Next year I go to university.", czech: "Příští rok jdu na univerzitu." },
+    example: { segments: [{ t: "来年", f: "らいねん", hl: true }, { t: "、" }, { t: "大学", f: "だいがく", g: { romaji: "daigaku", text: "univerzita", textEn: "university" } }, { t: "へ" }, { t: "行", f: "い" }, { t: "きます" }], romaji: "rainen, daigaku e ikimasu", english: "I'm going to university next year.", czech: "Příští rok jdu na univerzitu." },
     examples: [
       { segments: [{ t: "来年", f: "らいねん", hl: true }, { t: "は" }, { t: "二十歳", f: "はたち", g: { romaji: "hatachi", text: "dvacet let", textEn: "twenty years old" } }, { t: "に" }, { t: "なります", g: { romaji: "naru", text: "stát se", textEn: "become" } }], romaji: "rainen wa hatachi ni narimasu", english: "Next year I'll turn twenty.", czech: "Příští rok mi bude dvacet." },
       { segments: [{ t: "来年", f: "らいねん", hl: true }, { t: "の" }, { t: "春", f: "はる", g: { romaji: "haru", text: "jaro", textEn: "spring" } }, { t: "に" }, { t: "結婚", f: "けっこん", g: { romaji: "kekkon", text: "sňatek / svatba", textEn: "marriage / wedding" } }, { t: "します", g: { romaji: "suru", text: "dělat", textEn: "do" } }], romaji: "rainen no haru ni kekkon shimasu", english: "We're getting married next spring.", czech: "Příští rok na jaře se bereme." },
@@ -3071,7 +3071,7 @@ const FLASHCARDS = [
   { emoji: "👩", segments: [{ t: "女", f: "おんな" }], romaji: "onna", english: "woman",
     czech: "žena", note: "Samo zní příkře, běžně 女の人. Zdvořile 女性 (じょせい). Dívka = 女の子.",
     noteEn: "Alone it sounds blunt; say 女の人. Polite: 女性 (じょせい). Girl = 女の子.",
-    example: { segments: [{ t: "女", f: "おんな", hl: true }, { t: "の" }, { t: "人", f: "ひと", g: { romaji: "hito", text: "člověk", textEn: "person" } }, { t: "が" }, { t: "歌", f: "うた" }, { t: "います" }], romaji: "onna no hito ga utaimasu", english: "A woman is singing.", czech: "Nějaká žena zpívá." },
+    example: { segments: [{ t: "女", f: "おんな", hl: true }, { t: "の" }, { t: "人", f: "ひと", g: { romaji: "hito", text: "člověk", textEn: "person" } }, { t: "が" }, { t: "歌", f: "うた" }, { t: "います" }], romaji: "onna no hito ga utaimasu", english: "A woman sings.", czech: "Nějaká žena zpívá." },
     examples: [
       { segments: [{ t: "女", f: "おんな", hl: true }, { t: "の" }, { t: "子", f: "こ", g: { romaji: "ko", text: "dítě", textEn: "child" } }, { t: "が" }, { t: "花", f: "はな", g: { romaji: "hana", text: "květina", textEn: "flower" } }, { t: "を" }, { t: "持", f: "も", g: { romaji: "motsu", text: "mít / držet", textEn: "have / hold" } }, { t: "っています" }], romaji: "onna no ko ga hana o motte imasu", english: "A girl is holding flowers.", czech: "Dívka drží květiny." },
       { segments: [{ t: "受付", f: "うけつけ", g: { romaji: "uketsuke", text: "recepce", textEn: "reception" } }, { t: "の" }, { t: "女", f: "おんな", hl: true }, { t: "の" }, { t: "人", f: "ひと", g: { romaji: "hito", text: "člověk", textEn: "person" } }, { t: "に" }, { t: "聞", f: "き", g: { romaji: "kiku", text: "zeptat se", textEn: "ask" } }, { t: "いてください" }], romaji: "uketsuke no onna no hito ni kiite kudasai", english: "Please ask the woman at the reception desk.", czech: "Zeptejte se prosím té ženy na recepci." },
@@ -3098,7 +3098,7 @@ const FLASHCARDS = [
     example: { segments: [{ t: "店員", f: "てんいん", hl: true }, { t: "に" }, { t: "聞", f: "き", g: { romaji: "kiku", text: "zeptat se", textEn: "ask" } }, { t: "きます" }], romaji: "tenin ni kikimasu", english: "I ask the shop clerk.", czech: "Zeptám se prodavače." },
     examples: [
       { segments: [{ t: "あの", g: { romaji: "ano", text: "tamten", textEn: "that (over there)" } }, { t: "店", f: "みせ", g: { romaji: "mise", text: "obchod", textEn: "shop" } }, { t: "の" }, { t: "店員", f: "てんいん", hl: true }, { t: "は" }, { t: "とても", g: { romaji: "totemo", text: "velmi", textEn: "very" } }, { t: "親切", f: "しんせつ", g: { romaji: "shinsetsu", text: "laskavý", textEn: "kind" } }, { t: "です" }], romaji: "ano mise no tenin wa totemo shinsetsu desu", english: "The clerks at that shop are very kind.", czech: "Prodavači v tamtom obchodě jsou velmi laskaví." },
-      { segments: [{ t: "姉", f: "あね", g: { romaji: "ane", text: "starší sestra", textEn: "older sister" } }, { t: "は" }, { t: "パン", g: { romaji: "pan'ya", text: "pekárna", textEn: "bakery" } }, { t: "屋", f: "や", g: { romaji: "pan'ya", text: "pekárna", textEn: "bakery" } }, { t: "の" }, { t: "店員", f: "てんいん", hl: true }, { t: "です" }], romaji: "ane wa pan'ya no tenin desu", english: "My older sister is a clerk at a bakery.", czech: "Moje starší sestra je prodavačka v pekárně." },
+      { segments: [{ t: "姉", f: "あね", g: { romaji: "ane", text: "starší sestra", textEn: "older sister" } }, { t: "は" }, { t: "パン", g: { romaji: "pan", text: "chléb", textEn: "bread" } }, { t: "屋", f: "や", g: { romaji: "ya", text: "obchod", textEn: "shop" } }, { t: "の" }, { t: "店員", f: "てんいん", hl: true }, { t: "です" }], romaji: "ane wa pan'ya no tenin desu", english: "My older sister is a clerk at a bakery.", czech: "Moje starší sestra je prodavačka v pekárně." },
     ] },
   { emoji: "👮", segments: [{ t: "警察", f: "けいさつ" }], romaji: "keisatsu", english: "police",
     czech: "policie", note: "Instituce. Policista = 警察官, hovorově お巡りさん. Policejní budka = 交番.",
@@ -3221,7 +3221,7 @@ const FLASHCARDS = [
     noteEn: "お is a polite prefix; plain 弁当 sounds casual. Store-bought: コンビニ弁当.",
     example: { segments: [{ t: "お", hl: true }, { t: "弁当", f: "べんとう", hl: true }, { t: "を" }, { t: "買", f: "か" }, { t: "います" }], romaji: "obentou o kaimasu", english: "I buy a bento box.", czech: "Koupím si bento." },
     examples: [
-      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "(moje) matka", textEn: "(my) mother" } }, { t: "が" }, { t: "毎朝", f: "まいあさ", g: { romaji: "maiasa", text: "každé ráno", textEn: "every morning" } }, { t: "お", hl: true }, { t: "弁当", f: "べんとう", hl: true }, { t: "を" }, { t: "作", f: "つく", g: { romaji: "tsukuru", text: "dělat / vařit", textEn: "make / cook" } }, { t: "って" }, { t: "くれます", g: { romaji: "kureru", text: "(udělat) pro mě", textEn: "(do) for me" } }], romaji: "haha ga maiasa obentou o tsukutte kuremasu", english: "My mother makes me a bento every morning.", czech: "Matka mi každé ráno dělá bento." },
+      { segments: [{ t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "が" }, { t: "毎朝", f: "まいあさ", g: { romaji: "maiasa", text: "každé ráno", textEn: "every morning" } }, { t: "お", hl: true }, { t: "弁当", f: "べんとう", hl: true }, { t: "を" }, { t: "作", f: "つく", g: { romaji: "tsukuru", text: "dělat / vařit", textEn: "make / cook" } }, { t: "って" }, { t: "くれます", g: { romaji: "kureru", text: "(udělat) pro mě", textEn: "(do) for me" } }], romaji: "haha ga maiasa obentou o tsukutte kuremasu", english: "My mother makes me a bento every morning.", czech: "Matka mi každé ráno dělá bento." },
       { segments: [{ t: "公園", f: "こうえん", g: { romaji: "kouen", text: "park", textEn: "park" } }, { t: "で" }, { t: "お", hl: true }, { t: "弁当", f: "べんとう", hl: true }, { t: "を" }, { t: "食", f: "た", g: { romaji: "taberu", text: "jíst", textEn: "eat" } }, { t: "べましょう" }], romaji: "kouen de obentou o tabemashou", english: "Let's eat our bento boxes in the park.", czech: "Pojďme si sníst bento v parku." },
     ] },
   { emoji: "🥤", segments: [{ t: "飲", f: "の" }, { t: "み" }, { t: "物", f: "もの" }], romaji: "nomimono", english: "drink",
@@ -3311,7 +3311,7 @@ const FLASHCARDS = [
   { segments: [{ t: "なぜ" }], romaji: "naze", english: "why",
     czech: "proč", note: "Spíš spisovně, hovorově どうして nebo なんで. Odpověď končí から.",
     noteEn: "Rather formal; casual どうして or なんで. Answers end with から.",
-    example: { segments: [{ t: "なぜ", hl: true }, { t: "日本語", f: "にほんご", g: { romaji: "nihongo", text: "japonština", textEn: "Japanese (language)" } }, { t: "を" }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studovat", textEn: "study" } }, { t: "します" }, { t: "か" }], romaji: "naze nihongo o benkyou shimasu ka", english: "Why do you study Japanese?", czech: "Proč se učíte japonsky?" },
+    example: { segments: [{ t: "なぜ", hl: true }, { t: "日本語", f: "にほんご", g: { romaji: "nihongo", text: "japonština", textEn: "Japanese (language)" } }, { t: "を" }, { t: "勉強", f: "べんきょう", g: { romaji: "benkyou", text: "studium", textEn: "study" } }, { t: "します" }, { t: "か" }], romaji: "naze nihongo o benkyou shimasu ka", english: "Why do you study Japanese?", czech: "Proč se učíte japonsky?" },
     examples: [
       { segments: [{ t: "なぜ", hl: true }, { t: "遅", f: "おく", g: { romaji: "okureru", text: "zpozdit se", textEn: "be late" } }, { t: "れたんです" }, { t: "か" }], romaji: "naze okureta n desu ka", english: "Why were you late?", czech: "Proč jste přišel pozdě?" },
       { segments: [{ t: "彼", f: "かれ", g: { romaji: "kare", text: "on", textEn: "he" } }, { t: "は" }, { t: "なぜ", hl: true }, { t: "怒", f: "おこ", g: { romaji: "okoru", text: "zlobit se", textEn: "get angry" } }, { t: "っているのです" }, { t: "か" }], romaji: "kare wa naze okotte iru no desu ka", english: "Why is he angry?", czech: "Proč se zlobí?" },
@@ -3353,7 +3353,7 @@ const FLASHCARDS = [
   { emoji: "🌅", segments: [{ t: "おはよう" }], romaji: "ohayou", english: "good morning",
     czech: "dobré ráno", note: "Mezi přáteli. Zdvořile おはようございます. V práci i první pozdrav směny.",
     noteEn: "Casual. Polite: おはようございます. At work also the first greeting of a shift.",
-    example: { segments: [{ t: "おはよう", hl: true }, { t: "、" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě", textEn: "well" } }, { t: "です" }, { t: "か" }], romaji: "ohayou, genki desu ka", english: "Good morning, how are you?", czech: "Dobré ráno, jak se máte?" },
+    example: { segments: [{ t: "おはよう", hl: true }, { t: "、" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pořádku / zdravý", textEn: "well / healthy" } }, { t: "です" }, { t: "か" }], romaji: "ohayou, genki desu ka", english: "Good morning, how are you?", czech: "Dobré ráno, jak se máte?" },
     examples: [
       { segments: [{ t: "おはよう", hl: true }, { t: "ございます", g: { romaji: "gozaimasu", text: "zdvořilá přípona", textEn: "polite suffix" } }, { t: "、" }, { t: "先生", f: "せんせい", g: { romaji: "sensei", text: "učiteli", textEn: "teacher (address)" } }], romaji: "ohayou gozaimasu, sensei", english: "Good morning, teacher.", czech: "Dobré ráno, pane učiteli." },
       { segments: [{ t: "おはよう", hl: true }, { t: "、" }, { t: "今日", f: "きょう", g: { romaji: "kyou", text: "dnes", textEn: "today" } }, { t: "も" }, { t: "暑", f: "あつ", g: { romaji: "atsui", text: "horko", textEn: "hot" } }, { t: "い" }, { t: "ね" }], romaji: "ohayou, kyou mo atsui ne", english: "Morning! Hot again today, isn't it?", czech: "Dobré ráno, dnes je zase horko, že?" },
@@ -3363,7 +3363,7 @@ const FLASHCARDS = [
     noteEn: "Written は, read wa: 今晩 + は.",
     example: { segments: [{ t: "先生", f: "せんせい", g: { romaji: "sensei", text: "učiteli", textEn: "teacher (address)" } }, { t: "、" }, { t: "こんばんは", hl: true }], romaji: "sensei, konbanwa", english: "Good evening, teacher.", czech: "Dobrý večer, pane učiteli." },
     examples: [
-      { segments: [{ t: "こんばんは", hl: true }, { t: "、" }, { t: "お" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pohodě / zdravý", textEn: "well / healthy" } }, { t: "です" }, { t: "か" }], romaji: "konbanwa, ogenki desu ka", english: "Good evening, how are you?", czech: "Dobrý večer, jak se máte?" },
+      { segments: [{ t: "こんばんは", hl: true }, { t: "、" }, { t: "お" }, { t: "元気", f: "げんき", g: { romaji: "genki", text: "v pořádku / zdravý", textEn: "well / healthy" } }, { t: "です" }, { t: "か" }], romaji: "konbanwa, ogenki desu ka", english: "Good evening, how are you?", czech: "Dobrý večer, jak se máte?" },
       { segments: [{ t: "こんばんは", hl: true }, { t: "、" }, { t: "今夜", f: "こんや", g: { romaji: "kon'ya", text: "dnes večer", textEn: "tonight" } }, { t: "は" }, { t: "月", f: "つき", g: { romaji: "tsuki", text: "měsíc", textEn: "moon" } }, { t: "が" }, { t: "きれい", g: { romaji: "kirei", text: "krásný", textEn: "beautiful" } }, { t: "です" }, { t: "ね" }], romaji: "konbanwa, kon'ya wa tsuki ga kirei desu ne", english: "Good evening. The moon is beautiful tonight, isn't it?", czech: "Dobrý večer, dnes je krásný měsíc, že?" },
     ] },
   { emoji: "🌙", segments: [{ t: "おやすみ" }], romaji: "oyasumi", english: "good night",
@@ -3409,7 +3409,7 @@ const FLASHCARDS = [
   { segments: [{ t: "どういたしまして" }], romaji: "douitashimashite", english: "you're welcome",
     czech: "není zač", note: "Zní dost formálně, běžně stačí いいえ nebo いえいえ.",
     noteEn: "Sounds rather formal; people usually say いいえ or いえいえ.",
-    example: { segments: [{ t: "いいえ", g: { romaji: "iie", text: "ale ne", textEn: "no, not at all" } }, { t: "、" }, { t: "どういたしまして", hl: true }], romaji: "iie, douitashimashite", english: "No, you're welcome.", czech: "Ale ne, není zač." },
+    example: { segments: [{ t: "いいえ", g: { romaji: "iie", text: "ale ne", textEn: "no, not at all" } }, { t: "、" }, { t: "どういたしまして", hl: true }], romaji: "iie, douitashimashite", english: "Not at all, you're welcome.", czech: "Ale ne, není zač." },
     examples: [
       { segments: [{ t: "どういたしまして", hl: true }, { t: "、" }, { t: "また", g: { romaji: "mata", text: "zase", textEn: "again" } }, { t: "いつでも", g: { romaji: "itsu demo", text: "kdykoli", textEn: "anytime" } }, { t: "どうぞ", g: { romaji: "douzo", text: "prosím (nabízím)", textEn: "please (offering)" } }], romaji: "douitashimashite, mata itsu demo douzo", english: "You're welcome, anytime.", czech: "Není zač, klidně zase kdykoli." },
       { segments: [{ t: "どういたしまして", hl: true }, { t: "、" }, { t: "お" }, { t: "役", f: "やく", g: { romaji: "yaku", text: "užitek", textEn: "use" } }, { t: "に" }, { t: "立", f: "た", g: { romaji: "tatsu", text: "být (k užitku)", textEn: "be (of use)" } }, { t: "てて" }, { t: "うれしい", g: { romaji: "ureshii", text: "rád / šťastný", textEn: "glad / happy" } }, { t: "です" }], romaji: "douitashimashite, oyaku ni tatete ureshii desu", english: "You're welcome. I'm glad I could help.", czech: "Není zač, jsem rád, že jsem mohl pomoct." },
@@ -3446,14 +3446,14 @@ const FLASHCARDS = [
     example: { segments: [{ t: "いつも", hl: true }, { t: "早", f: "はや", g: { romaji: "hayaku", text: "brzy", textEn: "early / soon" } }, { t: "く" }, { t: "起", f: "お", g: { romaji: "okiru", text: "vstávat", textEn: "get up" } }, { t: "きます" }], romaji: "itsumo hayaku okimasu", english: "I always wake up early.", czech: "Vždycky vstávám brzy." },
     examples: [
       { segments: [{ t: "父", f: "ちち", g: { romaji: "chichi", text: "(můj) otec", textEn: "(my) father" } }, { t: "は" }, { t: "いつも", hl: true }, { t: "新聞", f: "しんぶん", g: { romaji: "shinbun", text: "noviny", textEn: "newspaper" } }, { t: "を" }, { t: "読", f: "よ", g: { romaji: "yomu", text: "číst", textEn: "read" } }, { t: "んでいます" }], romaji: "chichi wa itsumo shinbun o yonde imasu", english: "My father is always reading the newspaper.", czech: "Můj otec vždycky čte noviny." },
-      { segments: [{ t: "いつも", hl: true }, { t: "ありがとう", g: { romaji: "arigatou", text: "děkuji", textEn: "thank you" } }, { t: "ございます", g: { romaji: "gozaimasu", text: "zdvořilá přípona", textEn: "polite suffix" } }], romaji: "itsumo arigatou gozaimasu", english: "Thank you, as always.", czech: "Děkuji vám za všechno, co pro mě vždycky děláte." },
+      { segments: [{ t: "いつも", hl: true }, { t: "ありがとう", g: { romaji: "arigatou", text: "děkuji", textEn: "thank you" } }, { t: "ございます", g: { romaji: "gozaimasu", text: "zdvořilá přípona", textEn: "polite suffix" } }], romaji: "itsumo arigatou gozaimasu", english: "Thank you for everything you always do.", czech: "Děkuji vám za všechno, co pro mě vždycky děláte." },
     ] },
   { segments: [{ t: "時々", f: "ときどき" }], romaji: "tokidoki", english: "sometimes",
     czech: "někdy, občas", note: "々 opakuje předchozí kanji: 時時. Řada いつも, よく, 時々, あまり.",
     noteEn: "々 repeats the previous kanji: 時時. Scale: いつも, よく, 時々, あまり.",
     example: { segments: [{ t: "時々", f: "ときどき", hl: true }, { t: "、" }, { t: "映画", f: "えいが", g: { romaji: "eiga", text: "film", textEn: "movie" } }, { t: "を" }, { t: "見", f: "み" }, { t: "ます" }], romaji: "tokidoki, eiga o mimasu", english: "I sometimes watch movies.", czech: "Občas se dívám na filmy." },
     examples: [
-      { segments: [{ t: "時々", f: "ときどき", hl: true }, { t: "、" }, { t: "母", f: "はは", g: { romaji: "haha", text: "(moje) matka", textEn: "(my) mother" } }, { t: "に" }, { t: "電話", f: "でんわ", g: { romaji: "denwa", text: "telefon", textEn: "phone" } }, { t: "します", g: { romaji: "suru", text: "dělat", textEn: "do" } }], romaji: "tokidoki, haha ni denwa shimasu", english: "I sometimes call my mother.", czech: "Občas zavolám matce." },
+      { segments: [{ t: "時々", f: "ときどき", hl: true }, { t: "、" }, { t: "母", f: "はは", g: { romaji: "haha", text: "matka", textEn: "mother" } }, { t: "に" }, { t: "電話", f: "でんわ", g: { romaji: "denwa", text: "telefon", textEn: "phone" } }, { t: "します", g: { romaji: "suru", text: "dělat", textEn: "do" } }], romaji: "tokidoki, haha ni denwa shimasu", english: "I sometimes call my mother.", czech: "Občas zavolám matce." },
       { segments: [{ t: "東京", f: "とうきょう", g: { romaji: "toukyou", text: "Tokio", textEn: "Tokyo" } }, { t: "は" }, { t: "時々", f: "ときどき", hl: true }, { t: "雪", f: "ゆき", g: { romaji: "yuki", text: "sníh", textEn: "snow" } }, { t: "が" }, { t: "降", f: "ふ", g: { romaji: "furu", text: "padá (déšť/sníh)", textEn: "falls (rain/snow)" } }, { t: "ります" }], romaji: "toukyou wa tokidoki yuki ga furimasu", english: "It sometimes snows in Tokyo.", czech: "V Tokiu občas sněží." },
     ] },
   { segments: [{ t: "全部", f: "ぜんぶ" }], romaji: "zenbu", english: "all / everything",
