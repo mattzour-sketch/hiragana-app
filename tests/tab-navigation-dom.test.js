@@ -101,7 +101,15 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const sessionStorage = mkStorage(session);
   const dom = buildDom();
   const document = dom.document;
-  const calls = { progress: 0, flashcards: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0 };
+  const calls = {
+    progress: 0, flashcards: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0,
+    speechCancel: 0, quizHold: 0, quizResume: 0,
+  };
+  // Hlas prohlížeče a odložený posun Kvízu jen počítáme.
+  const speechSynthesis = { cancel: () => { calls.speechCancel++; } };
+  const window = { speechSynthesis };
+  const holdQuizAdvance = () => { calls.quizHold++; };
+  const resumeQuizAdvance = () => { calls.quizResume++; };
   const env = { dom, calls, localStorage, sessionStorage, typingKey };
   const tabsEl = { scrollTo: () => { calls.scroll++; } };
   const tabScrollTarget = () => 0;
@@ -197,6 +205,25 @@ test("odkaz showTab(\"quiz\") přepíše zapamatované Psaní (AK15, AK18)", () 
   app.group("progress").click();
   app.group("practice").click();
   assert.deepStrictEqual(app.active().panels, ["quiz"]);
+});
+
+test("skrytý panel nemluví: odchod z Kvízu zastaví hlas a podrží posun, návrat ho dokončí (bod 8)", () => {
+  const app = makeApp();
+  app.showTab("quiz");
+  assert.strictEqual(app.calls.quizResume, 1, "vstup do Kvízu dokončí podržený posun");
+  const cancelled = app.calls.speechCancel;
+  app.sub("typing").click();
+  assert.strictEqual(app.calls.speechCancel, cancelled + 1, "přepnutí panelu zastaví hlas");
+  assert.strictEqual(app.calls.quizHold, 1, "odchod z Kvízu podrží posun");
+  app.group("progress").click();
+  assert.strictEqual(app.calls.quizHold, 1, "odchod z jiného panelu Kvíz nepodrží");
+  app.showTab("quiz");
+  assert.strictEqual(app.calls.quizResume, 2);
+  // Klik na už otevřený Kvíz nic nezastaví ani nepodrží.
+  const before = app.calls.speechCancel;
+  app.sub("quiz").click();
+  assert.strictEqual(app.calls.speechCancel, before);
+  assert.strictEqual(app.calls.quizHold, 1);
 });
 
 test("paměť přežije restart: nová instance čte hiragana-subtabs (AK16)", () => {

@@ -61,6 +61,7 @@ const I18N = {
     "common.practise": "Procvičit",
     "common.correctCount": (p) => `Správně: ${p.n}`,
     "common.rows": "Řady",
+    "common.rowsShared": "Platí pro Kvíz i Psaní.",
 
     "notice.review": "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.",
     "notice.voice": "Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.",
@@ -254,6 +255,7 @@ const I18N = {
     "common.practise": "Practise",
     "common.correctCount": (p) => `Correct: ${p.n}`,
     "common.rows": "Rows",
+    "common.rowsShared": "Applies to Quiz and Typing.",
 
     "notice.review": "Review in Flashcards now contains only words marked “Learned” in Word of the day or rated ✓/✗ in Flashcards. New words are in Word of the day.",
     "notice.voice": "This device has no Japanese voice, so pronunciation won't play. Add Japanese in the text-to-speech settings.",

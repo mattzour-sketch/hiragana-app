@@ -129,6 +129,13 @@ function showTab(id) {
     if (s.hidden) return;
     s.querySelectorAll(".subtab-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === id)));
   });
+  // A hidden panel must not talk: stop any speech, and hold the quiz's pending
+  // auto-advance (its next question may speak) until Kvíz is shown again.
+  const leaving = document.querySelector(".tab-panel.active")?.id;
+  if (leaving !== id) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (leaving === "quiz") holdQuizAdvance();
+  }
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === id));
   // Remembered before the refreshes below, so an error in one can't lose it.
   // Links count too: showTab("quiz") makes Kvíz the remembered sub-tab.
@@ -150,6 +157,7 @@ function showTab(id) {
   // starts only when its category or kana rows changed (also from Kvíz).
   if (id === "typing" && typingRoundKey !== typingSettingsKey()) startTypingRound();
   if (id === "wordOfDay") renderWordOfDay();
+  if (id === "quiz") resumeQuizAdvance();
 }
 // A click on the active group keeps its open sub-tab (it is the remembered one).
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1627,6 +1635,26 @@ let quizMistakes = [];
 let quizRetry = null;
 // Pending auto-advance after a correct answer; cleared when the round ends early.
 let quizAdvanceTimer = null;
+// Set when Kvíz was left while that advance was pending; see showTab.
+let quizAdvanceHeld = false;
+
+function cancelQuizAdvance() {
+  clearTimeout(quizAdvanceTimer);
+  quizAdvanceTimer = null;
+  quizAdvanceHeld = false;
+}
+
+// A hidden quiz must not speak its next question ("Poslech → znak"), so the
+// advance waits until Kvíz is shown again.
+function holdQuizAdvance() {
+  if (quizAdvanceTimer === null) return;
+  cancelQuizAdvance();
+  quizAdvanceHeld = true;
+}
+
+function resumeQuizAdvance() {
+  if (quizAdvanceHeld) nextQuestion();
+}
 
 function buildPool() {
   if (selectedCategories.includes("vocab")) return VOCAB_PAIRS;
@@ -1701,7 +1729,7 @@ function mistakeSummary(pair, direction) {
 }
 
 function nextQuestion() {
-  clearTimeout(quizAdvanceTimer);
+  cancelQuizAdvance();
   quizNextBtn.hidden = true;
   if (quizQueue.length === 0) {
     finishQuiz();
@@ -1775,7 +1803,7 @@ function finishQuiz() {
 }
 
 function beginRound(queue) {
-  clearTimeout(quizAdvanceTimer);
+  cancelQuizAdvance();
   quizQueue = queue;
   roundLength = queue.length;
   score = 0;
@@ -1807,7 +1835,7 @@ function startMistakesQuiz() {
 }
 
 function showQuizSetup() {
-  clearTimeout(quizAdvanceTimer);
+  cancelQuizAdvance();
   quizPlay.hidden = true;
   quizResult.hidden = true;
   quizSetup.hidden = false;
@@ -2106,6 +2134,7 @@ const typingRowsGroup = document.getElementById("typingRowsGroup");
 const typingRowChips = document.getElementById("typingRowChips");
 const typingRowsSummary = document.getElementById("typingRowsSummary");
 const typingRowsToggle = document.getElementById("typingRowsToggle");
+const typingRowsHint = document.getElementById("typingRowsHint");
 function updateTypingRows() {
   const kana = typingCategory === "hiragana" || typingCategory === "katakana";
   typingRowsGroup.hidden = !kana;
@@ -2117,6 +2146,7 @@ function updateTypingRows() {
 typingRowsToggle.addEventListener("click", () => {
   const open = typingRowChips.hidden;
   typingRowChips.hidden = !open;
+  typingRowsHint.hidden = !open;
   typingRowsToggle.setAttribute("aria-expanded", String(open));
   typingRowsToggle.textContent = t(open ? "typ.done" : "typ.change");
 });
@@ -2241,6 +2271,8 @@ function renderProgress() {
 // Same round as "Procvičit" under the quiz setup: the weak spots in Kvíz.
 document.getElementById("progressWeak").addEventListener("click", (e) => {
   if (!e.target.closest('[data-action="practice-weak"]')) return;
+  // A new round follows, so a held advance of the old one must not play first.
+  cancelQuizAdvance();
   showTab("quiz");
   startWeakQuiz();
   window.scrollTo(0, 0);

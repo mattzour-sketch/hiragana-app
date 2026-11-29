@@ -1869,6 +1869,10 @@ h2 {
   margin-top: 0.6rem;
 }
 
+.rows-hint {
+  margin: 0.5rem 0 0;
+}
+
 /* Row picker: one-kana labels, so the chips can be narrower. */
 .row-chips .row-chip {
   min-width: 2.75rem;
