@@ -19,7 +19,7 @@ eval(read("data.js") + "\n; box.PARTICLES = PARTICLES; box.CONVERSATIONS = CONVE
 const { I18N, PARTICLES, CONVERSATIONS } = box;
 
 // Hodnota jako text: funkce se zavolá s ukázkovými parametry.
-const SAMPLE = { n: 2, total: 5, time: "3 h", word: "犬", romaji: "inu", answer: "inu", mastered: 1, learning: 2, notStarted: 3, today: 4, week: 9, correct: 1, wrong: 2 };
+const SAMPLE = { n: 2, total: 5, time: "3 h", word: "犬", romaji: "inu", answer: "inu", mastered: 1, learning: 2, notStarted: 3, today: 4, week: 9, correct: 1, wrong: 2, right: 1 };
 const asText = (v) => (typeof v === "function" ? v(SAMPLE) : Array.isArray(v) ? v.join(" ") : v);
 const CZECH = /[ěščřžýáíéůúňťďĚŠČŘŽÝÁÍÉŮÚŇŤĎ]/;
 

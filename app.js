@@ -158,6 +158,8 @@ function showTab(id) {
   if (id === "typing" && typingRoundKey !== typingSettingsKey()) startTypingRound();
   if (id === "wordOfDay") renderWordOfDay();
   if (id === "quiz") resumeQuizAdvance();
+  // Kvíz, Psaní and the word of the day can change what is due.
+  refreshDueCount();
 }
 // A click on the active group keeps its open sub-tab (it is the remembered one).
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -416,6 +418,21 @@ function nextDueTime() {
     .filter(due => due > Date.now());
   return times.length ? Math.min(...times) : null;
 }
+// Ratings given in Kartičky → Opakování since it was opened, for the summary
+// shown when the deck runs out. `missed` holds card indices, each listed once.
+function emptyReviewSession() {
+  return { right: 0, wrong: 0, missed: [] };
+}
+function recordReviewAnswer(session, cardIndex, correct) {
+  if (correct) return { ...session, right: session.right + 1 };
+  const missed = session.missed.includes(cardIndex) ? session.missed : [...session.missed, cardIndex];
+  return { ...session, wrong: session.wrong + 1, missed };
+}
+// Due count on the Kartičky tab: nothing at zero, capped so it stays small.
+function dueBadgeText(n) {
+  if (!(n > 0)) return "";
+  return n > 99 ? "99+" : String(n);
+}
 // "Dlouhodobě" in Kartičky counts only the review schedule: words whose
 // interval reached 7+ days. It is deliberately not Pokrok's mastery (which also
 // counts Kvíz and Psaní answers), so resetting stats leaves it untouched.
@@ -584,6 +601,8 @@ let flashcardRevealed = false;
 // it stays revealed on every following card until they hide it again. In-memory
 // only (no localStorage), so a page reload resets it.
 let flashcardExampleRevealed = false;
+// Reset when Kartičky or a mode is opened, kept across "Další dávka".
+let reviewSession = emptyReviewSession();
 
 // The card's meaning in the UI language: Czech where the card has one.
 function cardMeaning(card) {
@@ -657,6 +676,8 @@ const flashcardEmptyTitleEl = document.getElementById("flashcardEmptyTitle");
 const flashcardEmptySubEl = document.getElementById("flashcardEmptySub");
 const flashcardNextBatchEl = document.getElementById("flashcardNextBatch");
 const flashcardGoWordEl = document.getElementById("flashcardGoWord");
+const flashcardSummaryEl = document.getElementById("flashcardSummary");
+const flashcardMissedEl = document.getElementById("flashcardMissed");
 const flashcardActionsEl = document.getElementById("flashcardActions");
 const flashcardKnowActionsEl = document.getElementById("flashcardKnowActions");
 const srsHintEl = document.getElementById("srsHint");
@@ -670,7 +691,9 @@ function setFlashcardRevealed(revealed) {
   flashcardDontKnowBtn.disabled = !revealed;
 }
 
-function buildFlashcardDeck() {
+// "Další dávka" passes keepSession, so its summary counts the earlier batches too.
+function buildFlashcardDeck({ keepSession = false } = {}) {
+  if (!keepSession) reviewSession = emptyReviewSession();
   flashcardOrder = flashcardMode === "review"
     ? dueCardIndices().slice(0, REVIEW_BATCH)
     : shuffle(FLASHCARDS.map((_, i) => i));
@@ -684,8 +707,42 @@ function buildFlashcardDeck() {
   renderFlashcard();
 }
 
+// Updates the count on the Opakování chip and the badge on the Kartičky tab.
 function refreshDueCount() {
-  dueCountEl.textContent = String(dueCardIndices().length);
+  const n = dueCardIndices().length;
+  dueCountEl.textContent = String(n);
+  const tabBtn = document.querySelector('.tab-btn[data-group="flashcards"]');
+  const badge = dueBadgeText(n);
+  if (badge) {
+    tabBtn.dataset.badge = badge;
+    tabBtn.setAttribute("aria-label", t("fc.dueBadge", { n }));
+  } else {
+    delete tabBtn.dataset.badge;
+    tabBtn.removeAttribute("aria-label");
+  }
+}
+
+// Summary of the ratings since Opakování was opened; only in review mode and
+// only once something was rated. Built with textContent: the words come from
+// data.js, but nothing here needs HTML.
+function renderReviewSummary() {
+  const s = reviewSession;
+  const show = flashcardMode === "review" && s.right + s.wrong > 0;
+  flashcardSummaryEl.hidden = !show;
+  flashcardMissedEl.hidden = !show || s.missed.length === 0;
+  if (!show) return;
+  flashcardSummaryEl.textContent = t("fc.summary", { n: s.right + s.wrong, right: s.right, wrong: s.wrong });
+  flashcardMissedEl.replaceChildren(document.createTextNode(t("fc.missed")));
+  s.missed.forEach((i, pos) => {
+    const card = FLASHCARDS[i];
+    if (pos > 0) flashcardMissedEl.append(" ·");
+    const word = document.createElement("span");
+    word.className = "flashcard-missed-word";
+    word.lang = "ja";
+    word.textContent = segmentsToPlainText(card.segments);
+    // No-break space: a word never ends a line apart from its meaning.
+    flashcardMissedEl.append(" ", word, " " + cardMeaning(card));
+  });
 }
 
 function renderFlashcard() {
@@ -695,10 +752,13 @@ function renderFlashcard() {
   const empty = flashcardOrder.length === 0;
   flashcardEmptyEl.hidden = !empty;
   flashcardEl.parentElement.hidden = empty;
-  flashcardActionsEl.hidden = empty;
+  // In review a rated card leaves the deck on its own, so browsing it
+  // (Předchozí / Zamíchat / Další) has no use there.
+  flashcardActionsEl.hidden = empty || flashcardMode === "review";
   flashcardKnowActionsEl.hidden = empty;
   if (empty) {
     flashcardCountEl.textContent = "0 / 0";
+    renderReviewSummary();
     // The deck is one batch, so "empty" can still mean more cards are waiting.
     const remaining = dueCardIndices().length;
     flashcardGoWordEl.hidden = true;
@@ -866,6 +926,9 @@ function answerFlashcard(correct) {
   // words the user doesn't know yet.
   updateKanaStat(key, correct);
   const entry = scheduleSrs(key, correct);
+  if (flashcardMode === "review") {
+    reviewSession = recordReviewAnswer(reviewSession, flashcardOrder[flashcardIndex], correct);
+  }
   srsHintEl.textContent = correct
     ? t("fc.answeredYes", { word: key, time: formatInterval(SRS_INTERVALS_MS[entry.box]) })
     : t("fc.answeredNo", { word: key, time: formatInterval(SRS_INTERVALS_MS[0]) });
@@ -887,7 +950,7 @@ function answerFlashcard(correct) {
 
 flashcardKnowBtn.addEventListener("click", () => answerFlashcard(true));
 flashcardDontKnowBtn.addEventListener("click", () => answerFlashcard(false));
-flashcardNextBatchEl.addEventListener("click", buildFlashcardDeck);
+flashcardNextBatchEl.addEventListener("click", () => buildFlashcardDeck({ keepSession: true }));
 
 // Only sets the mode and the active chip; the caller rebuilds the deck (directly,
 // or via showTab("flashcards")).
@@ -905,6 +968,21 @@ document.querySelectorAll("#flashcardModeChips .chip").forEach(chip => {
 document.getElementById("flashcardGoWord").addEventListener("click", () => showTab("wordOfDay"));
 
 buildFlashcardDeck();
+// Cards come due with time alone (a missed one after 10 min), so the tab badge
+// is also refreshed every minute and when the app comes back to the screen.
+// An open empty deck is re-rendered too, so it offers "Další dávka" instead of
+// "Nic k opakování" next to a badge that says otherwise; the deck is not
+// rebuilt, so the review summary stays.
+function refreshDueOnTick() {
+  refreshDueCount();
+  if (flashcardOrder.length === 0 && document.getElementById("flashcards").classList.contains("active")) {
+    renderFlashcard();
+  }
+}
+setInterval(refreshDueOnTick, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshDueOnTick();
+});
 
 // --- Word of the day ---
 // One new word per local calendar day, in FLASHCARDS order, with its example
@@ -1006,6 +1084,8 @@ function wodSentenceHtml(ex, card, i) {
 // { learned: true } after "Naučeno" (note in the actions, says when the word
 // comes back), { knownCard } after "Už znám" (note on top, above the next word).
 function renderWordOfDay(after = {}) {
+  // "Naučeno" and "Už znám" change the review schedule.
+  refreshDueCount();
   const srs = loadSrs();
   const state = resolveWordOfDay(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, srs);
   if (state) saveWordOfDayState(state);

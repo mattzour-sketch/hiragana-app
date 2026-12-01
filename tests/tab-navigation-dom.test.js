@@ -103,7 +103,7 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const document = dom.document;
   const calls = {
     progress: 0, flashcards: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0,
-    speechCancel: 0, quizHold: 0, quizResume: 0,
+    speechCancel: 0, quizHold: 0, quizResume: 0, dueRefresh: 0,
   };
   // Hlas prohlížeče a odložený posun Kvízu jen počítáme.
   const speechSynthesis = { cancel: () => { calls.speechCancel++; } };
@@ -116,6 +116,8 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const renderProgress = () => { calls.progress++; };
   const buildFlashcardDeck = () => { calls.flashcards++; };
   const renderWordOfDay = () => { calls.wordOfDay++; };
+  // Číslo na záložce Kartičky (U3) se obnovuje při každém přepnutí; jen počítáme.
+  const refreshDueCount = () => { calls.dueRefresh++; };
   const typingSettingsKey = () => env.typingKey;
   let typingRoundKey = null;
   const startTypingRound = () => { calls.typingStart++; typingRoundKey = env.typingKey; };
@@ -269,6 +271,16 @@ test("háky obnovy: Pokrok, Kartičky, Slovo dne při každé návštěvě; jin�
     { p: app.calls.progress, f: app.calls.flashcards, w: app.calls.wordOfDay, t: app.calls.typingStart },
     { p: snap.progress, f: snap.flashcards, w: snap.wordOfDay, t: snap.typingStart }
   );
+});
+
+test("číslo na záložce Kartičky se obnoví při každém přepnutí panelu (U3)", () => {
+  const app = makeApp();
+  const before = app.calls.dueRefresh;
+  for (const id of ["quiz", "typing", "sentences", "read", "progress"]) app.showTab(id);
+  assert.strictEqual(app.calls.dueRefresh - before, 5);
+  // Neznámé id nic neudělá, ani neobnovuje.
+  app.showTab("nic");
+  assert.strictEqual(app.calls.dueRefresh - before, 5);
 });
 
 test("Psaní: nové kolo jen po změně nastavení, i přes klik na skupinu se zapamatovaným Psaním (AK23, AK24)", () => {

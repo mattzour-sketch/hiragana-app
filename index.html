@@ -97,7 +97,6 @@
   </section>
 
   <section id="flashcards" class="tab-panel">
-    <p class="hint" data-i18n="fc.hint">Klikni na kartičku a otoč ji — vpředu je obrázek, vzadu japonské slovo.</p>
     <div class="chip-group" id="flashcardModeChips">
       <button class="chip active" data-mode="review"><span data-i18n="fc.modeReview">Opakování</span> (<span id="dueCount">0</span>)</button>
       <button class="chip" data-mode="all" data-i18n="fc.modeAll">Všechny karty</button>
@@ -114,6 +113,8 @@
     </div>
     <div class="flashcard-empty" id="flashcardEmpty" hidden>
       <p class="flashcard-empty-title" id="flashcardEmptyTitle" data-i18n="fc.nothingDue">Nic k opakování</p>
+      <p class="flashcard-summary" id="flashcardSummary" hidden></p>
+      <p class="flashcard-missed" id="flashcardMissed" hidden></p>
       <p class="flashcard-empty-sub" id="flashcardEmptySub"></p>
       <button id="flashcardNextBatch" class="primary-btn" hidden data-i18n="fc.nextBatch">Další dávka</button>
       <button id="flashcardGoWord" class="primary-btn" hidden data-i18n="tab.wordOfDay">Slovo dne</button>

@@ -70,6 +70,12 @@ CSS `::before` podle `data-group`. Ikony reproduktoru, ztlumení a motivu kresl�
   `SRS_MASTERED_BOX`, `introduceAsKnown`) ve Slově dne, obojí přes `introduceCard(key, asKnown)`,
   nebo hodnocením ✓/✗ v Kartičkách; Kvíz a Psaní ho nezavádějí (`rescheduleIfIntroduced`).
   Pojmy viz `docs/specs/slovo-dne.md` a `docs/specs/uz-znam.md`.
+- Kartičky → Opakování: Předchozí/Zamíchat/Další jsou skryté (ohodnocená karta z balíčku
+  odchází sama). Po vyčerpání balíčku shrnutí „Hotovo N: X ✓ · Y ✗“ + chybná slova
+  (`reviewSession`, jen v paměti, `recordReviewAnswer`); nuluje ho `buildFlashcardDeck()`,
+  „Další dávka“ počítá dál (`keepSession`). Počet k opakování ukazuje i odznak na záložce
+  Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`,
+  `renderFlashcard`, `renderWordOfDay` a po minutě / návratu do appky (`refreshDueOnTick`).
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
   = pořadí v `FLASHCARDS`. Další slovo a jeho pořadí `n` po „Další slovo“ i „Už znám“ počítá
   `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“ i „Další slovo“ na
@@ -143,7 +149,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 171 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 186 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

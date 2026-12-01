@@ -81,7 +81,6 @@ const I18N = {
 
     "sent.hint": "Zkus si větu přečíst nahlas, pak si klikni na čtení a překlad.",
 
-    "fc.hint": "Klikni na kartičku a otoč ji — vpředu je obrázek, vzadu japonské slovo.",
     "fc.modeReview": "Opakování",
     "fc.modeAll": "Všechny karty",
     "fc.longTermTitle": "Slova s intervalem opakování 7 a více dní",
@@ -105,6 +104,9 @@ const I18N = {
     "fc.boldNote": "tučně = hledané slovo (může být i v jiném tvaru)",
     "fc.answeredYes": (p) => `✓ ${p.word} — příští opakování za ${p.time}`,
     "fc.answeredNo": (p) => `✗ ${p.word} — vrátí se za ${p.time}`,
+    "fc.summary": (p) => `Hotovo ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
+    "fc.missed": "Ještě neumíš:",
+    "fc.dueBadge": (p) => `Kartičky, k opakování: ${p.n}`,
 
     "wod.learnedNote": (p) => `Zopakuješ za ${p.time} v Kartičkách.`,
     "wod.allInReview": "Všechna slova jsou v opakování",
@@ -275,7 +277,6 @@ const I18N = {
 
     "sent.hint": "Try reading the sentence aloud, then click to see the reading and translation.",
 
-    "fc.hint": "Click the card to flip it — a picture on the front, the Japanese word on the back.",
     "fc.modeReview": "Review",
     "fc.modeAll": "All cards",
     "fc.longTermTitle": "Words with a review interval of 7 days or more",
@@ -299,6 +300,9 @@ const I18N = {
     "fc.boldNote": "bold = the target word (possibly in another form)",
     "fc.answeredYes": (p) => `✓ ${p.word} — next review in ${p.time}`,
     "fc.answeredNo": (p) => `✗ ${p.word} — back in ${p.time}`,
+    "fc.summary": (p) => `Done ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
+    "fc.missed": "Not yet:",
+    "fc.dueBadge": (p) => `Flashcards, due for review: ${p.n}`,
 
     "wod.learnedNote": (p) => `You'll review it in ${p.time} in Flashcards.`,
     "wod.allInReview": "All words are in review",

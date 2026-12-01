@@ -348,6 +348,32 @@ rt {
 .tab-btn[data-group="kana"]::before { content: "あ"; }
 .tab-btn[data-group="progress"]::before { content: "歩"; }
 
+/* Number of words due for review, on Kartičky (app.js sets data-badge).
+   Phone: a dot at the top right of the character; wide screens: after the label.
+   The "/ ''" alt text keeps screen readers on the button's aria-label. */
+.tab-btn { position: relative; }
+
+.tab-btn[data-badge]::after {
+  content: attr(data-badge);
+  content: attr(data-badge) / "";
+  position: absolute;
+  /* Above the next tab's pill when "99+" reaches into it on narrow phones. */
+  z-index: 1;
+  top: -0.1rem;
+  left: calc(50% + 0.7rem);
+  min-width: 1.15rem;
+  height: 1.15rem;
+  box-sizing: border-box;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--reading);
+  color: var(--bg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
 .tab-btn.active {
   color: var(--accent);
   font-weight: 700;
@@ -459,6 +485,11 @@ main {
     border-radius: 0;
     font-size: 1.05rem;
     line-height: inherit;
+  }
+
+  .tab-btn[data-badge]::after {
+    position: static;
+    align-self: center;
   }
 
   .tab-btn:hover { color: var(--on-band); }
@@ -1289,6 +1320,20 @@ h2 {
 .flashcard-empty-sub {
   color: var(--text-muted);
   margin: 0;
+}
+
+.flashcard-summary {
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.flashcard-missed {
+  margin: 0 0 0.8rem;
+}
+
+.flashcard-missed-word {
+  font-family: var(--font-study);
+  font-weight: 600;
 }
 
 /* --- Practice cards (Kvíz, Psaní, Skládání) --- */
