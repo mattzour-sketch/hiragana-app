@@ -71,4 +71,14 @@ Po kliknutí myší na záložku má první mezerník kartu otočit (teď zůsta
 Nápověda k opakování (notice.review) má zmínit i „Už znám“. Anglické texty fc.know a wod.known rozlišit, ať nejsou obě „I know it“.
 
 ## Vizuální kontrola UX kola v prohlížeči
+> stav: hotovo s výhradami · 2026-12-08 18:13
+> soubory: CLAUDE.md, docs/specs/vizualni-kontrola-ux-kola.md, style.css, tests/ux-ui-markup.test.js
+> commit: a412352
+> větev: main
+> změna: Vizuální kontrola UX kola: odskok na sekce, tmavý motiv a kontrasty bez nálezu; možnosti Kvízu mají od 820 px boční odsazení 1.25rem, takže dlouhá odpověď nenaráží do čísla v rohu.
+> testy: node --test: 234/234 prošlo (nový test v tests/ux-ui-markup.test.js); ručně v Browser panelu 1280 a 820 px, světlý i tmavý motiv: odskok sekce 21 px pod lištou (Gramatika, Znaky), kontrast odkazů 14:1, čísla 4,9–7,1:1, po opravě text od 20 px a číslo do 15 px
+> vyzkoušet: Na šířce ≥ 820 px spusť Kvíz → Slovíčka → Slovo → význam a podívej se, že číslo v rohu možnosti nenaráží do dlouhé odpovědi.
+> předpoklady: Kontrola jen v Chromiu (Browser panel), kontrast podle WCAG AA; zoom 125/150 % a Safari neověřeny; furigana ve směru Význam → slovo ověřena jen výpočtem (stejný levý okraj).
+> výhrady: Reviewer: test hlídá padding ≥ 1.2rem natvrdo, ne vůči poloze čísla (left v ::after); nejdelší významy se na 820 px zalomí o řádek dřív. Poslední sekce Počítadla nejde doscrollovat k horní liště (konec stránky) – očekávané.
+> architekt: přeskočen: jedno CSS pravidlo ve style.css, bez dat a závislostí; user-advocate přeskočen (jen odsazení bez změny chování)
 Projít v prohlížeči změny z commitu 7db4286: tmavý motiv, odskok na sekci z rychlých odkazů na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí. Opravit, co nesedí.
