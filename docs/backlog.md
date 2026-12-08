@@ -45,6 +45,16 @@ Formát: README claude-framework, sekce Backlog.
 Projít stávající obrazovky a vylepšit UX a UI: srozumitelnost, rozvržení, texty, ovládání. Čistě vylepšení existujícího – žádné nové funkce a beze změny uložených dat.
 
 ## Opravy klávesových zkratek v Kartičkách
+> stav: hotovo s výhradami · 2026-12-08 18:07
+> soubory: CLAUDE.md, app.js, docs/design/zkratky-karticky-fokus.md, docs/specs/zkratky-karticky-fokus.md, tests/keyboard-listener.test.js, tests/keyboard-shortcuts.test.js
+> commit: 1ee6751
+> větev: main
+> změna: Mezerník/Enter na záložce Kartičky otočí kartu místo přestavění balíčku a šipky nehodnotí, když je fokus na jiném tlačítku.
+> testy: node --test: 229/229 prošlo; ručně v Browser panelu: klik na záložku + mezerník otočí, šipka na přepínači režimu nehodnotí, šipka po otočení hodnotí, prázdný stav se nepřestaví
+> vyzkoušet: Klikni myší na Kartičky a stiskni mezerník – karta se otočí; pak → ohodnotí. Klikni na Všechny karty a stiskni → – nic se neohodnotí.
+> předpoklady: Přepínače režimu Opakování/Všechny karty a 🔊 na kartě jsou 'jiné tlačítko' (mezerník nativně, šipky nehodnotí); po stisku na záložce fokus zmizí (blur).
+> výhrady: User-advocate: 🔊 na kartě a přepínač režimu by chtěl brát jako součást karty (šipka po kliku na 🔊 nehodnotí; mezerník po kliku na přepínač režimu přestaví balíček a vynuluje shrnutí) – stačí přidat selektor do deckTab. Opakovaný klik myší na otevřenou záložku dál maže shrnutí sezení. Reviewer: v prázdném stavu Enter na odkazu ve skrytém panelu se nespolkne (dřívější chování). Firefox (aktivace na keyup) ručně neověřen.
+> architekt: návrh docs/design/zkratky-karticky-fokus.md: nový druh cíle deckTab + blur, cache-busting nezvednut (už zvednut v nepushnutých commitech)
 Po kliknutí myší na záložku má první mezerník kartu otočit (teď zůstane fokus na tlačítku záložky). Šipky ←/→ mají kartu hodnotit jen tehdy, když fokus není na jiném tlačítku.
 
 ## Texty po UX kole
