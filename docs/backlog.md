@@ -43,3 +43,12 @@ Formát: README claude-framework, sekce Backlog.
 > výhrady: Vizuálně neověřeno v Browser panelu (tmavý motiv, scroll-margin-top 4,25 rem na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí). Po kliku myší na záložku zůstává fokus na .tab-btn, první mezerník pak kartu neotočí. Šipky hodnotí i s fokusem na jiném tlačítku. notice.review stále nezmiňuje „Už znám“. EN „I know it“ je stejné u fc.know i wod.known.
 > architekt: navrhl; Z1 (mezerník nikdy nehodnotí) doplněno podle user-advocate
 Projít stávající obrazovky a vylepšit UX a UI: srozumitelnost, rozvržení, texty, ovládání. Čistě vylepšení existujícího – žádné nové funkce a beze změny uložených dat.
+
+## Opravy klávesových zkratek v Kartičkách
+Po kliknutí myší na záložku má první mezerník kartu otočit (teď zůstane fokus na tlačítku záložky). Šipky ←/→ mají kartu hodnotit jen tehdy, když fokus není na jiném tlačítku.
+
+## Texty po UX kole
+Nápověda k opakování (notice.review) má zmínit i „Už znám“. Anglické texty fc.know a wod.known rozlišit, ať nejsou obě „I know it“.
+
+## Vizuální kontrola UX kola v prohlížeči
+Projít v prohlížeči změny z commitu 7db4286: tmavý motiv, odskok na sekci z rychlých odkazů na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí. Opravit, co nesedí.
