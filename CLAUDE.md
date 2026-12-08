@@ -27,8 +27,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `fonts/` — přibalená písma (woff2) ořezaná na znaky appky, licence OFL, `charset.txt`
   (seznam pokrytých znaků) a generátor `gen_fonts.py`; viz Architektura → Vzhled.
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md` a `slouceni-zalozek.md`,
-  ve specs navíc `ceske-vety-karticek.md`.
+  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `slouceni-zalozek.md`
+  a `vylepseni-ux-ui.md`, ve specs navíc `ceske-vety-karticek.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -61,6 +61,12 @@ CSS `::before` podle `data-group`. Ikony reproduktoru, ztlumení a motivu kresl�
 `mask` (`--icon-*`); emoji, které do tlačítek píše `app.js`, schovává `font-size: 0`. Atribut
 `hidden` platí vždy (`[hidden] { display: none !important }`).
 
+**Rychlé odkazy na sekce.** Gramatika a Znaky mají nahoře `<nav class="section-links">` s odkazy
+`.section-link` (vzhled `.chip`) na nadpisy `.section-target` (`id` + `tabindex="-1"`) ve stejném
+panelu. Klik ruší výchozí akci a volá `scrollIntoView`, takže `location.hash`, panel ani storage
+se nemění; odstup pod sticky lištou na desktopu drží CSS `scroll-margin-top` (konstanta, při změně
+výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
+
 **Učení a pokrok:**
 - Statistiky znaků (`hiragana-kana-stats`, `updateKanaStat`, `kanaWeight`) váží výběr v Kvízu
   a Psaní k slabým znakům (`weightedSample`, `renderWeakSpots`).
@@ -76,6 +82,18 @@ CSS `::before` podle `data-group`. Ikony reproduktoru, ztlumení a motivu kresl�
   „Další dávka“ počítá dál (`keepSession`). Počet k opakování ukazuje i odznak na záložce
   Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`,
   `renderFlashcard`, `renderWordOfDay` a po minutě / návratu do appky (`refreshDueOnTick`).
+  Zadní strana má 🔊 slova (`.fc-word-speak`, delegovaný listener na `flashcardBackEl`) a je
+  `inert`, dokud karta není otočená.
+- Klávesové zkratky (jen Kartičky a Kvíz): rozhoduje čistá `shortcutAction(e, target, ctx)`,
+  cíl klávesy třídí `keyTargetKind`; listener `keydown` je za listenerem „Dál“ a respektuje
+  `defaultPrevented`. Kartičky: mezerník/Enter otočí kartu, ←/→ ohodnotí ✗/✓ jen otočenou kartu.
+  Mezerník/Enter **nikdy nehodnotí** – s fokusem na ✓/✗ kartu otočí a tlačítko `blur()`ne; na
+  jiném tlačítku/odkazu platí nativní chování. Kvíz: číslice 1…N vybírá možnost podle `e.code`
+  (funguje i na české klávesnici a Numpadu), od 820 px mají možnosti číslo v rohu (CSS). Zkratky
+  neplatí v polích, s Ctrl/Alt/Meta ani při `e.repeat`. Testy `tests/keyboard-shortcuts.test.js`
+  (logika) a `tests/keyboard-listener.test.js` (listener v `app.js`).
+- Pokrok: pravidla zvládnuto/rozpracováno/nezačato jsou ve sbaleném `<details id="progressRules">`,
+  `renderProgress` ho při každém otevření sbalí; text `prog.rules` musí odpovídat `itemMastery`.
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
   = pořadí v `FLASHCARDS`. Další slovo a jeho pořadí `n` po „Další slovo“ i „Už znám“ počítá
   `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“ i „Další slovo“ na
@@ -149,7 +167,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 186 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 218 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

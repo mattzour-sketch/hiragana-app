@@ -69,9 +69,13 @@
   </section>
 
   <section id="read" class="tab-panel">
-    <p class="hint" data-i18n="read.hint">Klikni na znak a uslyšíš jeho výslovnost (pokud to prohlížeč podporuje).</p>
+    <p class="hint" data-i18n="read.hint">Klepni na znak a uslyšíš jeho výslovnost.</p>
+    <nav class="chip-group section-links" aria-label="Sekce znaků" data-i18n-label="read.sections">
+      <a class="chip section-link" href="#readHiragana" data-i18n="cat.hiragana">Hiragana</a>
+      <a class="chip section-link" href="#readKatakana" data-i18n="cat.katakana">Katakana</a>
+    </nav>
 
-    <h2 data-i18n="read.basic">Základní znaky (gojūon)</h2>
+    <h2 id="readHiragana" class="section-target" tabindex="-1" data-i18n="read.basic">Základní znaky (gojūon)</h2>
     <div id="basicChart" class="chart"></div>
 
     <h2 data-i18n="read.dakuten">Dakuten / Handakuten</h2>
@@ -80,7 +84,7 @@
     <h2 data-i18n="read.yoon">Yōon (kombinace)</h2>
     <div id="yoonChart" class="chart"></div>
 
-    <h2 data-i18n="read.kataBasic">Katakana — základní</h2>
+    <h2 id="readKatakana" class="section-target" tabindex="-1" data-i18n="read.kataBasic">Katakana — základní</h2>
     <p class="hint" data-i18n="read.kataHint">Katakana zapisuje stejné slabiky jako hiragana, používá se hlavně pro cizí slova (コーヒー, シャツ…).</p>
     <div id="katakanaBasicChart" class="chart"></div>
 
@@ -92,7 +96,7 @@
   </section>
 
   <section id="sentences" class="tab-panel">
-    <p class="hint" data-i18n="sent.hint">Zkus si větu přečíst nahlas, pak si klikni na čtení a překlad.</p>
+    <p class="hint" data-i18n="sent.hint">Přečti si větu nahlas, pak klepni na „Ukázat čtení a překlad“.</p>
     <div id="sentenceList" class="sentence-list"></div>
   </section>
 
@@ -106,7 +110,7 @@
       <span id="flashcardKnown" title="Slova s intervalem opakování 7 a více dní" data-i18n-title="fc.longTermTitle">Dlouhodobě: 0</span>
     </div>
     <div class="flashcard-stage">
-      <div class="flashcard" id="flashcard">
+      <div class="flashcard" id="flashcard" aria-keyshortcuts="Space Enter">
         <div class="flashcard-face flashcard-front" id="flashcardFront"></div>
         <div class="flashcard-face flashcard-back" id="flashcardBack"></div>
       </div>
@@ -120,8 +124,8 @@
       <button id="flashcardGoWord" class="primary-btn" hidden data-i18n="tab.wordOfDay">Slovo dne</button>
     </div>
     <div class="flashcard-know-actions" id="flashcardKnowActions">
-      <button id="flashcardDontKnow" class="know-btn dont-know-btn" data-i18n="fc.dontKnow">✗ Ještě neumím</button>
-      <button id="flashcardKnowBtn" class="know-btn know-btn-yes" data-i18n="fc.know">✓ Umím</button>
+      <button id="flashcardDontKnow" class="know-btn dont-know-btn" aria-keyshortcuts="ArrowLeft" data-i18n="fc.dontKnow">✗ Ještě neumím</button>
+      <button id="flashcardKnowBtn" class="know-btn know-btn-yes" aria-keyshortcuts="ArrowRight" data-i18n="fc.know">✓ Umím</button>
     </div>
     <p class="hint srs-hint" id="srsHint"></p>
     <div class="flashcard-actions" id="flashcardActions">
@@ -132,15 +136,21 @@
   </section>
 
   <section id="conversations" class="tab-panel">
-    <p class="hint" data-i18n="conv.hint">Krátké dialogy dvou lidí. Klikni na řádek a uvidíš čtení a překlad.</p>
+    <p class="hint" data-i18n="conv.hint">Krátké dialogy dvou lidí. Klepni na řádek a uvidíš čtení a překlad.</p>
     <div id="conversationList" class="conversation-list"></div>
   </section>
 
   <section id="grammar" class="tab-panel">
-    <h2 data-i18n="gr.structure">Základní stavba japonské věty</h2>
+    <nav class="chip-group section-links" aria-label="Sekce gramatiky" data-i18n-label="gr.sections">
+      <a class="chip section-link" href="#grStructure" data-i18n="gr.linkStructure">Stavba věty</a>
+      <a class="chip section-link" href="#grParticles" data-i18n="gr.linkParticles">Částice</a>
+      <a class="chip section-link" href="#grPatterns" data-i18n="gr.linkPatterns">Vzorce vět</a>
+      <a class="chip section-link" href="#grCounters" data-i18n="gr.linkCounters">Počítadla</a>
+    </nav>
+    <h2 id="grStructure" class="section-target" tabindex="-1" data-i18n="gr.structure">Základní stavba japonské věty</h2>
     <p class="hint" data-i18n-html="gr.structureHint">
       Japonština má slovosled <strong>Podmět – Předmět – Sloveso (SOV)</strong>, zatímco čeština/angličtina
-      mají SVO. Sloveso je vždy AŽ NA KONCI věty. Místo pořadí slov se role slova ve větě
+      mají SVO. Sloveso je vždy <strong>na konci</strong> věty. Místo pořadí slov se role slova ve větě
       označuje pomocí <strong>částic</strong> (は, が, を, に...), které se píší hned za dané slovo.
     </p>
 
@@ -159,11 +169,11 @@
       <p class="grammar-note" data-i18n-html="gr.literal">watashi <b>wa</b> koohii <b>o</b> <em>nomimasu</em> — doslova: "já (téma) kávu (předmět) piji"</p>
     </div>
 
-    <h2 data-i18n="gr.particles">Částice (jóší) — klíč k japonské větě</h2>
-    <p class="hint" data-i18n="gr.particlesHint">Částice se píší za slovem a určují jeho roli ve větě. Klikni na příklad pro přehrání.</p>
+    <h2 id="grParticles" class="section-target" tabindex="-1" data-i18n="gr.particles">Částice (jóší) — klíč k japonské větě</h2>
+    <p class="hint" data-i18n="gr.particlesHint">Částice se píší za slovem a určují jeho roli ve větě. Klepni na příklad pro přehrání.</p>
     <div id="particleList" class="particle-list"></div>
 
-    <h2 data-i18n="gr.patterns">Základní vzorce vět</h2>
+    <h2 id="grPatterns" class="section-target" tabindex="-1" data-i18n="gr.patterns">Základní vzorce vět</h2>
     <div class="pattern-list">
       <div class="pattern-card">
         <div class="pattern-formula">X は Y です</div>
@@ -192,10 +202,10 @@
       </div>
     </div>
 
-    <h2 data-i18n="gr.counters">Čísla a počítadla</h2>
+    <h2 id="grCounters" class="section-target" tabindex="-1" data-i18n="gr.counters">Čísla a počítadla</h2>
     <p class="hint" data-i18n-html="gr.countersHint">
       Japonština při počítání předmětů přidává k číslu <strong>počítadlo</strong> podle toho,
-      CO se počítá. Pozor — u některých kombinací se mění výslovnost (一本 = いっぽん, ne いちほん).
+      <strong>co</strong> se počítá. Pozor — u některých kombinací se mění výslovnost (一本 = いっぽん, ne いちほん).
     </p>
     <div class="pattern-list">
       <div class="pattern-card">
@@ -232,7 +242,7 @@
   </section>
 
   <section id="builder" class="tab-panel">
-    <p class="hint" data-i18n="bld.hint">Poskládej japonskou větu ze slov/částic ve správném pořadí. Slova jsou dole, klikáním je přidáváš do věty.</p>
+    <p class="hint" data-i18n="bld.hint">Klepáním na slova dole poskládej japonskou větu ve správném pořadí.</p>
     <div class="builder-progress">
       <span id="builderCount">1 / 8</span>
       <span id="builderScore">Správně: 0</span>
@@ -251,7 +261,7 @@
   </section>
 
   <section id="typing" class="tab-panel">
-    <p class="hint" data-i18n="typ.hint">Napiš výslovnost latinkou a potvrď Enterem. Aktivní vybavování si pamatuješ líp než klikání z možností.</p>
+    <p class="hint" data-i18n="typ.hint">Napiš výslovnost latinkou a potvrď Enterem.</p>
     <div class="setup-group">
       <label data-i18n="typ.what">Co procvičovat</label>
       <div class="chip-group" id="typingCategoryChips">
@@ -291,11 +301,15 @@
 
   <section id="progress" class="tab-panel">
     <h2 data-i18n="prog.title">Tvůj pokrok</h2>
-    <p class="hint" data-i18n="prog.hint">Podle odpovědí v Kvízu, Psaní i Kartičkách; slovo v opakování je aspoň rozpracované. Zvládnuto: aspoň 3 správné odpovědi a nejvýš 1 chybná na 2 správné; u slov stačí i interval opakování 7 a více dní.</p>
+    <p class="hint" data-i18n="prog.hint">Podle odpovědí v Kvízu, Psaní a Kartičkách.</p>
+    <details class="hint-details" id="progressRules">
+      <summary data-i18n="prog.howCounted">Jak se počítá</summary>
+      <p class="hint" data-i18n="prog.rules">Nezačato: zatím žádná odpověď. Rozpracováno: aspoň jedna odpověď, nebo slovo v opakování. Zvládnuto: aspoň 3 správné odpovědi a chyb nejvýš polovina oproti správným; u slov stačí i další opakování za 7 a více dní. Slovo označené „Už znám“ je zvládnuté rovnou.</p>
+    </details>
     <div id="progressBars" class="progress-bars"></div>
 
     <h2 data-i18n="prog.review">Opakování</h2>
-    <p class="hint" data-i18n="prog.reviewHint">Slova v opakování: přidaná tlačítkem „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách.</p>
+    <p class="hint" data-i18n="prog.reviewHint">Slova v opakování: přidaná tlačítkem „Naučeno“ nebo „Už znám“ ve Slově dne, nebo ohodnocená ✓/✗ v Kartičkách.</p>
     <div id="progressSrs" class="progress-srs"></div>
 
     <h2 data-i18n="prog.activity">Aktivita</h2>

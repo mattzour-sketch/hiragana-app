@@ -45,6 +45,8 @@ function makeEl(id = "") {
       listeners[type] = (listeners[type] || []).filter((f) => f !== fn);
     },
     click: () => (listeners.click || []).slice().forEach((fn) => fn({ stopPropagation() {} })),
+    // Událost s vlastním obsahem (target, stopPropagation) pro delegované listenery.
+    fire: (type, ev) => (listeners[type] || []).slice().forEach((fn) => fn(ev)),
     querySelector: () => null,
     querySelectorAll: () => [],
     setAttribute: (k, v) => { el.attrs[k] = String(v); },
@@ -236,4 +238,60 @@ test("číslo na záložce: data-badge, 99+ a aria-label s přesným počtem, p�
   const big = makeApp({ dueWords: 120 });
   assert.strictEqual(big.tabBtn.dataset.badge, "99+");
   assert.strictEqual(big.tabBtn.attrs["aria-label"], "Kartičky, k opakování: 120");
+});
+
+// Klik na 🔊 slova: událost s cílem uvnitř .fc-word-speak.
+const speakClick = () => {
+  const ev = { stopped: 0, target: { closest: (s) => (s === ".fc-word-speak" ? {} : null) }, stopPropagation() { ev.stopped++; } };
+  return ev;
+};
+
+test("🔊 slova je jen na zadní straně kartičky (D1, D5)", () => {
+  const app = makeApp({ dueWords: 2 });
+  assert.match(app.el("flashcardBack").innerHTML, /class="speak-btn fc-word-speak" title="Přehrát slovo"/);
+  assert.doesNotMatch(app.el("flashcardFront").innerHTML, /speak/);
+});
+
+test("🔊 slova přehraje slovo a kartu neotočí (D2)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.el("flashcard").click(); // otočit
+  const spoken = app.calls.speak;
+  const ev = speakClick();
+  app.el("flashcardBack").fire("click", ev);
+  assert.strictEqual(app.calls.speak, spoken + 1);
+  assert.strictEqual(ev.stopped, 1, "klik nesmí dojít k #flashcard");
+  assert.strictEqual(app.el("flashcard").classList.contains("flipped"), true);
+  assert.strictEqual(app.el("flashcardKnowBtn").disabled, false);
+});
+
+test("🔊 slova během otáčení na další kartu nic nepřehraje", () => {
+  const app = makeApp({ dueWords: 3 });
+  app.rate(true, { keepPending: true });
+  const spoken = app.calls.speak;
+  app.el("flashcardBack").fire("click", speakClick());
+  assert.strictEqual(app.calls.speak, spoken);
+});
+
+test("klik jinam na zadní stranu delegovaný listener ignoruje", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.el("flashcard").click();
+  const spoken = app.calls.speak;
+  const ev = { stopped: 0, target: { closest: () => null }, stopPropagation() { ev.stopped++; } };
+  app.el("flashcardBack").fire("click", ev);
+  assert.strictEqual(app.calls.speak, spoken);
+  assert.strictEqual(ev.stopped, 0);
+});
+
+test("zadní strana je inert, dokud není karta otočená", () => {
+  const app = makeApp({ dueWords: 3 });
+  assert.strictEqual(app.el("flashcardBack").inert, true);
+  app.el("flashcard").click();
+  assert.strictEqual(app.el("flashcardBack").inert, false);
+  app.el("flashcardKnowBtn").click(); // karta se otáčí zpět
+  assert.strictEqual(app.el("flashcardBack").inert, true);
+  app.flush();
+  assert.strictEqual(app.el("flashcardBack").inert, true);
+  app.el("flashcard").click();
+  app.el("flashcard").click(); // otočit zpět na přední stranu
+  assert.strictEqual(app.el("flashcardBack").inert, true);
 });

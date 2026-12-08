@@ -186,6 +186,20 @@ tabsEl.addEventListener("scroll", updateTabFades, { passive: true });
 window.addEventListener("resize", updateTabFades);
 updateTabFades();
 
+// --- Section links (Gramatika, Znaky) ---
+// Scroll to the heading without touching location.hash, the open panel or any
+// storage; CSS scroll-margin-top keeps the heading clear of the sticky tab bar.
+document.querySelectorAll(".section-link").forEach(link => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = document.getElementById(link.getAttribute("href").slice(1));
+    if (!target) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    target.focus({ preventScroll: true }); // Tab continues from the section
+  });
+});
+
 // --- Speech ---
 // Sound is on/off. The old volume slider is gone; a volume saved by it still
 // applies, and a saved 0 means the user had sound off.
@@ -749,6 +763,9 @@ function renderFlashcard() {
   refreshDueCount();
   flashcardKnownEl.textContent = t("fc.longTerm", { n: longTermCardCount(), total: FLASHCARDS.length });
 
+  // The back's buttons (🔊 word, sentence) stay out of the Tab order while it
+  // is turned away, so the front can't give the reading away.
+  flashcardBackEl.inert = !flashcardFlipped;
   const empty = flashcardOrder.length === 0;
   flashcardEmptyEl.hidden = !empty;
   flashcardEl.parentElement.hidden = empty;
@@ -816,7 +833,10 @@ function renderFlashcard() {
       </div>
     </div>` : "";
   flashcardBackEl.innerHTML = `
-    <div class="flashcard-word">${segmentsToHtml(card.segments)}</div>
+    <div class="flashcard-word-line">
+      <div class="flashcard-word">${segmentsToHtml(card.segments)}</div>
+      <button type="button" class="speak-btn fc-word-speak" title="${t("common.playWord")}">🔊</button>
+    </div>
     <div class="flashcard-romaji">${card.romaji}</div>
     ${meaningHtml(card, "flashcard")}
     ${noteText(card) ? `<div class="flashcard-note">${noteText(card)}</div>` : ""}
@@ -873,6 +893,7 @@ function goToFlashcard(newIndex) {
     // back face while it's still rotating away. A timeout fallback covers
     // cases where transitionend never fires (e.g. reduced-motion, hidden tab).
     flashcardEl.classList.remove("flipped");
+    flashcardBackEl.inert = true;
     flashcardSwapPending = true;
     const gen = ++flashcardSwapGen;
     let swapped = false;
@@ -904,11 +925,22 @@ flashcardEl.addEventListener("click", () => {
   if (flashcardSwapPending) return;
   flashcardFlipped = !flashcardFlipped;
   flashcardEl.classList.toggle("flipped", flashcardFlipped);
+  flashcardBackEl.inert = !flashcardFlipped;
   if (flashcardFlipped) {
     setFlashcardRevealed(true);
     const card = FLASHCARDS[flashcardOrder[flashcardIndex]];
     speak(segmentsToPlainText(card.segments));
   }
+});
+
+// 🔊 next to the word on the back. One delegated listener instead of one per
+// render: the back's HTML is rebuilt for every card.
+flashcardBackEl.addEventListener("click", (e) => {
+  if (!e.target.closest(".fc-word-speak")) return;
+  e.stopPropagation(); // the card must not flip
+  if (flashcardSwapPending) return; // the old card is still on screen
+  hideGloss(flashcardBackEl); // like any other tap outside a gloss word
+  speak(segmentsToPlainText(FLASHCARDS[flashcardOrder[flashcardIndex]].segments));
 });
 
 document.getElementById("flashcardPrev").addEventListener("click", () => goToFlashcard(flashcardIndex - 1));
@@ -2208,6 +2240,73 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   btn.click();
 });
+
+// --- Keyboard shortcuts (Kartičky, Kvíz) ---
+// What a key press is aimed at: "field" for text entry, "rate" for ✓/✗ on a
+// flashcard, "control" for other things Enter/Space activate natively, else
+// "other" (also for the document itself or null).
+function keyTargetKind(el) {
+  if (el?.closest?.("input, select, textarea, [contenteditable]")) return "field";
+  if (el?.closest?.(".know-btn")) return "rate";
+  if (el?.closest?.("button, a, summary")) return "control";
+  return "other";
+}
+
+// Pure: the shortcut a key press triggers, or null.
+// e: { key, code, repeat, ctrlKey, altKey, metaKey } (a KeyboardEvent fits as is)
+// target: a keyTargetKind result
+// ctx: { panel, cardShown, cardRevealed, optionCount, optionsEnabled }
+// Returns { action: "flip" | "know" | "dontKnow" } or { action: "option", index }.
+// Space/Enter never rate a card: on ✓/✗ they flip it instead of pressing the
+// button (rating is ←/→ or a click). Shift is allowed: on a Czech keyboard the
+// top-row digits need it; AltGr reports Ctrl+Alt and is left alone.
+function shortcutAction(e, target, ctx) {
+  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return null;
+  if (target === "field") return null;
+  if (ctx.panel === "flashcards") {
+    if (!ctx.cardShown) return null;
+    if (e.key === " " || e.key === "Enter") return target === "control" ? null : { action: "flip" };
+    if (e.key === "ArrowRight") return ctx.cardRevealed ? { action: "know" } : null;
+    if (e.key === "ArrowLeft") return ctx.cardRevealed ? { action: "dontKnow" } : null;
+    return null;
+  }
+  if (ctx.panel === "quiz") {
+    // e.code doesn't depend on the layout (the Czech top row gives e.key "+ěšč…").
+    const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || "") || /^[1-9]$/.exec(e.key || "");
+    if (!m) return null;
+    const n = Number(m[1] || m[0]);
+    return ctx.optionsEnabled && n <= ctx.optionCount ? { action: "option", index: n - 1 } : null;
+  }
+  return null;
+}
+
+// Registered after the "Dál" listener: a key it used (defaultPrevented) is done.
+// Actions click the existing elements, so they behave exactly like a tap
+// (an open gloss closes first, a disabled ✓/✗ does nothing, a card mid-swap
+// ignores the flip).
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented) return;
+  const panel = document.querySelector(".tab-panel.active")?.id;
+  if (panel !== "flashcards" && panel !== "quiz") return;
+  const options = quizPlay.hidden ? [] : [...quizOptions.querySelectorAll(".option-btn")];
+  const target = keyTargetKind(e.target);
+  const shortcut = shortcutAction(e, target, {
+    panel,
+    cardShown: flashcardOrder.length > 0,
+    cardRevealed: flashcardRevealed && !flashcardSwapPending,
+    optionCount: options.length,
+    optionsEnabled: options.length > 0 && !options[0].disabled,
+  });
+  if (!shortcut) return;
+  e.preventDefault(); // Space must not scroll the page or press ✓/✗
+  if (shortcut.action === "flip") {
+    // Focus leaves ✓/✗, so the key's release can't press the button either.
+    if (target === "rate") e.target.closest(".know-btn").blur();
+    flashcardEl.click();
+  } else if (shortcut.action === "know") flashcardKnowBtn.click();
+  else if (shortcut.action === "dontKnow") flashcardDontKnowBtn.click();
+  else if (shortcut.action === "option") options[shortcut.index].click();
+});
 // Rows apply to Hiragana/Katakana only, labelled in that script. The picker
 // starts collapsed to a one-line summary so the card fits on a phone screen.
 const typingRowsGroup = document.getElementById("typingRowsGroup");
@@ -2256,6 +2355,8 @@ updateTypingRows();
 
 // --- Progress dashboard ---
 function renderProgress() {
+  // The rules start folded on every visit; their state is not remembered.
+  document.getElementById("progressRules").open = false;
   const stats = loadKanaStats();
   const srs = loadSrs();
 

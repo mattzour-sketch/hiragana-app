@@ -594,8 +594,59 @@ h2 {
 }
 
 .tab-panel > h2:first-child,
-.quiz-setup > h2:first-child {
+.quiz-setup > h2:first-child,
+.tab-panel > .section-links + h2 {
   margin-top: 0;
+}
+
+/* Collapsible rules under a hint (Pokrok → Jak se počítá); not remembered. */
+.hint-details {
+  margin: -0.4rem 0 1rem;
+}
+
+.hint-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.hint-details[open] summary {
+  margin-bottom: 0.4rem;
+}
+
+/* --- Section links (Gramatika, Znaky) ---
+   Plain links styled as .chip; app.js scrolls to the heading without
+   changing location.hash. */
+.section-links {
+  margin: 0 0 1.25rem;
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+/* On a phone the top bar scrolls away and the tab bar sits at the bottom,
+   so the heading only needs a little air above it. */
+.section-target {
+  scroll-margin-top: 0.75rem;
+}
+
+/* From 820px the tabs are sticky at the top: the margin must cover their
+   height (about 3rem) plus some air; update it when their padding or font
+   size changes. */
+@media (min-width: 820px) {
+  .section-target {
+    scroll-margin-top: 4.25rem;
+  }
+}
+
+/* Focus after a jump only moves the Tab order; no ring around the heading. */
+.section-target:focus {
+  outline: none;
 }
 
 /* --- Buttons --- */
@@ -1141,8 +1192,18 @@ h2 {
   justify-content: flex-start;
 }
 
-.flashcard-back .flashcard-word {
+/* The word and its 🔊 on one line; the line takes over the vertical centring. */
+.flashcard-word-line {
   margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.flashcard-back .flashcard-word {
+  min-width: 0;
   font-family: var(--font-study);
   font-size: 2.6rem;
   font-weight: 600;
@@ -2069,6 +2130,29 @@ h2 {
 
 .option-btn:disabled {
   cursor: default;
+}
+
+/* Number keys 1…N pick an option; on a keyboard-sized screen each option
+   shows its number in the corner (left out of the accessible name). */
+@media (min-width: 820px) {
+  .quiz-options {
+    counter-reset: opt;
+  }
+
+  .option-btn {
+    position: relative;
+    counter-increment: opt;
+  }
+
+  .option-btn::after {
+    content: counter(opt);
+    content: counter(opt) / "";
+    position: absolute;
+    top: 0.3rem;
+    left: 0.5rem;
+    font: 600 0.7rem/1 var(--font-ui);
+    color: var(--text-muted);
+  }
 }
 
 .quiz-next-btn {
