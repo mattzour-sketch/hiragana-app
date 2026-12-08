@@ -32,4 +32,14 @@ Formát: README claude-framework, sekce Backlog.
 -->
 
 ## Vylepšení stávajícího UX/UI
+> stav: hotovo s výhradami · 2026-12-08 16:54
+> soubory: CLAUDE.md, app.js, docs/design/vylepseni-ux-ui.md, docs/specs/vylepseni-ux-ui.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/keyboard-listener.test.js, tests/keyboard-shortcuts.test.js, tests/ui-copy.test.js, tests/ux-ui-markup.test.js
+> commit: 7db4286
+> větev: main
+> změna: Klávesové zkratky v Kartičkách a Kvízu, rychlé odkazy v Gramatice a Znacích, 🔊 na zadní straně kartičky, sbalitelná pravidla v Pokroku a stručnější nápovědy.
+> testy: node --test: 218/218 prošlo
+> vyzkoušet: Kartičky na desktopu: mezerník otočí kartu, šipky ←/→ ohodnotí; Kvíz: klávesy 1–4. Gramatika: odkazy nahoře skočí na sekci; Pokrok: rozbal „Jak se počítá“.
+> předpoklady: Zkratky = vylepšení ovládání, ne nová funkce; ← = ✗, → = ✓; výzvy „Klepni“ i na desktopu; místo ⓘ sbalitelný <details>; ?v=/CACHE_NAME se nezvedají (už zvednuté v nepushnutých commitech).
+> výhrady: Vizuálně neověřeno v Browser panelu (tmavý motiv, scroll-margin-top 4,25 rem na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí). Po kliku myší na záložku zůstává fokus na .tab-btn, první mezerník pak kartu neotočí. Šipky hodnotí i s fokusem na jiném tlačítku. notice.review stále nezmiňuje „Už znám“. EN „I know it“ je stejné u fc.know i wod.known.
+> architekt: navrhl; Z1 (mezerník nikdy nehodnotí) doplněno podle user-advocate
 Projít stávající obrazovky a vylepšit UX a UI: srozumitelnost, rozvržení, texty, ovládání. Čistě vylepšení existujícího – žádné nové funkce a beze změny uložených dat.
