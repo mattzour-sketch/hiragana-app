@@ -58,6 +58,16 @@ Projít stávající obrazovky a vylepšit UX a UI: srozumitelnost, rozvržení,
 Po kliknutí myší na záložku má první mezerník kartu otočit (teď zůstane fokus na tlačítku záložky). Šipky ←/→ mají kartu hodnotit jen tehdy, když fokus není na jiném tlačítku.
 
 ## Texty po UX kole
+> stav: hotovo s výhradami · 2026-12-08 18:10
+> soubory: CLAUDE.md, docs/specs/texty-po-ux-kole.md, i18n.js, index.html, tests/texty-po-ux-kole.test.js, tests/uz-znam.test.js
+> commit: 95b8ee2
+> větev: main
+> změna: Nápověda k opakování zmiňuje i „Už znám“ a anglické tlačítko ve Slově dne je „Already known“ (v Kartičkách zůstává „✓ I know it“).
+> testy: node --test: 233/233 prošlo (nový tests/texty-po-ux-kole.test.js); ručně v Browser panelu: „Already known“ na 360 px na jeden řádek
+> vyzkoušet: Přepni na EN a otevři Slovo dne – tlačítko je „Already known“. Nápověda k opakování (CS i EN) zmiňuje „Už znám“/„Already known“.
+> předpoklady: V EN se mění jen wod.known („Already known“), fc.know zůstává „✓ I know it“; kdo upozornění už zavřel, nové znění znovu neuvidí; spolu s wod.known upraveny EN prog.rules a prog.reviewHint.
+> výhrady: User-advocate: „obsahuje“ v nápovědě slibuje, že slovo z „Už znám“ je v opakování hned vidět, ačkoli přijde až později. Reviewer: tlačítko .wod-known-btn se nezužuje (flex 0 0 auto) – s velmi dlouhým slovem na 360 px v EN může hlavička přetéct (s 犬 se vejde). Cache-busting nezvednut (už zvednut v nepushnutých commitech).
+> architekt: přeskočen: jen hodnoty UI textů v i18n.js a fallback v index.html, bez dat a závislostí
 Nápověda k opakování (notice.review) má zmínit i „Už znám“. Anglické texty fc.know a wod.known rozlišit, ať nejsou obě „I know it“.
 
 ## Vizuální kontrola UX kola v prohlížeči
