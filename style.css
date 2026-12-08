@@ -2142,6 +2142,8 @@ h2 {
   .option-btn {
     position: relative;
     counter-increment: opt;
+    /* Keep long answers clear of the corner number (symmetric, text stays centred). */
+    padding-inline: 1.25rem;
   }
 
   .option-btn::after {

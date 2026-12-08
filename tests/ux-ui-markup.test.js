@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const indexSrc = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const cssSrc = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
 
 // HTML jednoho panelu <section id="…" class="tab-panel">.
 const panel = (id) => {
@@ -69,6 +70,15 @@ test("Znaky: odkazy Hiragana a Katakana pod nápovědou (B2)", () => {
   assertTargets(html, links);
   assert.match(tagWithId(html, "readHiragana"), /data-i18n="read.basic"/);
   assert.match(tagWithId(html, "readKatakana"), /data-i18n="read.kataBasic"/);
+});
+
+// Číslo v rohu možnosti Kvízu se nesmí dotýkat dlouhé odpovědi (AC5 vizuální kontroly).
+test("Kvíz: od 820 px má .option-btn boční padding ≥ 1.2rem kvůli číslu v rohu", () => {
+  const block = cssSrc.match(/@media \(min-width: 820px\) \{\s*\.quiz-options \{[\s\S]*?\.option-btn \{([^}]*)\}\s*\.option-btn::after \{/);
+  assert.ok(block, "chybí blok s číslem v rohu možnosti");
+  const pad = block[1].match(/padding-inline:\s*([\d.]+)rem\s*;/);
+  assert.ok(pad, "chybí padding-inline v rem");
+  assert.ok(parseFloat(pad[1]) >= 1.2, `padding-inline ${pad[1]}rem je menší než 1.2rem`);
 });
 
 test("Pokrok: pravidla ve sbaleném <details> mezi úvodem a Opakováním (C1–C3)", () => {
