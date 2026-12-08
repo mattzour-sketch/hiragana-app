@@ -52,13 +52,59 @@ test("Kartičky: fokus na ✓/✗ + mezerník/Enter kartu otočí, nikdy neohodn
   assert.deepStrictEqual(shortcutAction(key("ArrowRight"), "rate", card({ cardRevealed: true })), KNOW);
 });
 
-test("Kartičky: fokus na jiném tlačítku/odkazu nechá mezerník a Enter prohlížeči (A5)", () => {
+test("Kartičky: fokus na jiném tlačítku/odkazu nechá mezerník a Enter prohlížeči, šipky nehodnotí (A5, AC12, AC14)", () => {
   for (const k of [" ", "Enter"]) {
     assert.strictEqual(shortcutAction(key(k), "control", card()), null, k);
     assert.strictEqual(shortcutAction(key(k), "control", card({ cardRevealed: true })), null, k);
   }
-  assert.deepStrictEqual(shortcutAction(key("ArrowRight"), "control", card({ cardRevealed: true })), KNOW);
-  assert.deepStrictEqual(shortcutAction(key("ArrowLeft"), "control", card({ cardRevealed: true })), DONT);
+  assert.strictEqual(shortcutAction(key("ArrowRight"), "control", card({ cardRevealed: true })), null);
+  assert.strictEqual(shortcutAction(key("ArrowLeft"), "control", card({ cardRevealed: true })), null);
+});
+
+test("záložka Kartičky: mezerník/Enter otočí neotočenou i otočenou kartu (AC1–AC3, AC6)", () => {
+  for (const k of [" ", "Enter"]) {
+    assert.deepStrictEqual(shortcutAction(key(k), "deckTab", card()), FLIP, k);
+    assert.deepStrictEqual(shortcutAction(key(k), "deckTab", card({ cardRevealed: true })), FLIP, k);
+  }
+});
+
+test("záložka Kartičky: šipky hodnotí otočenou kartu, neotočenou ne (AC11)", () => {
+  assert.deepStrictEqual(shortcutAction(key("ArrowRight"), "deckTab", card({ cardRevealed: true })), KNOW);
+  assert.deepStrictEqual(shortcutAction(key("ArrowLeft"), "deckTab", card({ cardRevealed: true })), DONT);
+  assert.strictEqual(shortcutAction(key("ArrowRight"), "deckTab", card()), null);
+  assert.strictEqual(shortcutAction(key("ArrowLeft"), "deckTab", card()), null);
+});
+
+test("prázdný stav: mezerník/Enter na záložce Kartičky klávesu spolkne, šipky a jiné cíle nic (AC8)", () => {
+  const empty = card({ cardShown: false, cardRevealed: true });
+  for (const k of [" ", "Enter"]) {
+    assert.deepStrictEqual(shortcutAction(key(k), "deckTab", empty), { action: "none" }, k);
+    for (const target of ["other", "rate", "control"]) {
+      assert.strictEqual(shortcutAction(key(k), target, empty), null, `${target} ${k}`);
+    }
+  }
+  for (const k of ["ArrowLeft", "ArrowRight"]) {
+    for (const target of ["deckTab", "other", "rate", "control"]) {
+      assert.strictEqual(shortcutAction(key(k), target, empty), null, `${target} ${k}`);
+    }
+  }
+});
+
+test("záložka Kartičky: Ctrl/Alt/Meta a opakování klávesy zkratku vypnou", () => {
+  for (const e of [key(" "), key("Enter"), key("ArrowRight")]) {
+    for (const mod of ["repeat", "ctrlKey", "altKey", "metaKey"]) {
+      assert.strictEqual(shortcutAction({ ...e, [mod]: true }, "deckTab", card({ cardRevealed: true })), null, `${e.key} + ${mod}`);
+    }
+  }
+  // Ani v prázdném stavu Ctrl+mezerník na záložce nespolkne.
+  assert.strictEqual(shortcutAction(key(" ", { ctrlKey: true }), "deckTab", card({ cardShown: false })), null);
+});
+
+test("záložka Kartičky na panelu Kvíz: mezerník/Enter nativně, číslice dál vybírají (AC7, AC16)", () => {
+  for (const k of [" ", "Enter"]) {
+    assert.strictEqual(shortcutAction(key(k), "deckTab", quiz()), null, k);
+  }
+  assert.deepStrictEqual(shortcutAction(digit(2), "deckTab", quiz()), opt(1));
 });
 
 test("Kartičky: prázdný stav nereaguje na nic (A6)", () => {
@@ -126,6 +172,13 @@ test("keyTargetKind: pole, ✓/✗, jiné ovládací prvky, zbytek", () => {
   assert.strictEqual(keyTargetKind(el("button")), "control");
   assert.strictEqual(keyTargetKind(el("a")), "control");
   assert.strictEqual(keyTargetKind(el("summary")), "control");
+  // Záložka Kartičky se liší od jiné záložky (AC18).
+  assert.strictEqual(keyTargetKind(el('.tab-btn[data-group="flashcards"]', ".tab-btn", "button")), "deckTab");
+  assert.strictEqual(keyTargetKind(el(".tab-btn", "button")), "control", "jiná záložka");
+  // Tlačítko ve skrytém panelu se chová jako fokus mimo ovládání, pole zůstává polem.
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "button")), "other");
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", ".know-btn", "button")), "other");
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "input")), "field");
   assert.strictEqual(keyTargetKind(el()), "other");
   assert.strictEqual(keyTargetKind(null), "other");
   assert.strictEqual(keyTargetKind({}), "other", "document nemá closest");

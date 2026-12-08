@@ -2,7 +2,7 @@
 // Listener klávesových zkratek (U4) ze SKUTEČNÉHO app.js: vytáhne se blok
 // „Keyboard shortcuts (Kartičky, Kvíz)“ a spustí s falešným dokumentem.
 // Ověřuje lepidlo kolem shortcutAction: aktivní panel, flashcardSwapPending,
-// skrytý quizPlay, blur ✓/✗ a respektování defaultPrevented.
+// skrytý quizPlay, blur ✓/✗ a záložky Kartičky a respektování defaultPrevented.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -23,6 +23,10 @@ const target = (kind) => {
       if (kind === "field") return /input/.test(sel) ? el : null;
       if (kind === "rate") return sel === ".know-btn" || /button/.test(sel) ? el : null;
       if (kind === "control") return /button/.test(sel) && sel !== ".know-btn" ? el : null;
+      // Záložka Kartičky v hlavní liště.
+      if (kind === "deckTab") return /data-group="flashcards"/.test(sel) ? el : null;
+      // Tlačítko, na kterém zůstal fokus ve skrytém panelu.
+      if (kind === "stale") return sel === ".tab-panel:not(.active)" || /button/.test(sel) ? el : null;
       return null;
     },
   };
@@ -121,6 +125,63 @@ test("A5: mezerník na jiném tlačítku zůstane prohlížeči", () => {
   const app = setup({ revealed: true });
   const { ev } = app.press(" ", "control");
   assert.strictEqual(ev.prevented, 0);
+  assert.deepStrictEqual(app.clicks, []);
+});
+
+test("AC4/AC19: mezerník/Enter na záložce Kartičky otočí kartu, záložka blurne a neaktivuje se", () => {
+  for (const revealed of [false, true]) {
+    for (const k of [" ", "Enter"]) {
+      const app = setup({ revealed });
+      const { ev, t } = app.press(k, "deckTab");
+      assert.strictEqual(ev.prevented, 1, `${k} revealed=${revealed}`);
+      assert.strictEqual(t.blurred, 1, `${k} revealed=${revealed}`);
+      assert.deepStrictEqual(app.clicks, ["flip"], `${k} revealed=${revealed}`);
+    }
+  }
+});
+
+test("AC8: prázdný balíček + mezerník/Enter na záložce – klávesa spolknuta, nic se nespustí", () => {
+  for (const k of [" ", "Enter"]) {
+    const app = setup({ order: [], revealed: true });
+    const { ev, t } = app.press(k, "deckTab");
+    assert.strictEqual(ev.prevented, 1, k);
+    assert.strictEqual(t.blurred, 1, k);
+    assert.deepStrictEqual(app.clicks, [], k);
+  }
+});
+
+test("záložka Kartičky během přepínání karty (flashcardSwapPending) se neaktivuje", () => {
+  const app = setup({ revealed: true, swapPending: true });
+  const { ev, t } = app.press(" ", "deckTab");
+  assert.strictEqual(ev.prevented, 1);
+  assert.strictEqual(t.blurred, 1);
+});
+
+test("AC11/AC12: šipka na záložce Kartičky hodnotí, na jiném tlačítku ne a zůstane prohlížeči", () => {
+  const app = setup({ revealed: true });
+  const tab = app.press("ArrowRight", "deckTab");
+  assert.strictEqual(tab.t.blurred, 0, "šipka záložku neblurne");
+  assert.deepStrictEqual(app.clicks, ["know"]);
+  const other = setup({ revealed: true });
+  for (const k of ["ArrowRight", "ArrowLeft"]) {
+    assert.strictEqual(other.press(k, "control").ev.prevented, 0, k);
+  }
+  assert.deepStrictEqual(other.clicks, []);
+});
+
+test("fokus na tlačítku ve skrytém panelu: mezerník otočí kartu a tlačítko blurne", () => {
+  const app = setup({ revealed: false });
+  const { ev, t } = app.press(" ", "stale");
+  assert.strictEqual(ev.prevented, 1);
+  assert.strictEqual(t.blurred, 1);
+  assert.deepStrictEqual(app.clicks, ["flip"]);
+});
+
+test("AC7: na panelu Kvíz zůstane mezerník na záložce Kartičky prohlížeči", () => {
+  const app = setup({ panel: "quiz" });
+  const { ev, t } = app.press(" ", "deckTab");
+  assert.strictEqual(ev.prevented, 0);
+  assert.strictEqual(t.blurred, 0);
   assert.deepStrictEqual(app.clicks, []);
 });
 

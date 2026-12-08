@@ -2243,11 +2243,15 @@ document.addEventListener("keydown", (e) => {
 
 // --- Keyboard shortcuts (Kartičky, Kvíz) ---
 // What a key press is aimed at: "field" for text entry, "rate" for ✓/✗ on a
-// flashcard, "control" for other things Enter/Space activate natively, else
-// "other" (also for the document itself or null).
+// flashcard, "deckTab" for the Kartičky tab in the main bar, "control" for
+// other things Enter/Space activate natively, else "other" (also for the
+// document itself, null, or anything left focused in a hidden panel, which
+// must not be activated natively).
 function keyTargetKind(el) {
   if (el?.closest?.("input, select, textarea, [contenteditable]")) return "field";
+  if (el?.closest?.(".tab-panel:not(.active)")) return "other";
   if (el?.closest?.(".know-btn")) return "rate";
+  if (el?.closest?.('.tab-btn[data-group="flashcards"]')) return "deckTab";
   if (el?.closest?.("button, a, summary")) return "control";
   return "other";
 }
@@ -2256,16 +2260,23 @@ function keyTargetKind(el) {
 // e: { key, code, repeat, ctrlKey, altKey, metaKey } (a KeyboardEvent fits as is)
 // target: a keyTargetKind result
 // ctx: { panel, cardShown, cardRevealed, optionCount, optionsEnabled }
-// Returns { action: "flip" | "know" | "dontKnow" } or { action: "option", index }.
-// Space/Enter never rate a card: on ✓/✗ they flip it instead of pressing the
-// button (rating is ←/→ or a click). Shift is allowed: on a Czech keyboard the
-// top-row digits need it; AltGr reports Ctrl+Alt and is left alone.
+// Returns { action: "flip" | "know" | "dontKnow" | "none" } or
+// { action: "option", index }; "none" swallows the key and does nothing.
+// Space/Enter never rate a card: on ✓/✗ and on the Kartičky tab they flip it
+// instead of pressing the button (rating is ←/→ or a click). On other buttons
+// and links every key stays native, so arrows don't rate there. Shift is
+// allowed: on a Czech keyboard the top-row digits need it; AltGr reports
+// Ctrl+Alt and is left alone.
 function shortcutAction(e, target, ctx) {
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return null;
   if (target === "field") return null;
   if (ctx.panel === "flashcards") {
-    if (!ctx.cardShown) return null;
-    if (e.key === " " || e.key === "Enter") return target === "control" ? null : { action: "flip" };
+    const flipKey = e.key === " " || e.key === "Enter";
+    // Other buttons and links keep every key (Space/Enter natively, arrows never rate).
+    if (target === "control") return null;
+    // Empty deck: nothing to flip, but the Kartičky tab must not rebuild the deck.
+    if (!ctx.cardShown) return flipKey && target === "deckTab" ? { action: "none" } : null;
+    if (flipKey) return { action: "flip" };
     if (e.key === "ArrowRight") return ctx.cardRevealed ? { action: "know" } : null;
     if (e.key === "ArrowLeft") return ctx.cardRevealed ? { action: "dontKnow" } : null;
     return null;
@@ -2298,12 +2309,13 @@ document.addEventListener("keydown", (e) => {
     optionsEnabled: options.length > 0 && !options[0].disabled,
   });
   if (!shortcut) return;
-  e.preventDefault(); // Space must not scroll the page or press ✓/✗
-  if (shortcut.action === "flip") {
-    // Focus leaves ✓/✗, so the key's release can't press the button either.
-    if (target === "rate") e.target.closest(".know-btn").blur();
-    flashcardEl.click();
-  } else if (shortcut.action === "know") flashcardKnowBtn.click();
+  e.preventDefault(); // Space must not scroll the page or press a button
+  // Space/Enter: focus leaves ✓/✗, the Kartičky tab or a button in a hidden
+  // panel, so the key's release (Space presses a button on keyup) lands on
+  // <body> and can't press them. Blurring <body> or the card is a no-op.
+  if (shortcut.action === "flip" || shortcut.action === "none") e.target.blur?.();
+  if (shortcut.action === "flip") flashcardEl.click();
+  else if (shortcut.action === "know") flashcardKnowBtn.click();
   else if (shortcut.action === "dontKnow") flashcardDontKnowBtn.click();
   else if (shortcut.action === "option") options[shortcut.index].click();
 });

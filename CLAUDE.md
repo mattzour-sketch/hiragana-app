@@ -87,8 +87,12 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
 - Klávesové zkratky (jen Kartičky a Kvíz): rozhoduje čistá `shortcutAction(e, target, ctx)`,
   cíl klávesy třídí `keyTargetKind`; listener `keydown` je za listenerem „Dál“ a respektuje
   `defaultPrevented`. Kartičky: mezerník/Enter otočí kartu, ←/→ ohodnotí ✗/✓ jen otočenou kartu.
-  Mezerník/Enter **nikdy nehodnotí** – s fokusem na ✓/✗ kartu otočí a tlačítko `blur()`ne; na
-  jiném tlačítku/odkazu platí nativní chování. Kvíz: číslice 1…N vybírá možnost podle `e.code`
+  Mezerník/Enter **nikdy nehodnotí** – s fokusem na ✓/✗ kartu otočí a tlačítko `blur()`ne.
+  Záložka Kartičky (`deckTab`) a tlačítko ve skrytém panelu se chovají jako fokus mimo ovládání:
+  mezerník/Enter otočí kartu a prvek se `blur()`ne, aby se záložka nativně neaktivovala (ani
+  keyup) a nepřestavěla balíček; šipky na záložce hodnotí. V prázdném stavu se mezerník/Enter na
+  záložce jen spolkne (akce `none`). Na jiném tlačítku/odkazu (i přepínače režimu a 🔊) platí
+  nativní chování a **šipky nehodnotí**. Kvíz: číslice 1…N vybírá možnost podle `e.code`
   (funguje i na české klávesnici a Numpadu), od 820 px mají možnosti číslo v rohu (CSS). Zkratky
   neplatí v polích, s Ctrl/Alt/Meta ani při `e.repeat`. Testy `tests/keyboard-shortcuts.test.js`
   (logika) a `tests/keyboard-listener.test.js` (listener v `app.js`).
@@ -167,7 +171,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 218 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 229 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port
