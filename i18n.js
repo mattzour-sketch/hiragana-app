@@ -63,7 +63,7 @@ const I18N = {
     "common.rows": "Řady",
     "common.rowsShared": "Platí pro Kvíz i Psaní.",
 
-    "notice.review": "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ ve Slově dne nebo ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.",
+    "notice.review": "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.",
     "notice.voice": "Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.",
 
     "interval.min": (p) => `${p.n} min`,
@@ -267,7 +267,7 @@ const I18N = {
     "common.rows": "Rows",
     "common.rowsShared": "Applies to Quiz and Typing.",
 
-    "notice.review": "Review in Flashcards now contains only words marked “Learned” in Word of the day or rated ✓/✗ in Flashcards. New words are in Word of the day.",
+    "notice.review": "Review in Flashcards now contains only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards. New words are in Word of the day.",
     "notice.voice": "This device has no Japanese voice, so pronunciation won't play. Add Japanese in the text-to-speech settings.",
 
     "interval.min": (p) => `${p.n} min`,
@@ -319,7 +319,7 @@ const I18N = {
     "wod.inReview": "In review",
     "wod.nextWord": "Next word",
     "wod.learned": "Learned",
-    "wod.known": "I know it",
+    "wod.known": "Already known",
     "wod.knownNote": (p) => `${p.word} (${p.romaji}): you'll review it in ${p.time} in Flashcards.`,
     "wod.today": "Today's word",
     "wod.nth": (p) => `Word ${p.n} today`,
@@ -411,9 +411,9 @@ const I18N = {
     "prog.title": "Your progress",
     "prog.hint": "Based on answers in Quiz, Typing and Flashcards.",
     "prog.howCounted": "How it is counted",
-    "prog.rules": "Not started: no answer yet. Learning: at least one answer, or a word in review. Mastered: at least 3 right answers and no more than half as many wrong ones; for words a next review 7+ days away is enough too. A word marked “I know it” is mastered right away.",
+    "prog.rules": "Not started: no answer yet. Learning: at least one answer, or a word in review. Mastered: at least 3 right answers and no more than half as many wrong ones; for words a next review 7+ days away is enough too. A word marked “Already known” is mastered right away.",
     "prog.review": "Review",
-    "prog.reviewHint": "Words in review: added with “Learned” or “I know it” in Word of the day, or rated ✓/✗ in Flashcards.",
+    "prog.reviewHint": "Words in review: added with “Learned” or “Already known” in Word of the day, or rated ✓/✗ in Flashcards.",
     "prog.activity": "Activity",
     "prog.backup": "Backup",
     "prog.backupHint": "Progress is stored only in this browser.",

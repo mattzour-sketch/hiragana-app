@@ -61,7 +61,7 @@ test("poznámka Už znám: přesné znění CS i EN podle spec (犬 (inu), 7 dn�
     assert.strictEqual(t("wod.known"), "Už znám");
     setLang("en");
     assert.strictEqual(noteFor(dog), "犬 (inu): you'll review it in 7 days in Flashcards.");
-    assert.strictEqual(t("wod.known"), "I know it");
+    assert.strictEqual(t("wod.known"), "Already known");
   } finally {
     setLang("cs");
   }

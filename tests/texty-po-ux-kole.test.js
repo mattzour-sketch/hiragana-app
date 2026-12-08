@@ -1,0 +1,65 @@
+"use strict";
+// Texty po UX kole (docs/specs/texty-po-ux-kole.md): upozornění notice.review
+// zmiňuje „Už znám“, EN tlačítka ✓ v Kartičkách a „Už znám“ ve Slově dne
+// mají různé popisky a nápovědy v Pokroku citují správné tlačítko.
+// Spustit z adresáře hiragana-app:  node --test
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
+const indexSrc = read("index.html");
+
+const box = {};
+eval(read("i18n.js") + "\n; box.I18N = I18N;");
+const { I18N } = box;
+
+const NOTICE_CS = "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.";
+const NOTICE_EN = "Review in Flashcards now contains only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards. New words are in Word of the day.";
+
+// Statický text elementu s daným data-i18n v index.html.
+const fallback = (key) => {
+  const m = indexSrc.match(new RegExp(`data-i18n="${key.replace(".", "\\.")}"[^>]*>([^<]*)<`));
+  assert.ok(m, "index.html nemá data-i18n=" + key);
+  return m[1];
+};
+
+test("AC1–AC3: notice.review v CS, EN i fallbacku index.html", () => {
+  assert.strictEqual(I18N.cs["notice.review"], NOTICE_CS);
+  assert.strictEqual(I18N.en["notice.review"], NOTICE_EN);
+  assert.strictEqual(fallback("notice.review"), NOTICE_CS);
+});
+
+test("AC4–AC5: popisky tlačítek Slova dne a Kartiček", () => {
+  assert.strictEqual(I18N.en["wod.known"], "Already known");
+  assert.strictEqual(I18N.cs["wod.known"], "Už znám");
+  assert.strictEqual(I18N.en["fc.know"], "✓ I know it");
+  assert.strictEqual(I18N.en["fc.dontKnow"], "✗ Not yet");
+  assert.strictEqual(I18N.cs["fc.know"], "✓ Umím");
+  assert.strictEqual(I18N.cs["fc.dontKnow"], "✗ Ještě neumím");
+  assert.strictEqual(fallback("fc.know"), "✓ Umím");
+  assert.strictEqual(fallback("fc.dontKnow"), "✗ Ještě neumím");
+});
+
+test("AC6–AC7, AC9: nápovědy v Pokroku citují „Už znám“ / “Already known”", () => {
+  assert.ok(I18N.en["prog.rules"].endsWith(" A word marked “Already known” is mastered right away."));
+  assert.strictEqual(I18N.en["prog.reviewHint"],
+    "Words in review: added with “Learned” or “Already known” in Word of the day, or rated ✓/✗ in Flashcards.");
+  for (const key of ["prog.rules", "prog.reviewHint"]) {
+    assert.ok(I18N.cs[key].includes("„Už znám“"), "cs " + key);
+    assert.strictEqual(fallback(key), I18N.cs[key], "fallback " + key);
+  }
+});
+
+test("AC8: „I know it“ je v EN jen ve fc.know a popisky se liší v obou jazycích", () => {
+  const withPhrase = Object.entries(I18N.en)
+    .filter(([, v]) => typeof v === "string" && v.includes("I know it"))
+    .map(([k]) => k);
+  assert.deepStrictEqual(withPhrase, ["fc.know"]);
+  for (const lang of ["cs", "en"]) {
+    assert.notStrictEqual(I18N[lang]["fc.know"], I18N[lang]["wod.known"], lang);
+  }
+});
