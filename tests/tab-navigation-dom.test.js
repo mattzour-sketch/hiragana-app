@@ -87,7 +87,7 @@ function buildDom() {
 }
 
 // Prostředí: skutečný Tabs blok z app.js; háky panelů jsou počítadla.
-function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
+function makeApp({ local = {}, session = {}, typingKey = "vocab|", savedReview = { closed: false } } = {}) {
   const mkStorage = (init) => {
     const store = new Map(Object.entries(init));
     return {
@@ -104,6 +104,8 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const calls = {
     progress: 0, flashcards: 0, flashcardsRefresh: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0,
     speechCancel: 0, quizHold: 0, quizResume: 0, dueRefresh: 0,
+    // Pořadí volání kolem sezení Opakování a přepnutí jazyka.
+    seq: [],
   };
   // Hlas prohlížeče a odložený posun Kvízu jen počítáme.
   const speechSynthesis = { cancel: () => { calls.speechCancel++; } };
@@ -114,7 +116,16 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const tabsEl = { scrollTo: () => { calls.scroll++; } };
   const tabScrollTarget = () => 0;
   const renderProgress = () => { calls.progress++; };
-  const buildFlashcardDeck = () => { calls.flashcards++; };
+  const buildFlashcardDeck = () => { calls.flashcards++; calls.seq.push("buildFlashcardDeck"); };
+  // Sezení Opakování přes přepnutí jazyka: jen zapisujeme volání.
+  const saveReviewSessionForReload = () => {
+    calls.seq.push("save:" + sessionStorage.getItem("hiragana-return-tab") + ":reload=" + calls.reload);
+  };
+  const takeSavedReviewSession = () => { calls.seq.push("take"); return savedReview; };
+  const restoreReviewSession = (saved, showSummary) => {
+    assert.strictEqual(saved, savedReview);
+    calls.seq.push("restore:" + showSummary);
+  };
   // Opakovaný klik na otevřené Kartičky balíček nepřestaví, jen obnoví počty.
   const refreshOpenDeck = () => { calls.flashcardsRefresh++; };
   const renderWordOfDay = () => { calls.wordOfDay++; };
@@ -123,7 +134,7 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const typingSettingsKey = () => env.typingKey;
   let typingRoundKey = null;
   const startTypingRound = () => { calls.typingStart++; typingRoundKey = env.typingKey; };
-  const location = { reload: () => { calls.reload++; } };
+  const location = { reload: () => { calls.reload++; calls.seq.push("reload"); } };
   let lang = "cs";
   const LANG_KEY = "hiragana-lang";
   const RETURN_TAB_KEY = "hiragana-return-tab";
@@ -378,4 +389,40 @@ test("navigace nezapisuje nic jiného než hiragana-subtabs (zvuk, hlas, pokrok 
   assert.deepStrictEqual([...app.localStorage.store.keys()].sort(), ["hiragana-sound", "hiragana-srs", "hiragana-subtabs"]);
   assert.strictEqual(app.localStorage.getItem("hiragana-sound"), "on");
   assert.strictEqual(app.localStorage.getItem("hiragana-srs"), "{}");
+});
+
+// --- Sezení Opakování přes přepnutí jazyka (t-d9119567) ---
+
+test("přepnutí jazyka uloží sezení až po hiragana-return-tab a před reloadem", () => {
+  const app = makeApp();
+  app.showTab("flashcards");
+  app.calls.seq.length = 0;
+  app.dom.langBtns.find((b) => b.dataset.lang === "en").click();
+  assert.deepStrictEqual(app.calls.seq, ["save:flashcards:reload=0", "reload"]);
+  // Klik na už zvolený jazyk sezení neukládá.
+  const app2 = makeApp();
+  app2.calls.seq.length = 0;
+  app2.dom.langBtns.find((b) => b.dataset.lang === "cs").click();
+  assert.deepStrictEqual(app2.calls.seq, []);
+});
+
+test("start s návratem do Kartiček a uzavřeným sezením: shrnutí se obnoví až po showTab", () => {
+  const app = makeApp({ session: { "hiragana-return-tab": "flashcards" }, savedReview: { closed: true } });
+  assert.deepStrictEqual(app.calls.seq, ["take", "restore:false", "buildFlashcardDeck", "restore:true"]);
+  assert.deepStrictEqual(app.active().panels, ["flashcards"]);
+});
+
+test("start s otevřeným sezením nebo jiným panelem: jen obnova před showTab", () => {
+  const cases = [
+    { session: { "hiragana-return-tab": "flashcards" }, savedReview: { closed: false } },
+    { session: { "hiragana-return-tab": "grammar" }, savedReview: { closed: true } },
+    { session: {}, savedReview: { closed: true } },
+  ];
+  for (const c of cases) {
+    const app = makeApp(c);
+    const expected = c.session["hiragana-return-tab"] === "flashcards"
+      ? ["take", "restore:false", "buildFlashcardDeck"]
+      : ["take", "restore:false"];
+    assert.deepStrictEqual(app.calls.seq, expected, JSON.stringify(c));
+  }
 });

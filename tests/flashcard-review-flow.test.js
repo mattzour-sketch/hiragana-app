@@ -1,7 +1,8 @@
 "use strict";
 // Tok Kartiček se shrnutím opakování a číslem na záložce (U1–U3) nad SKUTEČNÝM
 // blokem „Flashcards“ z app.js (od komentáře po první buildFlashcardDeck()).
-// DOM je falešný, časovače se pouštějí ručně, localStorage je mapa v paměti.
+// DOM je falešný, časovače se pouštějí ručně, localStorage i sessionStorage jsou
+// mapy v paměti, čas (Date) se posouvá ručně přes `clock`.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -60,20 +61,36 @@ const nodeText = (n) => (typeof n === "string" ? n : n.text !== undefined ? n.te
 const childrenText = (el) => el.children.map(nodeText).join("");
 
 const NOW = 1_700_000_000_000;
+const HOUR = 3_600_000;
+// Místní den v testu (stejně jako localDateKey v app.js, nikdy toISOString).
+const dayOf = (ms) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+// Jen počty a chybná slova sezení (bez dne a příznaku uzavření).
+const counts = (s) => ({ right: s.right, wrong: s.wrong, missed: s.missed });
 const card = (word, czech) => ({ segments: [{ t: word }], romaji: word, english: czech + " (en)", czech });
 
-function makeApp({ dueWords = 3, extraCards = 0 } = {}) {
+// `store` a `sessionStore` předané zvenku = nová instance appky nad stejnými daty
+// (reload po přepnutí jazyka); `clock` = sdílený posuvný čas.
+function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = new Map(), clock = { now: NOW } } = {}) {
   const cards = [];
   for (let i = 0; i < dueWords + extraCards; i++) cards.push(card("語" + i, "slovo" + i));
-  const srs = {};
-  // Splatná slova: starší první, aby pořadí balíčku bylo dané.
-  for (let i = 0; i < dueWords; i++) srs["語" + i] = { box: 1, due: NOW - 1000 * (dueWords - i) };
-  const store = new Map([["hiragana-srs", JSON.stringify(srs)]]);
-  const localStorage = {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => store.set(k, String(v)),
-    removeItem: (k) => store.delete(k),
-  };
+  if (!store) {
+    const srs = {};
+    // Splatná slova: starší první, aby pořadí balíčku bylo dané.
+    for (let i = 0; i < dueWords; i++) srs["語" + i] = { box: 1, due: NOW - 1000 * (dueWords - i) };
+    store = new Map([["hiragana-srs", JSON.stringify(srs)]]);
+  }
+  const mkStorage = (map) => ({
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  });
+  const localStorage = mkStorage(store);
+  const sessionStorage = mkStorage(sessionStore);
+  const warnings = [];
+  const console = { warn: (...args) => { warnings.push(args); } };
   const els = {};
   const tabBtn = makeEl("tab-flashcards");
   const chips = ["review", "all"].map((mode) => {
@@ -104,7 +121,11 @@ function makeApp({ dueWords = 3, extraCards = 0 } = {}) {
   const timers = [];
   const setTimeout = (fn) => { timers.push(fn); };
   const flush = () => { while (timers.length) timers.shift()(); };
-  const Date = { now: () => NOW };
+  // new Date() i Date.now() jdou podle posuvného času.
+  const Date = class extends globalThis.Date {
+    constructor(...a) { super(...(a.length ? a : [clock.now])); }
+    static now() { return clock.now; }
+  };
   const calls = { showTab: [], speak: 0 };
   const FLASHCARDS = cards;
   const PARTICLE_GLOSS = {};
@@ -120,11 +141,14 @@ function makeApp({ dueWords = 3, extraCards = 0 } = {}) {
       constSrc("SRS_KEY"), constSrc("SRS_INTERVALS_MS"), constSrc("SRS_MAX_BOX"), constSrc("REVIEW_BATCH"),
       ...["loadSrs", "saveSrs", "scheduleSrs", "dueIndicesFrom", "dueCardIndices", "introducedCount",
         "nextDueTime", "firstUnintroducedIndex", "formatInterval", "segmentsToPlainText", "segmentsToHtml",
-        "emptyReviewSession", "recordReviewAnswer", "dueBadgeText"].map(fnSrc),
+        "emptyReviewSession", "recordReviewAnswer", "dueBadgeText", "localDateKey", "continuesReviewSession",
+        "serializeReviewSession", "parseReviewSession"].map(fnSrc),
       flashcardBlock,
     ].join("\n") +
     "\n; box.state = () => ({ mode: flashcardMode, order: flashcardOrder.slice(), index: flashcardIndex, session: reviewSession, pending: flashcardSwapPending });" +
-    "\n; box.refreshDueCount = refreshDueCount;"
+    "\n; box.refreshDueCount = refreshDueCount;" +
+    "\n; box.save = saveReviewSessionForReload; box.take = takeSavedReviewSession;" +
+    " box.restore = restoreReviewSession; box.build = buildFlashcardDeck;"
   );
   const el = (id) => document.getElementById(id);
   // Otočit kartu a ohodnotit; animace se dokončí (časovač), pokud ne `keepPending`.
@@ -133,7 +157,11 @@ function makeApp({ dueWords = 3, extraCards = 0 } = {}) {
     (correct ? el("flashcardKnowBtn") : el("flashcardDontKnow")).click();
     if (!keepPending) flush();
   };
-  return { el, tabBtn, chips, store, flush, rate, calls, state: box.state, refreshDueCount: box.refreshDueCount, cards };
+  return {
+    el, tabBtn, chips, store, sessionStore, sessionStorage, clock, warnings, flush, rate, calls, cards,
+    state: box.state, refreshDueCount: box.refreshDueCount,
+    save: box.save, take: box.take, restore: box.restore, build: box.build,
+  };
 }
 
 test("Opakování: po vyčerpání balíčku shrnutí ✓/✗ a chybná slova (U2)", () => {
@@ -165,24 +193,31 @@ test("dvojklik na ✓ během otočení zpět se nezapočítá dvakrát", () => {
   app.el("flashcardKnowBtn").click(); // druhý klik, karta se ještě otáčí
   app.el("flashcardDontKnow").click();
   app.flush();
-  assert.deepStrictEqual(app.state().session, { right: 1, wrong: 0, missed: [] });
+  assert.deepStrictEqual(app.state().session, { right: 1, wrong: 0, missed: [], day: dayOf(NOW), closed: false });
   assert.strictEqual(app.state().order.length, 2);
 });
 
-test("Všechny karty: hodnocení se do shrnutí nepočítá, Opakování začne znovu od nuly", () => {
+test("Všechny karty: hodnocení se do shrnutí nepočítá, po návratu do Opakování sezení pokračuje", () => {
   const app = makeApp({ dueWords: 2, extraCards: 2 });
   app.rate(false); // v Opakování
   assert.strictEqual(app.state().session.wrong, 1);
   app.chips[1].click(); // Všechny karty
   assert.strictEqual(app.state().mode, "all");
-  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+  assert.deepStrictEqual(counts(app.state().session), { right: 0, wrong: 1, missed: [0] });
+  // Ohodnotit karty mimo opakování (語2, 語3), aby 語1 zůstalo splatné.
+  app.el("flashcardNext").click();
+  app.el("flashcardNext").click();
+  app.flush();
   app.rate(false);
   app.rate(true);
-  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+  assert.deepStrictEqual(counts(app.state().session), { right: 0, wrong: 1, missed: [0] });
   assert.strictEqual(app.el("flashcardSummary").hidden, true);
   assert.strictEqual(app.el("flashcardEmpty").hidden, true);
   app.chips[0].click(); // zpět do Opakování
-  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 1, missed: [0], day: dayOf(NOW), closed: false });
+  assert.deepStrictEqual(app.state().order, [1], "balíček se postaví znovu ze splatných");
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 2: 1 ✓ · 1 ✗");
 });
 
 test("přepnutí režimu uprostřed otáčení: starý časovač nepohne novým balíčkem", () => {
@@ -192,22 +227,26 @@ test("přepnutí režimu uprostřed otáčení: starý časovač nepohne novým 
   app.flush();
   assert.strictEqual(app.state().index, 0);
   assert.strictEqual(app.state().pending, false);
-  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+  // Rozpracované sezení přepnutí režimu přežije.
+  assert.deepStrictEqual(counts(app.state().session), { right: 1, wrong: 0, missed: [] });
 });
 
-test("Další dávka počítá dál, klik na aktivní režim shrnutí nechá, změna režimu ho vynuluje", () => {
+test("Další dávka počítá dál, klik na aktivní režim shrnutí nechá, změna režimu po shrnutí ho vynuluje", () => {
   const app = makeApp({ dueWords: 21 });
   assert.strictEqual(app.state().order.length, 20);
   for (let i = 0; i < 20; i++) app.rate(i !== 0);
   assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 20: 19 ✓ · 1 ✗");
+  assert.strictEqual(app.state().session.closed, true, "zobrazené shrnutí sezení uzavře");
   assert.strictEqual(app.el("flashcardNextBatch").hidden, false);
   app.el("flashcardNextBatch").click();
+  assert.strictEqual(app.state().session.closed, false, "Další dávka sezení znovu otevře");
   // Shrnutí je uvnitř prázdného stavu, ten se během dávky skryje celý.
   assert.strictEqual(app.el("flashcardEmpty").hidden, true);
   assert.strictEqual(app.state().order.length, 1);
   app.rate(false);
   assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 21: 19 ✓ · 2 ✗");
   assert.deepStrictEqual(app.state().session.missed, [0, 20]);
+  assert.strictEqual(app.state().session.closed, true);
   const session = app.state().session;
   app.chips[0].click(); // klik na aktivní Opakování: nic se nepřestaví (AC17)
   assert.strictEqual(app.el("flashcardEmpty").hidden, false);
@@ -215,11 +254,11 @@ test("Další dávka počítá dál, klik na aktivní režim shrnutí nechá, zm
   assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 21: 19 ✓ · 2 ✗");
   assert.strictEqual(app.state().session, session);
   app.chips[1].click(); // Všechny karty
-  app.chips[0].click(); // zpět do Opakování = nové otevření
+  app.chips[0].click(); // zpět do Opakování = nový příchod, sezení bylo uzavřené
   // Prázdný balíček bez hodnocení: prázdný stav bez shrnutí.
   assert.strictEqual(app.el("flashcardEmpty").hidden, false);
   assert.strictEqual(app.el("flashcardSummary").hidden, true);
-  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [], day: null, closed: false });
 });
 
 test("klik na aktivní čip uprostřed dávky balíček nepřestaví a sezení nechá (AC17)", () => {
@@ -232,7 +271,7 @@ test("klik na aktivní čip uprostřed dávky balíček nepřestaví a sezení n
   assert.deepStrictEqual(after.order, before.order);
   assert.strictEqual(after.index, before.index);
   assert.strictEqual(after.session, before.session);
-  assert.deepStrictEqual(after.session, { right: 0, wrong: 1, missed: [0] });
+  assert.deepStrictEqual(counts(after.session), { right: 0, wrong: 1, missed: [0] });
   assert.strictEqual(app.el("flashcardCount").textContent, count);
   // Otočená karta zůstane otočená.
   app.el("flashcard").click();
@@ -360,4 +399,171 @@ test("zadní strana je inert, dokud není karta otočená", () => {
   app.el("flashcard").click();
   app.el("flashcard").click(); // otočit zpět na přední stranu
   assert.strictEqual(app.el("flashcardBack").inert, true);
+});
+
+// --- Sezení se tiše neztratí (t-d9119567, docs/specs/karticky-shrnuti-sezeni.md) ---
+// buildFlashcardDeck() bez parametrů = nový příchod (z jiného panelu přes showTab).
+
+const setSrs = (app, word, entry) => {
+  const srs = JSON.parse(app.store.get("hiragana-srs"));
+  srs[word] = entry;
+  app.store.set("hiragana-srs", JSON.stringify(srs));
+};
+
+test("návrat do Kartiček: sezení pokračuje, balíček se postaví znovu ze splatných", () => {
+  const app = makeApp({ dueWords: 4, extraCards: 1 });
+  app.rate(true);
+  app.rate(false);
+  assert.deepStrictEqual(app.state().order, [2, 3]);
+  // Mezitím ve Slově dne přibylo splatné slovo.
+  setSrs(app, "語4", { box: 0, due: NOW - 1 });
+  app.build();
+  assert.deepStrictEqual(app.state().session, { right: 1, wrong: 1, missed: [1], day: dayOf(NOW), closed: false });
+  assert.deepStrictEqual(app.state().order, [2, 3, 4]);
+  app.rate(true);
+  app.rate(true);
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 5: 4 ✓ · 1 ✗");
+  assert.strictEqual(childrenText(app.el("flashcardMissed")), "Ještě neumíš: 語1\u00a0slovo1");
+});
+
+test("uzavřené sezení: nový příchod začne od nuly a shrnutí skryje", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(true);
+  app.rate(false);
+  assert.strictEqual(app.state().session.closed, true);
+  app.build();
+  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [], day: null, closed: false });
+  assert.strictEqual(app.el("flashcardSummary").hidden, true);
+});
+
+test("nový den: rozpracované sezení se při novém příchodu vynuluje", () => {
+  const clock = { now: NOW };
+  const app = makeApp({ dueWords: 3, clock });
+  app.rate(false);
+  clock.now = NOW + 24 * HOUR;
+  app.build();
+  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [], day: null, closed: false });
+  // I přepnutím režimu tam a zpět.
+  const app2 = makeApp({ dueWords: 3, extraCards: 1, clock: { now: NOW } });
+  app2.rate(false);
+  app2.clock.now = NOW + 24 * HOUR;
+  app2.chips[1].click();
+  app2.chips[0].click();
+  assert.deepStrictEqual(counts(app2.state().session), { right: 0, wrong: 0, missed: [] });
+});
+
+test("půlnoc bez odchodu: počty pokračují a den sezení zůstane", () => {
+  const clock = { now: NOW };
+  const app = makeApp({ dueWords: 3, clock });
+  app.rate(false);
+  clock.now = NOW + 24 * HOUR;
+  app.rate(true);
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 3: 2 ✓ · 1 ✗");
+  assert.strictEqual(app.state().session.day, dayOf(NOW));
+});
+
+test("rozpracované sezení a po návratu nic splatného: shrnutí se ukáže a sezení se uzavře", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(false);
+  // Kvíz mezitím 語1 přeplánoval.
+  setSrs(app, "語1", { box: 2, due: NOW + HOUR });
+  app.build();
+  assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 1: 0 ✓ · 1 ✗");
+  assert.strictEqual(app.state().session.closed, true);
+});
+
+test("přepnutí jazyka: rozpracované sezení má po reloadu stejné počty a chybná slova, klíč se smaže", () => {
+  const first = makeApp({ dueWords: 4 });
+  first.rate(true);
+  first.rate(false);
+  first.save();
+  assert.ok(first.sessionStore.has("hiragana-review-session"));
+  assert.deepStrictEqual(JSON.parse(first.sessionStore.get("hiragana-review-session")).missed, ["語1"]);
+  first.store.set("hiragana-lang", "en");
+  const second = makeApp({ dueWords: 4, store: first.store, sessionStore: first.sessionStore });
+  second.restore(second.take(), false);
+  assert.strictEqual(second.sessionStore.has("hiragana-review-session"), false);
+  second.build(); // showTab("flashcards") po startu
+  assert.deepStrictEqual(second.state().session, { right: 1, wrong: 1, missed: [1], day: dayOf(NOW), closed: false });
+  assert.deepStrictEqual(second.state().order, [2, 3]);
+  second.rate(true);
+  second.rate(true);
+  assert.strictEqual(second.el("flashcardSummary").textContent, "Done 4: 3 ✓ · 1 ✗");
+  // Další běžný reload už nic neobnoví.
+  const third = makeApp({ dueWords: 4, store: first.store, sessionStore: first.sessionStore });
+  assert.deepStrictEqual(third.take(), { right: 0, wrong: 0, missed: [], day: null, closed: false });
+});
+
+test("přepnutí jazyka: zobrazené shrnutí se ukáže znovu v novém jazyce, Další dávka podle splatnosti", () => {
+  const first = makeApp({ dueWords: 2, extraCards: 1 });
+  first.rate(true);
+  first.rate(false);
+  assert.strictEqual(first.state().session.closed, true);
+  setSrs(first, "語2", { box: 1, due: NOW - 1 }); // dozrálá karta
+  first.save();
+  first.store.set("hiragana-lang", "en");
+  const second = makeApp({ dueWords: 2, extraCards: 1, store: first.store, sessionStore: first.sessionStore });
+  const saved = second.take();
+  second.restore(saved, false);
+  second.build(); // showTab("flashcards") uzavřené sezení vynuluje…
+  second.restore(saved, true); // …a start ho vrátí se shrnutím
+  assert.deepStrictEqual(second.state().order, []);
+  assert.strictEqual(second.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(second.el("flashcardSummary").textContent, "Done 2: 1 ✓ · 1 ✗");
+  assert.strictEqual(childrenText(second.el("flashcardMissed")), "Not yet: 語1\u00a0slovo1 (en)");
+  assert.strictEqual(second.el("flashcardNextBatch").hidden, false);
+  assert.strictEqual(second.state().session.closed, true);
+  // „Další dávka“ počítá dál.
+  second.el("flashcardNextBatch").click();
+  second.rate(true);
+  assert.strictEqual(second.el("flashcardSummary").textContent, "Done 3: 2 ✓ · 1 ✗");
+});
+
+test("přepnutí jazyka: bez nového splatného shrnutí bez Další dávky", () => {
+  const first = makeApp({ dueWords: 2 });
+  first.rate(true);
+  first.rate(true);
+  first.save();
+  const second = makeApp({ dueWords: 2, store: first.store, sessionStore: first.sessionStore });
+  second.restore(second.take(), true);
+  assert.strictEqual(second.el("flashcardSummary").textContent, "Hotovo 2: 2 ✓ · 0 ✗");
+  assert.strictEqual(second.el("flashcardNextBatch").hidden, true);
+});
+
+test("přepnutí jazyka bez hodnocení nic neuloží", () => {
+  const app = makeApp({ dueWords: 2, extraCards: 1 });
+  app.save();
+  app.chips[1].click();
+  app.rate(true); // Všechny karty se nepočítají
+  app.save();
+  assert.strictEqual(app.sessionStore.size, 0);
+});
+
+test("selhání zápisu sezení: bez výjimky, jen varování", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(false);
+  app.sessionStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+  assert.doesNotThrow(() => app.save());
+  assert.strictEqual(app.warnings.length, 1);
+});
+
+test("poškozené uložené sezení: prázdné sezení a klíč smazaný", () => {
+  for (const raw of ["{", "[]", "null", '{"v":1,"right":-1}', JSON.stringify({ v: 1, day: "x", right: 1, wrong: 0, missed: [], closed: false })]) {
+    const sessionStore = new Map([["hiragana-review-session", raw]]);
+    const app = makeApp({ dueWords: 2, sessionStore });
+    let saved;
+    assert.doesNotThrow(() => { saved = app.take(); }, raw);
+    assert.deepStrictEqual(saved, { right: 0, wrong: 0, missed: [], day: null, closed: false }, raw);
+    assert.strictEqual(sessionStore.has("hiragana-review-session"), false, raw);
+  }
+});
+
+test("uložené slovo, které v kartách není, se vynechá a počty zůstanou", () => {
+  const raw = JSON.stringify({ v: 1, day: dayOf(NOW), right: 2, wrong: 2, missed: ["語1", "消えた"], closed: false });
+  const app = makeApp({ dueWords: 3, sessionStore: new Map([["hiragana-review-session", raw]]) });
+  assert.deepStrictEqual(app.take(), { right: 2, wrong: 2, missed: [1], day: dayOf(NOW), closed: false });
 });

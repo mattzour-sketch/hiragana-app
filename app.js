@@ -61,6 +61,8 @@ document.querySelectorAll(".lang-btn").forEach(btn => {
     localStorage.setItem(LANG_KEY, btn.dataset.lang);
     // The panel id, so a sub-tab (Gramatika, Psaní) reopens too, not just its group.
     sessionStorage.setItem(RETURN_TAB_KEY, document.querySelector(".tab-panel.active").id);
+    // After the return tab, so a failed write here can't lose it.
+    saveReviewSessionForReload();
     location.reload();
   });
 });
@@ -151,7 +153,8 @@ function showTab(id) {
   }
   // These panels depend on stored progress that other tabs change, and on
   // wall-clock time (SRS due dates, the local day), so they refresh on every visit.
-  // A re-click on the open Kartičky keeps the deck and its session.
+  // A re-click on the open Kartičky keeps the deck and its session; a new
+  // arrival rebuilds the deck and continues an unfinished session of today.
   if (id === "progress") renderProgress();
   if (id === "flashcards") {
     if (leaving !== id) buildFlashcardDeck();
@@ -436,15 +439,54 @@ function nextDueTime() {
     .filter(due => due > Date.now());
   return times.length ? Math.min(...times) : null;
 }
-// Ratings given in Kartičky → Opakování since it was opened, for the summary
-// shown when the deck runs out. `missed` holds card indices, each listed once.
+// Ratings given in Kartičky → Opakování, for the summary shown when the deck runs out.
+// `missed` holds card indices, each listed once; `day` is the local day of the first
+// rating; `closed` = its summary has been shown.
 function emptyReviewSession() {
-  return { right: 0, wrong: 0, missed: [] };
+  return { right: 0, wrong: 0, missed: [], day: null, closed: false };
 }
-function recordReviewAnswer(session, cardIndex, correct) {
-  if (correct) return { ...session, right: session.right + 1 };
+function recordReviewAnswer(session, cardIndex, correct, day) {
+  const started = session.right + session.wrong === 0 ? day : session.day;
+  if (correct) return { ...session, right: session.right + 1, day: started };
   const missed = session.missed.includes(cardIndex) ? session.missed : [...session.missed, cardIndex];
-  return { ...session, wrong: session.wrong + 1, missed };
+  return { ...session, wrong: session.wrong + 1, missed, day: started };
+}
+// A new arrival in Kartičky (another panel, the other mode chip) continues an
+// unfinished session of the same local day; anything else starts from zero.
+function continuesReviewSession(session, today) {
+  return session.right + session.wrong > 0 && !session.closed && session.day === today;
+}
+// Kept in sessionStorage only across a language switch. Missed words are stored
+// by card key, not index, so a data.js update in between can't swap them.
+// Null = nothing worth saving.
+function serializeReviewSession(session, keyOfIndex) {
+  if (session.right + session.wrong === 0) return null;
+  return JSON.stringify({ v: 1, day: session.day, right: session.right, wrong: session.wrong,
+    missed: session.missed.map(keyOfIndex), closed: session.closed });
+}
+// Tolerant: anything malformed gives an empty session, never an exception.
+// `indexOfKey` returns -1 for a word no longer in FLASHCARDS (it is dropped).
+// Checks the object inline (not isPlainObject), so it can be extracted on its own.
+function parseReviewSession(raw, indexOfKey) {
+  let stored = null;
+  try { stored = JSON.parse(raw); } catch { return emptyReviewSession(); }
+  if (stored === null || typeof stored !== "object" || Array.isArray(stored) || stored.v !== 1) {
+    return emptyReviewSession();
+  }
+  const { day, right, wrong, missed, closed } = stored;
+  const count = (x) => Number.isSafeInteger(x) && x >= 0;
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return emptyReviewSession();
+  if (!count(right) || !count(wrong) || right + wrong === 0) return emptyReviewSession();
+  if (typeof closed !== "boolean") return emptyReviewSession();
+  if (!Array.isArray(missed) || missed.length > wrong || missed.some(k => typeof k !== "string")) {
+    return emptyReviewSession();
+  }
+  const indices = [];
+  missed.forEach(key => {
+    const i = indexOfKey(key);
+    if (i !== -1 && !indices.includes(i)) indices.push(i);
+  });
+  return { right, wrong, missed: indices, day, closed };
 }
 // Due count on the Kartičky tab: nothing at zero, capped so it stays small.
 function dueBadgeText(n) {
@@ -619,9 +661,12 @@ let flashcardRevealed = false;
 // it stays revealed on every following card until they hide it again. In-memory
 // only (no localStorage), so a page reload resets it.
 let flashcardExampleRevealed = false;
-// Reset when Kartičky are opened from another panel or the mode changes, kept
-// across "Další dávka" and a re-click on the open tab / active mode.
+// Continues on a new arrival in Kartičky (another panel, the other mode chip)
+// on the same local day until its summary has been shown; kept across
+// "Další dávka", a re-click on the open tab / active mode and a language switch.
 let reviewSession = emptyReviewSession();
+// sessionStorage, only across a language switch; not progress, not in the backup.
+const REVIEW_SESSION_KEY = "hiragana-review-session";
 
 // The card's meaning in the UI language: Czech where the card has one.
 function cardMeaning(card) {
@@ -710,11 +755,16 @@ function setFlashcardRevealed(revealed) {
   flashcardDontKnowBtn.disabled = !revealed;
 }
 
-// "Další dávka" passes keepSession, so its summary counts the earlier batches too.
-function buildFlashcardDeck({ keepSession = false } = {}) {
-  if (!keepSession) reviewSession = emptyReviewSession();
-  flashcardOrder = flashcardMode === "review"
-    ? dueCardIndices().slice(0, REVIEW_BATCH)
+// "Další dávka" passes keepSession (and reopens a finished session); other callers
+// are new arrivals, which continue an unfinished session of today. summaryOnly
+// shows a restored finished session's summary (an empty deck) after a language switch.
+function buildFlashcardDeck({ keepSession = false, summaryOnly = false } = {}) {
+  if (keepSession) reviewSession = { ...reviewSession, closed: false };
+  else if (!summaryOnly && !continuesReviewSession(reviewSession, localDateKey(new Date()))) {
+    reviewSession = emptyReviewSession();
+  }
+  flashcardOrder = summaryOnly ? []
+    : flashcardMode === "review" ? dueCardIndices().slice(0, REVIEW_BATCH)
     : shuffle(FLASHCARDS.map((_, i) => i));
   flashcardIndex = 0;
   flashcardFlipped = false;
@@ -741,12 +791,14 @@ function refreshDueCount() {
   }
 }
 
-// Summary of the ratings since Opakování was opened; only in review mode and
-// only once something was rated. Built with textContent: the words come from
-// data.js, but nothing here needs HTML.
+// Summary of the ratings of the current session; only in review mode and
+// only once something was rated. Showing it closes the session. Built with
+// textContent: the words come from data.js, but nothing here needs HTML.
 function renderReviewSummary() {
   const s = reviewSession;
   const show = flashcardMode === "review" && s.right + s.wrong > 0;
+  // A new object only on the change, so a re-render keeps the session's identity.
+  if (show && !s.closed) reviewSession = { ...s, closed: true };
   flashcardSummaryEl.hidden = !show;
   flashcardMissedEl.hidden = !show || s.missed.length === 0;
   if (!show) return;
@@ -964,7 +1016,8 @@ function answerFlashcard(correct) {
   updateKanaStat(key, correct);
   const entry = scheduleSrs(key, correct);
   if (flashcardMode === "review") {
-    reviewSession = recordReviewAnswer(reviewSession, flashcardOrder[flashcardIndex], correct);
+    reviewSession = recordReviewAnswer(reviewSession, flashcardOrder[flashcardIndex], correct,
+      localDateKey(new Date()));
   }
   srsHintEl.textContent = correct
     ? t("fc.answeredYes", { word: key, time: formatInterval(SRS_INTERVALS_MS[entry.box]) })
@@ -990,7 +1043,7 @@ flashcardDontKnowBtn.addEventListener("click", () => answerFlashcard(false));
 flashcardNextBatchEl.addEventListener("click", () => buildFlashcardDeck({ keepSession: true }));
 
 // Only sets the mode and the active chip; the caller rebuilds the deck (directly,
-// or via showTab("flashcards")).
+// or via showTab("flashcards")). A mode switch doesn't reset an unfinished session.
 function setFlashcardMode(mode) {
   flashcardMode = mode;
   document.querySelectorAll("#flashcardModeChips .chip")
@@ -1008,11 +1061,40 @@ document.querySelectorAll("#flashcardModeChips .chip").forEach(chip => {
   chip.addEventListener("click", () => {
     // The active mode again (a click, or a key the shortcut listener let through) only refreshes counts.
     if (chip.dataset.mode === flashcardMode) { refreshOpenDeck(); return; }
+    // The other mode is a new arrival: buildFlashcardDeck() continues an unfinished session.
     setFlashcardMode(chip.dataset.mode);
     buildFlashcardDeck();
   });
 });
 document.getElementById("flashcardGoWord").addEventListener("click", () => showTab("wordOfDay"));
+
+// Called by the language switch, right before the reload.
+function saveReviewSessionForReload() {
+  try {
+    const raw = serializeReviewSession(reviewSession, i => segmentsToPlainText(FLASHCARDS[i].segments));
+    if (raw !== null) sessionStorage.setItem(REVIEW_SESSION_KEY, raw);
+  } catch (err) {
+    console.warn("Review session not kept across the language switch:", err);
+  }
+}
+// Read once at startup, then gone, so an ordinary reload doesn't restore it.
+function takeSavedReviewSession() {
+  let raw = null;
+  try {
+    raw = sessionStorage.getItem(REVIEW_SESSION_KEY);
+    sessionStorage.removeItem(REVIEW_SESSION_KEY);
+  } catch (err) {
+    console.warn("Review session from the language switch not read:", err);
+  }
+  return parseReviewSession(raw, key =>
+    FLASHCARDS.findIndex(card => segmentsToPlainText(card.segments) === key));
+}
+// After a language switch: an unfinished session continues on the next arrival;
+// a finished one whose summary was on screen is shown again (showSummary).
+function restoreReviewSession(saved, showSummary) {
+  reviewSession = saved;
+  if (showSummary) buildFlashcardDeck({ summaryOnly: true });
+}
 
 buildFlashcardDeck();
 // Cards come due with time alone (a missed one after 10 min), so the tab badge
@@ -2576,4 +2658,9 @@ startTypingRound();
 // (and becomes it); an empty or unknown value opens the word of the day.
 const returnTab = sessionStorage.getItem(RETURN_TAB_KEY);
 sessionStorage.removeItem(RETURN_TAB_KEY);
+// The review session saved by a language switch (read once, then gone).
+const savedReview = takeSavedReviewSession();
+restoreReviewSession(savedReview, false);
 if (returnTab !== null) showTab(groupOfPanel(returnTab) ? returnTab : "wordOfDay");
+// showTab started a new session for a finished one; show its summary again instead.
+if (savedReview.closed && returnTab === "flashcards") restoreReviewSession(savedReview, true);

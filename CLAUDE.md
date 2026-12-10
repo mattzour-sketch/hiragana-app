@@ -27,8 +27,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `fonts/` — přibalená písma (woff2) ořezaná na znaky appky, licence OFL, `charset.txt`
   (seznam pokrytých znaků) a generátor `gen_fonts.py`; viz Architektura → Vzhled.
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `slouceni-zalozek.md`
-  a `vylepseni-ux-ui.md`, ve specs navíc `ceske-vety-karticek.md`.
+  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `slouceni-zalozek.md`,
+  `vylepseni-ux-ui.md` a `karticky-shrnuti-sezeni.md`, ve specs navíc `ceske-vety-karticek.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -78,9 +78,13 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   Pojmy viz `docs/specs/slovo-dne.md` a `docs/specs/uz-znam.md`.
 - Kartičky → Opakování: Předchozí/Zamíchat/Další jsou skryté (ohodnocená karta z balíčku
   odchází sama). Po vyčerpání balíčku shrnutí „Hotovo N: X ✓ · Y ✗“ + chybná slova
-  (`reviewSession`, jen v paměti, `recordReviewAnswer`); nuluje ho `buildFlashcardDeck()` bez
-  `keepSession`, tj. příchod do Kartiček z jiného panelu a změna režimu; „Další dávka“ počítá dál
-  (`keepSession`). Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
+  (`reviewSession`, jen v paměti, `recordReviewAnswer`). Sezení trvá, dokud se neukáže jeho
+  shrnutí (`closed`, nastaví `renderReviewSummary`) nebo nezačne nový místní den (`day`); nový
+  příchod (jiný panel, druhý čip režimu) volá `buildFlashcardDeck()` bez `keepSession`, které
+  podle `continuesReviewSession` pokračuje, nebo začne od nuly. Hodnocení ve Všech kartách se
+  nepočítá; „Další dávka“ (`keepSession`) uzavřené sezení znovu otevře. Přes přepnutí jazyka ho
+  nese `hiragana-review-session` (`saveReviewSessionForReload`, `takeSavedReviewSession`,
+  `restoreReviewSession`); běžný reload ho zahodí. Spec `docs/specs/karticky-shrnuti-sezeni.md`. Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
   na aktivní čip režimu balíček nepřestaví, jen `refreshOpenDeck` (počty, prázdný stav). Počet k opakování ukazuje i odznak na záložce
   Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`,
   `renderFlashcard`, `renderWordOfDay` a po minutě / návratu do appky (`refreshDueOnTick`).
@@ -120,7 +124,9 @@ nebo jinou verzí označený soubor se odmítne celý.
 `hiragana-theme`, `hiragana-sound`, `hiragana-voice`, `hiragana-voice-notice`,
 `hiragana-review-notice`, `hiragana-subtabs` (předvolby, nejsou v záloze).
 **sessionStorage:** `hiragana-return-tab` (id panelu otevřeného před přepnutím jazyka, po načtení
-se smaže).
+se smaže); `hiragana-review-session` (sezení Opakování v Kartičkách přes přepnutí jazyka:
+`{v, day, right, wrong, missed: [klíče slov], closed}`, zapisuje jen handler jazyka a jen se
+sezením s hodnocením, po načtení se smaže; není v záloze).
 
 **Testovatelnost.** Testy vytahují reálné funkce z `app.js` regulárním výrazem
 (`^function jméno(` … `^}`, `^const JMÉNO = … ;`). Testované helpery proto musí být
@@ -175,7 +181,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 249 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 274 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port
