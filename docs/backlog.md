@@ -123,4 +123,14 @@ Nápověda k opakování nemá slibovat, že slovo z „Už znám“ je v opakov
 Sezení se teď vynuluje bez varování tapem na neaktivní čip režimu, odchodem z panelu a přepnutím jazyka. Ať o ztrátě rozpracovaného sezení rozhoduješ vědomě (nebo ať se neztratí).
 
 ## Drobnosti po kole 3
+> stav: hotovo s výhradami · 2026-12-10 23:56
+> soubory: CLAUDE.md, app.js, docs/design/drobnosti-po-kole-3.md, docs/specs/drobnosti-po-kole-3.md, style.css, tests/flashcard-review-flow.test.js, tests/keyboard-listener.test.js, tests/keyboard-shortcuts.test.js, tests/tab-navigation-dom.test.js
+> commit: 1ca8110
+> větev: main
+> změna: Tlačítko Už znám má pod 🔊 mezeru 0,6rem, když se zalomí; opakovaný klik na Kartičky / aktivní čip volá refreshDueCount jen jednou; klávesové zkratky poznají aktivní čip podle flashcardMode místo třídy .chip.active.
+> testy: node --test: 281/281 prošlo; v Browser panelu (EN, zalomené tlačítko) mezera 9,6 px, na 360 px jeden řádek a odstup 1rem beze změny
+> vyzkoušet: Na úzkém telefonu (nebo okně ~280 px, EN) otevři Slovo dne: Already known je pod 🔊 s mezerou. V Kartičkách mezerník na aktivním čipu otočí kartu, na neaktivním přepne režim.
+> předpoklady: Mezera 0,6rem; zdrojem pravdy o režimu je flashcardMode; ?v= a CACHE_NAME se zvednou až před pushem.
+> výhrady: Reviewer: součet 0,4rem + 0,6rem hlídají jen komentáře v style.css; pojistkový test ve flashcard-review-flow je regexem navázaný na formátování buildFlashcardDeck. AC17 (mezerník/šipky na čipech) ručně neověřeno, jen testy. User-advocate mimo rozsah: Už znám nejde vrátit při omylu.
+> architekt: návrh docs/design/drobnosti-po-kole-3.md
 Tlačítko „Už znám“ ve Slově dne ať má pod 🔊 svislou mezeru, když spadne na vlastní řádek. Úklid v Kartičkách: refreshDueCount se při opakovaném kliku nevolá dvakrát a zkratky čtou režim z jednoho místa.
