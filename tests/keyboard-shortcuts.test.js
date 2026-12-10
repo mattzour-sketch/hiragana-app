@@ -183,3 +183,53 @@ test("keyTargetKind: pole, ✓/✗, jiné ovládací prvky, zbytek", () => {
   assert.strictEqual(keyTargetKind(null), "other");
   assert.strictEqual(keyTargetKind({}), "other", "document nemá closest");
 });
+
+test("keyTargetKind: 🔊 karty, aktivní a neaktivní čip režimu se liší od jiných tlačítek (AC23)", () => {
+  const el = (...matches) => ({ closest: (sel) => (matches.some((m) => sel.split(", ").includes(m)) ? {} : null) });
+  assert.strictEqual(keyTargetKind(el(".fc-word-speak", ".speak-btn", "button")), "cardSpeak");
+  assert.strictEqual(keyTargetKind(el("#flashcardModeChips .chip.active", "#flashcardModeChips .chip", "button")), "activeMode");
+  assert.strictEqual(keyTargetKind(el("#flashcardModeChips .chip", "button")), "otherMode");
+  // Tlačítka věty na zadní straně zůstávají jiné tlačítko (AC5).
+  assert.strictEqual(keyTargetKind(el(".fc-example-speak", ".speak-btn", "button")), "control");
+  assert.strictEqual(keyTargetKind(el(".fc-example-reveal", "button")), "control");
+  // Ve skrytém panelu je i čip a 🔊 fokus mimo ovládání.
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", ".fc-word-speak", "button")), "other");
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "#flashcardModeChips .chip.active", "#flashcardModeChips .chip", "button")), "other");
+  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "#flashcardModeChips .chip", "button")), "other");
+});
+
+test("🔊 karty, aktivní a neaktivní čip: klávesa × cíl × stav karty (AC1–AC14, AC23)", () => {
+  const NONE = { action: "none" };
+  const states = {
+    prázdný: card({ cardShown: false, cardRevealed: true }),
+    neotočená: card(),
+    otočená: card({ cardRevealed: true }),
+  };
+  // Očekávání: [mezerník/Enter, ←, →] pro každý stav.
+  const expected = {
+    cardSpeak: { prázdný: [null, null, null], neotočená: [null, null, null], otočená: [null, DONT, KNOW] },
+    activeMode: { prázdný: [NONE, null, null], neotočená: [FLIP, null, null], otočená: [FLIP, DONT, KNOW] },
+    otherMode: { prázdný: [null, null, null], neotočená: [null, null, null], otočená: [null, null, null] },
+  };
+  for (const [target, byState] of Object.entries(expected)) {
+    for (const [state, [flip, left, right]] of Object.entries(byState)) {
+      const ctx = states[state];
+      for (const k of [" ", "Enter"]) {
+        assert.deepStrictEqual(shortcutAction(key(k), target, ctx), flip, `${target} ${state} ${k}`);
+      }
+      assert.deepStrictEqual(shortcutAction(key("ArrowLeft"), target, ctx), left, `${target} ${state} ←`);
+      assert.deepStrictEqual(shortcutAction(key("ArrowRight"), target, ctx), right, `${target} ${state} →`);
+    }
+  }
+});
+
+test("🔊 karty a čipy režimu: Ctrl/Alt/Meta a opakování klávesy zkratku vypnou", () => {
+  for (const target of ["cardSpeak", "activeMode", "otherMode"]) {
+    for (const e of [key(" "), key("Enter"), key("ArrowLeft"), key("ArrowRight")]) {
+      for (const mod of ["repeat", "ctrlKey", "altKey", "metaKey"]) {
+        assert.strictEqual(shortcutAction({ ...e, [mod]: true }, target, card({ cardRevealed: true })), null, `${target} ${e.key} + ${mod}`);
+        assert.strictEqual(shortcutAction({ ...e, [mod]: true }, target, card({ cardShown: false })), null, `${target} prázdný ${e.key} + ${mod}`);
+      }
+    }
+  }
+});

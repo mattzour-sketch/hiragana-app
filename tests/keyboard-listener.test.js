@@ -25,6 +25,11 @@ const target = (kind) => {
       if (kind === "control") return /button/.test(sel) && sel !== ".know-btn" ? el : null;
       // Záložka Kartičky v hlavní liště.
       if (kind === "deckTab") return /data-group="flashcards"/.test(sel) ? el : null;
+      // 🔊 slova na zadní straně karty.
+      if (kind === "cardSpeak") return sel === ".fc-word-speak" || /button/.test(sel) ? el : null;
+      // Aktivní a neaktivní čip režimu Kartiček.
+      if (kind === "activeMode") return /flashcardModeChips/.test(sel) || /button/.test(sel) ? el : null;
+      if (kind === "otherMode") return (/flashcardModeChips/.test(sel) && !/\.active/.test(sel)) || /button/.test(sel) ? el : null;
       // Tlačítko, na kterém zůstal fokus ve skrytém panelu.
       if (kind === "stale") return sel === ".tab-panel:not(.active)" || /button/.test(sel) ? el : null;
       return null;
@@ -167,6 +172,72 @@ test("AC11/AC12: šipka na záložce Kartičky hodnotí, na jiném tlačítku ne
     assert.strictEqual(other.press(k, "control").ev.prevented, 0, k);
   }
   assert.deepStrictEqual(other.clicks, []);
+});
+
+test("AC6/AC7/AC9: mezerník/Enter na aktivním čipu režimu otočí kartu, čip blurne a neaktivuje se", () => {
+  for (const revealed of [false, true]) {
+    for (const k of [" ", "Enter"]) {
+      const app = setup({ revealed });
+      const { ev, t } = app.press(k, "activeMode");
+      assert.strictEqual(ev.prevented, 1, `${k} revealed=${revealed}`);
+      assert.strictEqual(t.blurred, 1, `${k} revealed=${revealed}`);
+      assert.deepStrictEqual(app.clicks, ["flip"], `${k} revealed=${revealed}`);
+    }
+  }
+});
+
+test("AC11: prázdný balíček + mezerník/Enter na aktivním čipu – klávesa spolknuta, nic se nespustí", () => {
+  for (const k of [" ", "Enter"]) {
+    const app = setup({ order: [], revealed: true });
+    const { ev, t } = app.press(k, "activeMode");
+    assert.strictEqual(ev.prevented, 1, k);
+    assert.strictEqual(t.blurred, 1, k);
+    assert.deepStrictEqual(app.clicks, [], k);
+  }
+});
+
+test("AC13: šipky na aktivním čipu hodnotí otočenou kartu, čip neblurne", () => {
+  const app = setup({ revealed: true });
+  assert.strictEqual(app.press("ArrowRight", "activeMode").t.blurred, 0);
+  app.press("ArrowLeft", "activeMode");
+  assert.deepStrictEqual(app.clicks, ["know", "dontKnow"]);
+});
+
+test("AC12/AC13: neaktivní čip nechá mezerník, Enter i šipky prohlížeči", () => {
+  const app = setup({ revealed: true });
+  for (const k of [" ", "Enter", "ArrowRight", "ArrowLeft"]) {
+    const { ev, t } = app.press(k, "otherMode");
+    assert.strictEqual(ev.prevented, 0, k);
+    assert.strictEqual(t.blurred, 0, k);
+  }
+  assert.deepStrictEqual(app.clicks, []);
+});
+
+test("AC1/AC2: šipky na 🔊 karty hodnotí otočenou kartu, 🔊 neblurne", () => {
+  const app = setup({ revealed: true });
+  const right = app.press("ArrowRight", "cardSpeak");
+  assert.strictEqual(right.ev.prevented, 1);
+  assert.strictEqual(right.t.blurred, 0);
+  app.press("ArrowLeft", "cardSpeak");
+  assert.deepStrictEqual(app.clicks, ["know", "dontKnow"]);
+});
+
+test("AC3: mezerník/Enter na 🔊 karty zůstane prohlížeči (přehraje slovo)", () => {
+  for (const k of [" ", "Enter"]) {
+    const app = setup({ revealed: true });
+    const { ev, t } = app.press(k, "cardSpeak");
+    assert.strictEqual(ev.prevented, 0, k);
+    assert.strictEqual(t.blurred, 0, k);
+    assert.deepStrictEqual(app.clicks, [], k);
+  }
+});
+
+test("AC4: šipka na 🔊 karty během přepínání karty nic neohodnotí", () => {
+  const app = setup({ revealed: true, swapPending: true });
+  for (const k of ["ArrowRight", "ArrowLeft"]) {
+    assert.strictEqual(app.press(k, "cardSpeak").ev.prevented, 0, k);
+  }
+  assert.deepStrictEqual(app.clicks, []);
 });
 
 test("fokus na tlačítku ve skrytém panelu: mezerník otočí kartu a tlačítko blurne", () => {

@@ -195,7 +195,7 @@ test("přepnutí režimu uprostřed otáčení: starý časovač nepohne novým 
   assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
 });
 
-test("Další dávka počítá dál, nové otevření režimu začne od nuly", () => {
+test("Další dávka počítá dál, klik na aktivní režim shrnutí nechá, změna režimu ho vynuluje", () => {
   const app = makeApp({ dueWords: 21 });
   assert.strictEqual(app.state().order.length, 20);
   for (let i = 0; i < 20; i++) app.rate(i !== 0);
@@ -208,11 +208,77 @@ test("Další dávka počítá dál, nové otevření režimu začne od nuly", (
   app.rate(false);
   assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 21: 19 ✓ · 2 ✗");
   assert.deepStrictEqual(app.state().session.missed, [0, 20]);
-  app.chips[0].click(); // klik na Opakování = nové otevření
+  const session = app.state().session;
+  app.chips[0].click(); // klik na aktivní Opakování: nic se nepřestaví (AC17)
+  assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 21: 19 ✓ · 2 ✗");
+  assert.strictEqual(app.state().session, session);
+  app.chips[1].click(); // Všechny karty
+  app.chips[0].click(); // zpět do Opakování = nové otevření
   // Prázdný balíček bez hodnocení: prázdný stav bez shrnutí.
   assert.strictEqual(app.el("flashcardEmpty").hidden, false);
   assert.strictEqual(app.el("flashcardSummary").hidden, true);
   assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [] });
+});
+
+test("klik na aktivní čip uprostřed dávky balíček nepřestaví a sezení nechá (AC17)", () => {
+  const app = makeApp({ dueWords: 3 });
+  app.rate(false);
+  const before = app.state();
+  const count = app.el("flashcardCount").textContent;
+  app.chips[0].click();
+  const after = app.state();
+  assert.deepStrictEqual(after.order, before.order);
+  assert.strictEqual(after.index, before.index);
+  assert.strictEqual(after.session, before.session);
+  assert.deepStrictEqual(after.session, { right: 0, wrong: 1, missed: [0] });
+  assert.strictEqual(app.el("flashcardCount").textContent, count);
+  // Otočená karta zůstane otočená.
+  app.el("flashcard").click();
+  app.chips[0].click();
+  assert.strictEqual(app.el("flashcard").classList.contains("flipped"), true);
+  assert.strictEqual(app.el("flashcardKnowBtn").disabled, false);
+  // Dávka dokončená po kliku počítá i kartu ohodnocenou před ním (AC10).
+  app.el("flashcardKnowBtn").click();
+  app.flush();
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 3: 2 ✓ · 1 ✗");
+});
+
+test("prázdný stav: klik na aktivní čip shrnutí nechá a nabídne Další dávku pro dozrálé karty (AC16)", () => {
+  const app = makeApp({ dueWords: 2, extraCards: 1 });
+  app.rate(true);
+  app.rate(false);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 2: 1 ✓ · 1 ✗");
+  assert.strictEqual(app.el("flashcardNextBatch").hidden, true);
+  // Mezitím dozrála další karta.
+  const srs = JSON.parse(app.store.get("hiragana-srs"));
+  srs["語2"] = { box: 1, due: NOW - 1 };
+  app.store.set("hiragana-srs", JSON.stringify(srs));
+  app.chips[0].click();
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 2: 1 ✓ · 1 ✗");
+  assert.strictEqual(app.el("flashcardNextBatch").hidden, false);
+  assert.strictEqual(app.tabBtn.dataset.badge, "1");
+  // „Další dávka“ počítá sezení dál.
+  app.el("flashcardNextBatch").click();
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 3: 2 ✓ · 1 ✗");
+});
+
+test("Všechny karty: klik na aktivní čip nezamíchá a nepřesune pozici", () => {
+  const app = makeApp({ dueWords: 2, extraCards: 2 });
+  app.chips[1].click();
+  app.el("flashcardNext").click();
+  app.flush();
+  const before = app.state();
+  assert.strictEqual(before.index, 1);
+  app.chips[1].click();
+  const after = app.state();
+  assert.strictEqual(after.mode, "all");
+  assert.deepStrictEqual(after.order, before.order);
+  assert.strictEqual(after.index, 1);
 });
 
 test("Předchozí/Zamíchat/Další jen ve Všech kartách (U1)", () => {

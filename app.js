@@ -151,8 +151,12 @@ function showTab(id) {
   }
   // These panels depend on stored progress that other tabs change, and on
   // wall-clock time (SRS due dates, the local day), so they refresh on every visit.
+  // A re-click on the open Kartičky keeps the deck and its session.
   if (id === "progress") renderProgress();
-  if (id === "flashcards") buildFlashcardDeck();
+  if (id === "flashcards") {
+    if (leaving !== id) buildFlashcardDeck();
+    else refreshOpenDeck();
+  }
   // Psaní keeps its score and question across tab switches; a new round
   // starts only when its category or kana rows changed (also from Kvíz).
   if (id === "typing" && typingRoundKey !== typingSettingsKey()) startTypingRound();
@@ -615,7 +619,8 @@ let flashcardRevealed = false;
 // it stays revealed on every following card until they hide it again. In-memory
 // only (no localStorage), so a page reload resets it.
 let flashcardExampleRevealed = false;
-// Reset when Kartičky or a mode is opened, kept across "Další dávka".
+// Reset when Kartičky are opened from another panel or the mode changes, kept
+// across "Další dávka" and a re-click on the open tab / active mode.
 let reviewSession = emptyReviewSession();
 
 // The card's meaning in the UI language: Czech where the card has one.
@@ -991,8 +996,18 @@ function setFlashcardMode(mode) {
   document.querySelectorAll("#flashcardModeChips .chip")
     .forEach(c => c.classList.toggle("active", c.dataset.mode === mode));
 }
+// For a re-click on the open Kartičky (tab or active mode chip): keeps the deck
+// and the session, only refreshes the due counts. An empty deck is re-rendered
+// so its texts match the current SRS state ("Další dávka"); a shown card is
+// not (that would close the gloss, drop focus and redraw a card mid-swap).
+function refreshOpenDeck() {
+  if (flashcardOrder.length === 0) renderFlashcard();
+  else refreshDueCount();
+}
 document.querySelectorAll("#flashcardModeChips .chip").forEach(chip => {
   chip.addEventListener("click", () => {
+    // The active mode again (a click, or a key the shortcut listener let through) only refreshes counts.
+    if (chip.dataset.mode === flashcardMode) { refreshOpenDeck(); return; }
     setFlashcardMode(chip.dataset.mode);
     buildFlashcardDeck();
   });
@@ -2243,15 +2258,20 @@ document.addEventListener("keydown", (e) => {
 
 // --- Keyboard shortcuts (Kartičky, Kvíz) ---
 // What a key press is aimed at: "field" for text entry, "rate" for ✓/✗ on a
-// flashcard, "deckTab" for the Kartičky tab in the main bar, "control" for
-// other things Enter/Space activate natively, else "other" (also for the
-// document itself, null, or anything left focused in a hidden panel, which
-// must not be activated natively).
+// flashcard, "deckTab" for the Kartičky tab in the main bar, "cardSpeak" for
+// the card's word 🔊, "activeMode" / "otherMode" for the active / the other
+// Kartičky mode chip, "control" for other things Enter/Space activate
+// natively, else "other" (also for the document itself, null, or anything
+// left focused in a hidden panel, which must not be activated natively).
+// The active chip is read from its "active" class (kept in sync by setFlashcardMode).
 function keyTargetKind(el) {
   if (el?.closest?.("input, select, textarea, [contenteditable]")) return "field";
   if (el?.closest?.(".tab-panel:not(.active)")) return "other";
   if (el?.closest?.(".know-btn")) return "rate";
   if (el?.closest?.('.tab-btn[data-group="flashcards"]')) return "deckTab";
+  if (el?.closest?.(".fc-word-speak")) return "cardSpeak";
+  if (el?.closest?.("#flashcardModeChips .chip.active")) return "activeMode";
+  if (el?.closest?.("#flashcardModeChips .chip")) return "otherMode";
   if (el?.closest?.("button, a, summary")) return "control";
   return "other";
 }
@@ -2262,21 +2282,26 @@ function keyTargetKind(el) {
 // ctx: { panel, cardShown, cardRevealed, optionCount, optionsEnabled }
 // Returns { action: "flip" | "know" | "dontKnow" | "none" } or
 // { action: "option", index }; "none" swallows the key and does nothing.
-// Space/Enter never rate a card: on ✓/✗ and on the Kartičky tab they flip it
-// instead of pressing the button (rating is ←/→ or a click). On other buttons
-// and links every key stays native, so arrows don't rate there. Shift is
-// allowed: on a Czech keyboard the top-row digits need it; AltGr reports
-// Ctrl+Alt and is left alone.
+// Space/Enter never rate a card: on ✓/✗, on the Kartičky tab and on the
+// active mode chip they flip it instead of pressing the button (rating is ←/→
+// or a click). On the card's 🔊 Space/Enter stay native (they play the word)
+// and arrows rate. On the other mode chip and on other buttons and links every
+// key stays native (Space/Enter switch the mode), so arrows don't rate there.
+// Shift is allowed: on a Czech keyboard the top-row digits need it; AltGr
+// reports Ctrl+Alt and is left alone.
 function shortcutAction(e, target, ctx) {
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return null;
   if (target === "field") return null;
   if (ctx.panel === "flashcards") {
     const flipKey = e.key === " " || e.key === "Enter";
-    // Other buttons and links keep every key (Space/Enter natively, arrows never rate).
-    if (target === "control") return null;
-    // Empty deck: nothing to flip, but the Kartičky tab must not rebuild the deck.
-    if (!ctx.cardShown) return flipKey && target === "deckTab" ? { action: "none" } : null;
-    if (flipKey) return { action: "flip" };
+    // The other mode chip, other buttons and links keep every key
+    // (Space/Enter natively, arrows never rate).
+    if (target === "control" || target === "otherMode") return null;
+    // The active mode chip belongs to the card like the Kartičky tab.
+    const tabLike = target === "deckTab" || target === "activeMode";
+    // Empty deck: nothing to flip, but the tab or the active chip must not rebuild the deck.
+    if (!ctx.cardShown) return flipKey && tabLike ? { action: "none" } : null;
+    if (flipKey) return target === "cardSpeak" ? null : { action: "flip" };
     if (e.key === "ArrowRight") return ctx.cardRevealed ? { action: "know" } : null;
     if (e.key === "ArrowLeft") return ctx.cardRevealed ? { action: "dontKnow" } : null;
     return null;
@@ -2310,8 +2335,8 @@ document.addEventListener("keydown", (e) => {
   });
   if (!shortcut) return;
   e.preventDefault(); // Space must not scroll the page or press a button
-  // Space/Enter: focus leaves ✓/✗, the Kartičky tab or a button in a hidden
-  // panel, so the key's release (Space presses a button on keyup) lands on
+  // Space/Enter: focus leaves ✓/✗, the Kartičky tab, the active mode chip or
+  // a button in a hidden panel, so the key's release (Space presses a button on keyup) lands on
   // <body> and can't press them. Blurring <body> or the card is a no-op.
   if (shortcut.action === "flip" || shortcut.action === "none") e.target.blur?.();
   if (shortcut.action === "flip") flashcardEl.click();

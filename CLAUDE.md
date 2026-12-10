@@ -78,8 +78,10 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   Pojmy viz `docs/specs/slovo-dne.md` a `docs/specs/uz-znam.md`.
 - Kartičky → Opakování: Předchozí/Zamíchat/Další jsou skryté (ohodnocená karta z balíčku
   odchází sama). Po vyčerpání balíčku shrnutí „Hotovo N: X ✓ · Y ✗“ + chybná slova
-  (`reviewSession`, jen v paměti, `recordReviewAnswer`); nuluje ho `buildFlashcardDeck()`,
-  „Další dávka“ počítá dál (`keepSession`). Počet k opakování ukazuje i odznak na záložce
+  (`reviewSession`, jen v paměti, `recordReviewAnswer`); nuluje ho `buildFlashcardDeck()` bez
+  `keepSession`, tj. příchod do Kartiček z jiného panelu a změna režimu; „Další dávka“ počítá dál
+  (`keepSession`). Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
+  na aktivní čip režimu balíček nepřestaví, jen `refreshOpenDeck` (počty, prázdný stav). Počet k opakování ukazuje i odznak na záložce
   Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`,
   `renderFlashcard`, `renderWordOfDay` a po minutě / návratu do appky (`refreshDueOnTick`).
   Zadní strana má 🔊 slova (`.fc-word-speak`, delegovaný listener na `flashcardBackEl`) a je
@@ -91,8 +93,10 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   Záložka Kartičky (`deckTab`) a tlačítko ve skrytém panelu se chovají jako fokus mimo ovládání:
   mezerník/Enter otočí kartu a prvek se `blur()`ne, aby se záložka nativně neaktivovala (ani
   keyup) a nepřestavěla balíček; šipky na záložce hodnotí. V prázdném stavu se mezerník/Enter na
-  záložce jen spolkne (akce `none`). Na jiném tlačítku/odkazu (i přepínače režimu a 🔊) platí
-  nativní chování a **šipky nehodnotí**. Kvíz: číslice 1…N vybírá možnost podle `e.code`
+  záložce jen spolkne (akce `none`). Aktivní čip režimu (`activeMode`) se chová jako záložka.
+  Na 🔊 slova karty (`cardSpeak`) šipky hodnotí otočenou kartu, mezerník/Enter nativně přehraje.
+  Na neaktivním čipu režimu (`otherMode`) a jiném tlačítku/odkazu (`control`) platí nativní
+  chování (mezerník/Enter přepne režim / stiskne) a **šipky nehodnotí**. Kvíz: číslice 1…N vybírá možnost podle `e.code`
   (funguje i na české klávesnici a Numpadu), od 820 px mají možnosti číslo v rohu (CSS). Zkratky
   neplatí v polích, s Ctrl/Alt/Meta ani při `e.repeat`. Testy `tests/keyboard-shortcuts.test.js`
   (logika) a `tests/keyboard-listener.test.js` (listener v `app.js`).
@@ -171,7 +175,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 234 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 249 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

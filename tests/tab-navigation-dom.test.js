@@ -102,7 +102,7 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const dom = buildDom();
   const document = dom.document;
   const calls = {
-    progress: 0, flashcards: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0,
+    progress: 0, flashcards: 0, flashcardsRefresh: 0, typingStart: 0, wordOfDay: 0, scroll: 0, reload: 0,
     speechCancel: 0, quizHold: 0, quizResume: 0, dueRefresh: 0,
   };
   // Hlas prohlížeče a odložený posun Kvízu jen počítáme.
@@ -115,6 +115,8 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|" } = {}) {
   const tabScrollTarget = () => 0;
   const renderProgress = () => { calls.progress++; };
   const buildFlashcardDeck = () => { calls.flashcards++; };
+  // Opakovaný klik na otevřené Kartičky balíček nepřestaví, jen obnoví počty.
+  const refreshOpenDeck = () => { calls.flashcardsRefresh++; };
   const renderWordOfDay = () => { calls.wordOfDay++; };
   // Číslo na záložce Kartičky (U3) se obnovuje při každém přepnutí; jen počítáme.
   const refreshDueCount = () => { calls.dueRefresh++; };
@@ -271,6 +273,31 @@ test("háky obnovy: Pokrok, Kartičky, Slovo dne při každé návštěvě; jin�
     { p: app.calls.progress, f: app.calls.flashcards, w: app.calls.wordOfDay, t: app.calls.typingStart },
     { p: snap.progress, f: snap.flashcards, w: snap.wordOfDay, t: snap.typingStart }
   );
+});
+
+test("Kartičky: opakovaný klik na otevřenou záložku balíček nepřestaví, příchod z jiného panelu ano (AC15, AC19)", () => {
+  const app = makeApp();
+  const start = app.calls.flashcards;
+  app.showTab("flashcards"); // ze Slova dne
+  assert.strictEqual(app.calls.flashcards - start, 1);
+  assert.strictEqual(app.calls.flashcardsRefresh, 0);
+  const due = app.calls.dueRefresh;
+  app.showTab("flashcards");
+  app.group("flashcards").click();
+  assert.strictEqual(app.calls.flashcards - start, 1, "opakovaný klik nepřestaví");
+  assert.strictEqual(app.calls.flashcardsRefresh, 2);
+  assert.strictEqual(app.calls.dueRefresh - due, 2, "počet k opakování se obnoví");
+  app.showTab("quiz");
+  app.showTab("flashcards");
+  assert.strictEqual(app.calls.flashcards - start, 2, "příchod z Kvízu přestaví");
+  assert.strictEqual(app.calls.flashcardsRefresh, 2);
+});
+
+test("návrat na Kartičky po přepnutí jazyka balíček přestaví (AC20)", () => {
+  const app = makeApp({ session: { "hiragana-return-tab": "flashcards" } });
+  assert.deepStrictEqual(app.active().panels, ["flashcards"]);
+  assert.strictEqual(app.calls.flashcards, 1);
+  assert.strictEqual(app.calls.flashcardsRefresh, 0);
 });
 
 test("číslo na záložce Kartičky se obnoví při každém přepnutí panelu (U3)", () => {
