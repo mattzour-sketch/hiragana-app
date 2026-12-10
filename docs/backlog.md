@@ -108,3 +108,9 @@ Po kliknutí na 🔊 na kartě mají šipky dál hodnotit. Mezerník po kliknut�
 > výhrady: Když tlačítko spadne pod 🔊, nemá svislou mezeru (gap 0 v řádcích); min-width: 0 na potomcích .wod-head by budoucí extrémně dlouhé nezalomitelné slovo nechalo vytéct přes vnitřní okraj pruhu místo roztažení.
 > architekt: návrh docs/design/texty-rozvrzeni-kolo-2.md
 Nápověda k opakování nemá slibovat, že slovo z „Už znám“ je v opakování hned (přijde až později). Tlačítko „Already known“ ve Slově dne nemá na 360 px s dlouhým slovem přetéct hlavičku.
+
+## Shrnutí sezení v Kartičkách se nemá tiše ztratit
+Sezení se teď vynuluje bez varování tapem na neaktivní čip režimu, odchodem z panelu a přepnutím jazyka. Ať o ztrátě rozpracovaného sezení rozhoduješ vědomě (nebo ať se neztratí).
+
+## Drobnosti po kole 3
+Tlačítko „Už znám“ ve Slově dne ať má pod 🔊 svislou mezeru, když spadne na vlastní řádek. Úklid v Kartičkách: refreshDueCount se při opakovaném kliku nevolá dvakrát a zkratky čtou režim z jednoho místa.
