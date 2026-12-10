@@ -17,8 +17,9 @@ const box = {};
 eval(read("i18n.js") + "\n; box.I18N = I18N;");
 const { I18N } = box;
 
-const NOTICE_CS = "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.";
-const NOTICE_EN = "Review in Flashcards now contains only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards. New words are in Word of the day.";
+// Znění podle docs/specs/texty-rozvrzeni-kolo-2.md (AC1, AC2).
+const NOTICE_CS = "Do opakování v Kartičkách se teď zařazují jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Na řadu přijdou postupně, slovo označené „Už znám“ až za několik dní. Nová slova najdeš ve Slově dne.";
+const NOTICE_EN = "Only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards now go into Review in Flashcards. They come up gradually; a word marked “Already known” only after several days. New words are in Word of the day.";
 
 // Statický text elementu s daným data-i18n v index.html.
 const fallback = (key) => {
@@ -31,6 +32,10 @@ test("AC1–AC3: notice.review v CS, EN i fallbacku index.html", () => {
   assert.strictEqual(I18N.cs["notice.review"], NOTICE_CS);
   assert.strictEqual(I18N.en["notice.review"], NOTICE_EN);
   assert.strictEqual(fallback("notice.review"), NOTICE_CS);
+  // AC4 z docs/specs/texty-rozvrzeni-kolo-2.md: nápověda neslibuje, že slovo
+  // je v Opakování hned („obsahuje“ / “contains”).
+  assert.ok(!I18N.cs["notice.review"].includes("obsahuje"));
+  assert.ok(!I18N.en["notice.review"].includes("contains"));
 });
 
 test("AC4–AC5: popisky tlačítek Slova dne a Kartiček", () => {

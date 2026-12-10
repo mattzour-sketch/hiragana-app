@@ -946,7 +946,8 @@ h2 {
 }
 
 /* The word on the dyed cloth. Word, romaji, meanings and note take a full
-   row each; the two buttons share one. */
+   row each; the buttons share a row; the known button drops to its own
+   row and wraps its label only when it does not fit. */
 .wod-head {
   display: flex;
   flex-wrap: wrap;
@@ -962,6 +963,7 @@ h2 {
 
 .wod-head > * {
   flex: 0 0 100%;
+  min-width: 0;
 }
 
 .wod-word {
@@ -1001,9 +1003,21 @@ h2 {
   color: var(--text-muted);
 }
 
-.wod-head > .speak-btn,
-.wod-head > .wod-known-btn {
+.wod-head > .speak-btn {
   flex: 0 0 auto;
+}
+
+/* Flex wraps by max-content width, so the button stays next to the speaker
+   when it fits, otherwise drops to its own row and only then may shrink and
+   wrap its label instead of overflowing the band. */
+.wod-head > .wod-known-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  padding-block: 0.35rem;
 }
 
 .wod-head > .speak-btn {

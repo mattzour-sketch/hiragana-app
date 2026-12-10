@@ -63,7 +63,7 @@ const I18N = {
     "common.rows": "Řady",
     "common.rowsShared": "Platí pro Kvíz i Psaní.",
 
-    "notice.review": "Opakování v Kartičkách teď obsahuje jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Nová slova najdeš ve Slově dne.",
+    "notice.review": "Do opakování v Kartičkách se teď zařazují jen slova označená „Naučeno“ nebo „Už znám“ ve Slově dne a slova ohodnocená ✓/✗ v Kartičkách. Na řadu přijdou postupně, slovo označené „Už znám“ až za několik dní. Nová slova najdeš ve Slově dne.",
     "notice.voice": "Zařízení nemá japonský hlas, výslovnost se nepřehraje. Přidej japonštinu v nastavení převodu textu na řeč.",
 
     "interval.min": (p) => `${p.n} min`,
@@ -267,7 +267,7 @@ const I18N = {
     "common.rows": "Rows",
     "common.rowsShared": "Applies to Quiz and Typing.",
 
-    "notice.review": "Review in Flashcards now contains only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards. New words are in Word of the day.",
+    "notice.review": "Only words marked “Learned” or “Already known” in Word of the day and words rated ✓/✗ in Flashcards now go into Review in Flashcards. They come up gradually; a word marked “Already known” only after several days. New words are in Word of the day.",
     "notice.voice": "This device has no Japanese voice, so pronunciation won't play. Add Japanese in the text-to-speech settings.",
 
     "interval.min": (p) => `${p.n} min`,
