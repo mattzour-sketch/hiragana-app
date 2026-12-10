@@ -97,4 +97,14 @@ Projít v prohlížeči změny z commitu 7db4286: tmavý motiv, odskok na sekci 
 Po kliknutí na 🔊 na kartě mají šipky dál hodnotit. Mezerník po kliknutí na přepínač Opakování/Všechny karty nemá přestavět balíček a vynulovat shrnutí sezení. Opakovaný klik myší na otevřenou záložku Kartičky nemá mazat shrnutí sezení.
 
 ## Texty a rozvržení po kole 2
+> stav: hotovo s výhradami · 2026-12-10 19:03
+> soubory: docs/design/texty-rozvrzeni-kolo-2.md, docs/specs/texty-rozvrzeni-kolo-2.md, i18n.js, index.html, style.css, tests/texty-po-ux-kole.test.js
+> commit: 8496d88
+> větev: main
+> změna: Nápověda k opakování už neslibuje, že slovo z „Už znám“ je v opakování hned, a tlačítko „Už znám“ ve Slově dne na úzkém displeji spadne na vlastní řádek místo přetečení hlavičky.
+> testy: node --test: 249/249 prošlo; Browser panel 360 px CS/EN se slovy ごめんなさい, 携帯電話, 郵便局, レストラン, 犬: tlačítko vedle 🔊 v hlavičce, bez vodorovného posunu; 280 px: tlačítko na vlastním řádku uvnitř pruhu
+> vyzkoušet: Na mobilu (nebo v DevTools na 360 px) otevři Slovo dne v EN: Already known je celé uvnitř pruhu. Nápovědu uvidíš jen s vymazaným hiragana-review-notice.
+> předpoklady: Text uvádí „za několik dní“ místo přesných 7 dní (přesný termín ukazuje poznámka po kliknutí); znění upravené podle user-advocate (postupně, slovo označené „Už znám“, EN věta začíná Only words); kdo upozornění už zavřel, nové znění neuvidí.
+> výhrady: Když tlačítko spadne pod 🔊, nemá svislou mezeru (gap 0 v řádcích); min-width: 0 na potomcích .wod-head by budoucí extrémně dlouhé nezalomitelné slovo nechalo vytéct přes vnitřní okraj pruhu místo roztažení.
+> architekt: návrh docs/design/texty-rozvrzeni-kolo-2.md
 Nápověda k opakování nemá slibovat, že slovo z „Už znám“ je v opakování hned (přijde až později). Tlačítko „Already known“ ve Slově dne nemá na 360 px s dlouhým slovem přetéct hlavičku.
