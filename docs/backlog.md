@@ -82,3 +82,9 @@ Nápověda k opakování (notice.review) má zmínit i „Už znám“. Anglick�
 > výhrady: Reviewer: test hlídá padding ≥ 1.2rem natvrdo, ne vůči poloze čísla (left v ::after); nejdelší významy se na 820 px zalomí o řádek dřív. Poslední sekce Počítadla nejde doscrollovat k horní liště (konec stránky) – očekávané.
 > architekt: přeskočen: jedno CSS pravidlo ve style.css, bez dat a závislostí; user-advocate přeskočen (jen odsazení bez změny chování)
 Projít v prohlížeči změny z commitu 7db4286: tmavý motiv, odskok na sekci z rychlých odkazů na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí. Opravit, co nesedí.
+
+## Zkratky v Kartičkách: 🔊 a přepínač režimu jako součást karty
+Po kliknutí na 🔊 na kartě mají šipky dál hodnotit. Mezerník po kliknutí na přepínač Opakování/Všechny karty nemá přestavět balíček a vynulovat shrnutí sezení. Opakovaný klik myší na otevřenou záložku Kartičky nemá mazat shrnutí sezení.
+
+## Texty a rozvržení po kole 2
+Nápověda k opakování nemá slibovat, že slovo z „Už znám“ je v opakování hned (přijde až později). Tlačítko „Already known“ ve Slově dne nemá na 360 px s dlouhým slovem přetéct hlavičku.
