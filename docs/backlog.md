@@ -110,6 +110,16 @@ Po kliknutí na 🔊 na kartě mají šipky dál hodnotit. Mezerník po kliknut�
 Nápověda k opakování nemá slibovat, že slovo z „Už znám“ je v opakování hned (přijde až později). Tlačítko „Already known“ ve Slově dne nemá na 360 px s dlouhým slovem přetéct hlavičku.
 
 ## Shrnutí sezení v Kartičkách se nemá tiše ztratit
+> stav: hotovo s výhradami · 2026-12-10 23:47
+> soubory: CLAUDE.md, app.js, docs/design/karticky-shrnuti-sezeni.md, docs/specs/karticky-shrnuti-sezeni.md, tests/flashcard-review-flow.test.js, tests/review-session.test.js, tests/review-summary.test.js, tests/tab-navigation-dom.test.js
+> commit: 057e044
+> větev: main
+> změna: Rozpracované sezení opakování (bez zobrazeného shrnutí, týž místní den) při odchodu z Kartiček, přepnutí čipu režimu i přepnutí jazyka pokračuje; uzavřené sezení začne znovu; přes přepnutí jazyka ho nese dočasný klíč hiragana-review-session v sessionStorage.
+> testy: node --test: 274/274 prošlo
+> vyzkoušet: V Kartičkách → Opakování ohodnoť 1–2 karty, přejdi na Slovo dne (nebo přepni CS/EN) a vrať se; po dohodnocení shrnutí sečte celé sezení. F5 sezení zahodí. V náhledu odregistruj service worker (verze se nezvedaly).
+> předpoklady: Varianta 'ať se neztratí' bez dialogu a nového UI textu; sezení končí zobrazením shrnutí; platí jen pro místní den vzniku; Všechny karty sezení jen pozastaví; po přepnutí jazyka se Kartičky otevřou v režimu Opakování; běžný reload a zavření appky sezení dál zahodí.
+> výhrady: User-advocate: nepozná, zda sezení pokračuje nebo začalo znovu (chybí náznak/od kdy se počítá); ranní a večerní opakování se slije do jednoho shrnutí; slovo dané ✗ a později ✓ zůstává v 'Ještě neumíš'; na mobilu se sezení po ukončení PWA stejně ztratí. Reviewer: zalomit dlouhý řádek v CLAUDE.md u odrážky Opakování; uzavřené sezení přenesené přes jazyk po půlnoci ukáže včerejší shrnutí. Ruční ověření v prohlížeči neproběhlo.
+> architekt: návrh docs/design/karticky-shrnuti-sezeni.md
 Sezení se teď vynuluje bez varování tapem na neaktivní čip režimu, odchodem z panelu a přepnutím jazyka. Ať o ztrátě rozpracovaného sezení rozhoduješ vědomě (nebo ať se neztratí).
 
 ## Drobnosti po kole 3
