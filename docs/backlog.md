@@ -84,6 +84,16 @@ Nápověda k opakování (notice.review) má zmínit i „Už znám“. Anglick�
 Projít v prohlížeči změny z commitu 7db4286: tmavý motiv, odskok na sekci z rychlých odkazů na desktopu, číslo v rohu možnosti Kvízu u dlouhých odpovědí. Opravit, co nesedí.
 
 ## Zkratky v Kartičkách: 🔊 a přepínač režimu jako součást karty
+> stav: hotovo s výhradami · 2026-12-10 18:58
+> soubory: CLAUDE.md, app.js, docs/design/karticky-zkratky-soucast-karty.md, docs/specs/karticky-zkratky-soucast-karty.md, tests/flashcard-review-flow.test.js, tests/keyboard-listener.test.js, tests/keyboard-shortcuts.test.js, tests/tab-navigation-dom.test.js
+> commit: 2d8452e
+> větev: main
+> změna: Šipky hodnotí i s fokusem na 🔊 a aktivním čipu, mezerník na aktivním čipu otočí kartu a opakovaný klik na záložku Kartičky nebo aktivní čip nemaže shrnutí sezení.
+> testy: node --test: 249/249 prošlo; Browser panel: 🔊+šipky, mezerník na aktivním čipu, opakovaný klik na záložku ověřeny
+> vyzkoušet: V Opakování otoč kartu, klikni na 🔊 a zmáčkni →: karta se ohodnotí. Ohodnoť pár karet a klikni znovu na záložku Kartičky: počítadlo i shrnutí zůstanou.
+> předpoklady: Mezerník/Enter na 🔊 dál přehraje slovo; na neaktivním čipu režimu šipky nehodnotí a mezerník přepne režim (rozhodnutí po user-advocate); opakovaný klik nedoplní nově dozrálé karty do rozpracované dávky.
+> výhrady: Sezení se dál tiše vynuluje tapem na neaktivní čip, odchodem z panelu a přepnutím jazyka (user-advocate chce vědomé rozhodnutí); refreshDueCount se při opakovaném kliku volá dvakrát; keyTargetKind čte třídu active, handler proměnnou flashcardMode.
+> architekt: návrh docs/design/karticky-zkratky-soucast-karty.md, odchylka: otherMode šipky nehodnotí
 Po kliknutí na 🔊 na kartě mají šipky dál hodnotit. Mezerník po kliknutí na přepínač Opakování/Všechny karty nemá přestavět balíček a vynulovat shrnutí sezení. Opakovaný klik myší na otevřenou záložku Kartičky nemá mazat shrnutí sezení.
 
 ## Texty a rozvržení po kole 2
