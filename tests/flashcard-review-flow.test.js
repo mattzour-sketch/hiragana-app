@@ -108,7 +108,8 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
       return els[id];
     },
     querySelector: (sel) => {
-      if (sel === '.tab-btn[data-group="flashcards"]') return tabBtn;
+      // Záložku Kartičky hledá jen refreshDueCount: počet dotazů = počet obnov.
+      if (sel === '.tab-btn[data-group="flashcards"]') { calls.dueRefresh++; return tabBtn; }
       throw new Error("Nečekaný selektor: " + sel);
     },
     querySelectorAll: (sel) => {
@@ -126,7 +127,7 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
     constructor(...a) { super(...(a.length ? a : [clock.now])); }
     static now() { return clock.now; }
   };
-  const calls = { showTab: [], speak: 0 };
+  const calls = { showTab: [], speak: 0, dueRefresh: 0 };
   const FLASHCARDS = cards;
   const PARTICLE_GLOSS = {};
   const speak = () => { calls.speak++; };
@@ -304,6 +305,34 @@ test("prázdný stav: klik na aktivní čip shrnutí nechá a nabídne Další d
   app.el("flashcardNextBatch").click();
   app.rate(true);
   assert.strictEqual(app.el("flashcardSummary").textContent, "Hotovo 3: 2 ✓ · 1 ✗");
+});
+
+test("klik na aktivní čip obnoví počet k opakování právě jednou, se zobrazenou kartou i v prázdném stavu (AC9)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(false);
+  const before = app.state();
+  let due = app.calls.dueRefresh;
+  app.chips[0].click();
+  assert.strictEqual(app.calls.dueRefresh - due, 1, "zobrazená karta");
+  assert.deepStrictEqual(app.state().order, before.order);
+  assert.strictEqual(app.state().session, before.session);
+  // Prázdný stav se shrnutím.
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+  const empty = app.state();
+  due = app.calls.dueRefresh;
+  app.chips[0].click();
+  assert.strictEqual(app.calls.dueRefresh - due, 1, "prázdný stav");
+  assert.deepStrictEqual(app.state().order, empty.order);
+  assert.strictEqual(app.state().session, empty.session);
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+});
+
+test("pojistka pro showTab: renderFlashcard obnoví počet a buildFlashcardDeck vykreslí kartu", () => {
+  // showTab u Kartiček refreshDueCount nevolá, spoléhá na tyto dvě vazby.
+  assert.match(fnSrc("renderFlashcard"), /^function renderFlashcard\(\) \{\n  refreshDueCount\(\);/);
+  assert.match(fnSrc("buildFlashcardDeck"), /\n  renderFlashcard\(\);\n\}$/);
+  assert.match(fnSrc("refreshOpenDeck"), /renderFlashcard\(\)[\s\S]*refreshDueCount\(\)/);
 });
 
 test("Všechny karty: klik na aktivní čip nezamíchá a nepřesune pozici", () => {

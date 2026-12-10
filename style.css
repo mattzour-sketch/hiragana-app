@@ -947,7 +947,9 @@ h2 {
 
 /* The word on the dyed cloth. Word, romaji, meanings and note take a full
    row each; the buttons share a row; the known button drops to its own
-   row and wraps its label only when it does not fit. */
+   row and wraps its label only when it does not fit. The row gap stays 0:
+   the space between 🔊 and a wrapped known button comes from the buttons'
+   margin-top, offset by the smaller bottom margin of .wod-meanings. */
 .wod-head {
   display: flex;
   flex-wrap: wrap;
@@ -989,8 +991,11 @@ h2 {
   letter-spacing: 0.02em;
 }
 
+/* 0.4rem + the buttons' 0.6rem margin-top (below) = the former 1rem; keep the
+   two in step. Flex items' margins don't collapse, so on one row the head
+   keeps its height. */
 .wod-meanings {
-  margin: 0.5rem 0 1rem;
+  margin: 0.5rem 0 0.4rem;
 }
 
 .wod-meaning {
@@ -1005,6 +1010,14 @@ h2 {
 
 .wod-head > .speak-btn {
   flex: 0 0 auto;
+}
+
+/* Spaces the known button from 🔊 when it wraps below it (0.6rem, like the
+   column gap); on a shared row both get it, so they stay centred together.
+   Offset by the bottom margin of .wod-meanings. */
+.wod-head > .speak-btn,
+.wod-head > .wod-known-btn {
+  margin-top: 0.6rem;
 }
 
 /* Flex wraps by max-content width, so the button stays next to the speaker

@@ -165,8 +165,9 @@ function showTab(id) {
   if (id === "typing" && typingRoundKey !== typingSettingsKey()) startTypingRound();
   if (id === "wordOfDay") renderWordOfDay();
   if (id === "quiz") resumeQuizAdvance();
-  // Kvíz, Psaní and the word of the day can change what is due.
-  refreshDueCount();
+  // Kvíz, Psaní and the word of the day can change what is due. Kartičky refresh
+  // the count themselves (buildFlashcardDeck → renderFlashcard, refreshOpenDeck).
+  if (id !== "flashcards") refreshDueCount();
 }
 // A click on the active group keeps its open sub-tab (it is the remembered one).
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -2345,15 +2346,16 @@ document.addEventListener("keydown", (e) => {
 // Kartičky mode chip, "control" for other things Enter/Space activate
 // natively, else "other" (also for the document itself, null, or anything
 // left focused in a hidden panel, which must not be activated natively).
-// The active chip is read from its "active" class (kept in sync by setFlashcardMode).
-function keyTargetKind(el) {
+// The active chip is the one whose data-mode equals mode (pass flashcardMode),
+// the same test as the chip's click handler; the "active" class is only its look.
+function keyTargetKind(el, mode) {
   if (el?.closest?.("input, select, textarea, [contenteditable]")) return "field";
   if (el?.closest?.(".tab-panel:not(.active)")) return "other";
   if (el?.closest?.(".know-btn")) return "rate";
   if (el?.closest?.('.tab-btn[data-group="flashcards"]')) return "deckTab";
   if (el?.closest?.(".fc-word-speak")) return "cardSpeak";
-  if (el?.closest?.("#flashcardModeChips .chip.active")) return "activeMode";
-  if (el?.closest?.("#flashcardModeChips .chip")) return "otherMode";
+  const chip = el?.closest?.("#flashcardModeChips .chip");
+  if (chip) return chip.dataset?.mode === mode ? "activeMode" : "otherMode";
   if (el?.closest?.("button, a, summary")) return "control";
   return "other";
 }
@@ -2407,7 +2409,7 @@ document.addEventListener("keydown", (e) => {
   const panel = document.querySelector(".tab-panel.active")?.id;
   if (panel !== "flashcards" && panel !== "quiz") return;
   const options = quizPlay.hidden ? [] : [...quizOptions.querySelectorAll(".option-btn")];
-  const target = keyTargetKind(e.target);
+  const target = keyTargetKind(e.target, flashcardMode);
   const shortcut = shortcutAction(e, target, {
     panel,
     cardShown: flashcardOrder.length > 0,

@@ -15,9 +15,12 @@ const block = appSrc.match(/^\/\/ --- Keyboard shortcuts \(Kartičky, Kvíz\) --
 if (!block) throw new Error("Blok klávesových zkratek v app.js nenalezen");
 
 // Prvek, na který jde fokus: closest odpovídá podle zadaného druhu.
-const target = (kind) => {
+// Čip režimu nese data-mode: aktivní „review“ (výchozí režim v setup), jiný „all“;
+// mode přepíše data-mode (čip „all“ při režimu „all“ je aktivní).
+const target = (kind, mode = kind === "activeMode" ? "review" : "all") => {
   const el = {
     blurred: 0,
+    dataset: { mode },
     blur() { el.blurred++; },
     closest(sel) {
       if (kind === "field") return /input/.test(sel) ? el : null;
@@ -28,8 +31,8 @@ const target = (kind) => {
       // 🔊 slova na zadní straně karty.
       if (kind === "cardSpeak") return sel === ".fc-word-speak" || /button/.test(sel) ? el : null;
       // Aktivní a neaktivní čip režimu Kartiček.
-      if (kind === "activeMode") return /flashcardModeChips/.test(sel) || /button/.test(sel) ? el : null;
-      if (kind === "otherMode") return (/flashcardModeChips/.test(sel) && !/\.active/.test(sel)) || /button/.test(sel) ? el : null;
+      // Aktivní je ten, jehož data-mode se rovná flashcardMode (ne třída .active).
+      if (kind === "activeMode" || kind === "otherMode") return /flashcardModeChips/.test(sel) || /button/.test(sel) ? el : null;
       // Tlačítko, na kterém zůstal fokus ve skrytém panelu.
       if (kind === "stale") return sel === ".tab-panel:not(.active)" || /button/.test(sel) ? el : null;
       return null;
@@ -38,7 +41,7 @@ const target = (kind) => {
   return el;
 };
 
-function setup({ panel = "flashcards", order = [0], revealed = false, swapPending = false,
+function setup({ panel = "flashcards", mode = "review", order = [0], revealed = false, swapPending = false,
   quizHidden = false, options = 4, optionsDisabled = false } = {}) {
   const clicks = [];
   const btn = (name, extra = {}) => ({ name, disabled: false, click() { clicks.push(name); }, ...extra });
@@ -52,6 +55,7 @@ function setup({ panel = "flashcards", order = [0], revealed = false, swapPendin
     document,
     quizPlay: { hidden: quizHidden },
     quizOptions: { querySelectorAll: () => optionBtns },
+    flashcardMode: mode,
     flashcardOrder: order,
     flashcardRevealed: revealed,
     flashcardSwapPending: swapPending,
@@ -62,8 +66,8 @@ function setup({ panel = "flashcards", order = [0], revealed = false, swapPendin
   const run = new Function(...Object.keys(env), block[0]);
   run(...Object.values(env));
   assert.ok(handler, "listener keydown se nezaregistroval");
-  const press = (key, kind = "other", extra = {}) => {
-    const t = target(kind);
+  const press = (key, kind = "other", extra = {}, chipMode) => {
+    const t = target(kind, chipMode);
     const ev = {
       key, code: /^\d$/.test(key) ? "Digit" + key : key, repeat: false,
       ctrlKey: false, altKey: false, metaKey: false, defaultPrevented: false, target: t,
@@ -211,6 +215,23 @@ test("AC12/AC13: neaktivní čip nechá mezerník, Enter i šipky prohlížeči"
     assert.strictEqual(t.blurred, 0, k);
   }
   assert.deepStrictEqual(app.clicks, []);
+});
+
+test("režim z flashcardMode: v režimu Všechny karty je aktivní čip „all“, ne „review“ (AC13, AC14)", () => {
+  // Mezerník na čipu „all“ při režimu „all“ otočí kartu – listener předává flashcardMode.
+  const all = setup({ mode: "all", revealed: true });
+  const active = all.press(" ", "activeMode", {}, "all");
+  assert.strictEqual(active.ev.prevented, 1);
+  assert.strictEqual(active.t.blurred, 1);
+  assert.deepStrictEqual(all.clicks, ["flip"]);
+  // Čip „review“ je v tomtéž režimu ten druhý: mezerník i šipky zůstanou prohlížeči.
+  const other = setup({ mode: "all", revealed: true });
+  for (const k of [" ", "ArrowRight"]) {
+    const { ev, t } = other.press(k, "otherMode", {}, "review");
+    assert.strictEqual(ev.prevented, 0, k);
+    assert.strictEqual(t.blurred, 0, k);
+  }
+  assert.deepStrictEqual(other.clicks, []);
 });
 
 test("AC1/AC2: šipky na 🔊 karty hodnotí otočenou kartu, 🔊 neblurne", () => {

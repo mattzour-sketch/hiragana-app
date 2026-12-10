@@ -59,7 +59,9 @@ chybějící znak ohlásí `tests/fonts.test.js`. Hlavní navigace je na
 mobilu pevná lišta dole, od 820 px záložky v pruhu nahoře; znak u skupiny (日 札 練 文 あ 歩) kreslí
 CSS `::before` podle `data-group`. Ikony reproduktoru, ztlumení a motivu kreslí `::before` přes
 `mask` (`--icon-*`); emoji, které do tlačítek píše `app.js`, schovává `font-size: 0`. Atribut
-`hidden` platí vždy (`[hidden] { display: none !important }`).
+`hidden` platí vždy (`[hidden] { display: none !important }`). Ve `.wod-head` je řádková mezera
+0; mezeru mezi 🔊 a zalomeným „Už znám“ dělá jejich `margin-top: 0.6rem`, kompenzovaný spodním
+okrajem `.wod-meanings` (0,4rem, součet = původní 1rem).
 
 **Rychlé odkazy na sekce.** Gramatika a Znaky mají nahoře `<nav class="section-links">` s odkazy
 `.section-link` (vzhled `.chip`) na nadpisy `.section-target` (`id` + `tabindex="-1"`) ve stejném
@@ -86,7 +88,8 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   nese `hiragana-review-session` (`saveReviewSessionForReload`, `takeSavedReviewSession`,
   `restoreReviewSession`); běžný reload ho zahodí. Spec `docs/specs/karticky-shrnuti-sezeni.md`. Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
   na aktivní čip režimu balíček nepřestaví, jen `refreshOpenDeck` (počty, prázdný stav). Počet k opakování ukazuje i odznak na záložce
-  Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`,
+  Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`
+  (u Kartiček jen přes `buildFlashcardDeck` / `refreshOpenDeck`, jednou na klik),
   `renderFlashcard`, `renderWordOfDay` a po minutě / návratu do appky (`refreshDueOnTick`).
   Zadní strana má 🔊 slova (`.fc-word-speak`, delegovaný listener na `flashcardBackEl`) a je
   `inert`, dokud karta není otočená.
@@ -97,7 +100,9 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   Záložka Kartičky (`deckTab`) a tlačítko ve skrytém panelu se chovají jako fokus mimo ovládání:
   mezerník/Enter otočí kartu a prvek se `blur()`ne, aby se záložka nativně neaktivovala (ani
   keyup) a nepřestavěla balíček; šipky na záložce hodnotí. V prázdném stavu se mezerník/Enter na
-  záložce jen spolkne (akce `none`). Aktivní čip režimu (`activeMode`) se chová jako záložka.
+  záložce jen spolkne (akce `none`). Aktivní čip režimu (`activeMode`) se chová jako záložka;
+  aktivní je čip s `data-mode === flashcardMode` (`keyTargetKind(el, mode)`, stejně jako handler
+  kliku), třída `.chip.active` je jen vzhled.
   Na 🔊 slova karty (`cardSpeak`) šipky hodnotí otočenou kartu, mezerník/Enter nativně přehraje.
   Na neaktivním čipu režimu (`otherMode`) a jiném tlačítku/odkazu (`control`) platí nativní
   chování (mezerník/Enter přepne režim / stiskne) a **šipky nehodnotí**. Kvíz: číslice 1…N vybírá možnost podle `e.code`
@@ -181,7 +186,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 274 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 281 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

@@ -184,18 +184,40 @@ test("keyTargetKind: pole, ✓/✗, jiné ovládací prvky, zbytek", () => {
   assert.strictEqual(keyTargetKind({}), "other", "document nemá closest");
 });
 
+// Falešný čip režimu: na selektor čipu (a na extraMatches) vrátí prvek s data-mode.
+const chip = (mode, ...extraMatches) => {
+  const node = { dataset: { mode } };
+  return {
+    closest: (sel) => (sel === "#flashcardModeChips .chip" ? node
+      : extraMatches.some((m) => sel.split(", ").includes(m)) ? node : null),
+  };
+};
+
 test("keyTargetKind: 🔊 karty, aktivní a neaktivní čip režimu se liší od jiných tlačítek (AC23)", () => {
   const el = (...matches) => ({ closest: (sel) => (matches.some((m) => sel.split(", ").includes(m)) ? {} : null) });
   assert.strictEqual(keyTargetKind(el(".fc-word-speak", ".speak-btn", "button")), "cardSpeak");
-  assert.strictEqual(keyTargetKind(el("#flashcardModeChips .chip.active", "#flashcardModeChips .chip", "button")), "activeMode");
-  assert.strictEqual(keyTargetKind(el("#flashcardModeChips .chip", "button")), "otherMode");
+  assert.strictEqual(keyTargetKind(chip("review", "button"), "review"), "activeMode");
+  assert.strictEqual(keyTargetKind(chip("all", "button"), "review"), "otherMode");
+  assert.strictEqual(keyTargetKind(chip("all", "button"), "all"), "activeMode");
+  assert.strictEqual(keyTargetKind(chip("review", "button"), "all"), "otherMode");
   // Tlačítka věty na zadní straně zůstávají jiné tlačítko (AC5).
   assert.strictEqual(keyTargetKind(el(".fc-example-speak", ".speak-btn", "button")), "control");
   assert.strictEqual(keyTargetKind(el(".fc-example-reveal", "button")), "control");
   // Ve skrytém panelu je i čip a 🔊 fokus mimo ovládání.
   assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", ".fc-word-speak", "button")), "other");
-  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "#flashcardModeChips .chip.active", "#flashcardModeChips .chip", "button")), "other");
-  assert.strictEqual(keyTargetKind(el(".tab-panel:not(.active)", "#flashcardModeChips .chip", "button")), "other");
+  assert.strictEqual(keyTargetKind(chip("review", ".tab-panel:not(.active)", "button"), "review"), "other");
+  assert.strictEqual(keyTargetKind(chip("all", ".tab-panel:not(.active)", "button"), "review"), "other");
+});
+
+test("keyTargetKind: aktivní čip určuje režim (flashcardMode), ne třída .active (AC13, AC14)", () => {
+  // Třída a režim se rozejdou: čip má .active, ale data-mode jiného režimu → neaktivní.
+  assert.strictEqual(keyTargetKind(chip("all", "#flashcardModeChips .chip.active", "button"), "review"), "otherMode");
+  // Čip bez třídy .active, ale s data-mode aktuálního režimu → aktivní.
+  assert.strictEqual(keyTargetKind(chip("review", "button"), "review"), "activeMode");
+  // Funkce se na třídu .active vůbec neptá.
+  const asked = [];
+  keyTargetKind({ closest: (sel) => { asked.push(sel); return null; } }, "review");
+  assert.ok(!asked.some((sel) => sel.includes(".active") && sel.includes(".chip")), asked.join(" | "));
 });
 
 test("🔊 karty, aktivní a neaktivní čip: klávesa × cíl × stav karty (AC1–AC14, AC23)", () => {
