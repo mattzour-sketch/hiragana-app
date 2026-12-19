@@ -134,3 +134,16 @@ Sezení se teď vynuluje bez varování tapem na neaktivní čip režimu, odchod
 > výhrady: Reviewer: součet 0,4rem + 0,6rem hlídají jen komentáře v style.css; pojistkový test ve flashcard-review-flow je regexem navázaný na formátování buildFlashcardDeck. AC17 (mezerník/šipky na čipech) ručně neověřeno, jen testy. User-advocate mimo rozsah: Už znám nejde vrátit při omylu.
 > architekt: návrh docs/design/drobnosti-po-kole-3.md
 Tlačítko „Už znám“ ve Slově dne ať má pod 🔊 svislou mezeru, když spadne na vlastní řádek. Úklid v Kartičkách: refreshDueCount se při opakovaném kliku nevolá dvakrát a zkratky čtou režim z jednoho místa.
+## Sezení opakování: je vidět, že pokračuje
+> stav: hotovo s výhradami · 2026-12-19 20:40
+> soubory: CLAUDE.md, app.js, docs/design/sezeni-opakovani-pokracuje.md, docs/specs/sezeni-opakovani-pokracuje.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/review-session.test.js, tests/review-summary.test.js
+> commit: a69ded5
+> větev: main
+> změna: V Opakování je řádek „Sezení od H:MM“, slovo opravené ✓ zmizí z „Ještě neumíš“ a uzavřené sezení z předchozího dne se po přepnutí jazyka neobnoví.
+> testy: node --test: 300/300 pass
+> vyzkoušet: Kartičky → Opakování: ohodnoť kartu ✗ a pak jiné ✓, nahoře se objeví „Sezení od H:MM“; dej ✗ a později stejnému slovu ✓ a ve shrnutí slovo v „Ještě neumíš“ chybí.
+> předpoklady: Řádek ukazuje jen čas začátku (24h H:MM, bez data), objeví se po prvním hodnocení; nové sezení se pozná chybějícím řádkem. Opravené slovo zůstává v počtu ✗. sessionStorage hiragana-review-session zůstává v:1 s volitelným polem started, starý tvar se čte.
+> výhrady: User-advocate: po opravě ✗→✓ ukazuje shrnutí např. 1 ✗, ale „Ještě neumíš“ je prázdné – zvážit poznámku nebo seznam „Opraveno“. Ranní nedokončené sezení pokračuje až do večera (řádek to jen ukáže). Do 420 px je pod počítadlem trvale rezervovaný druhý řádek; nevykresleno na 421–460 px a se zvětšeným písmem, tam by karta mohla poskočit. Browser panel nebyl k dispozici, UI ověřeno v headless Edge nad kopií.
+> architekt: plán docs/design/sezeni-opakovani-pokracuje.md; odchylka: media query do 420 px s rezervovaným řádkem
+Ať je v Kartičkách poznat, jestli sezení opakování pokračuje, nebo začalo znovu (třeba „od 8:15“). Slovo dané ✗ a později ✓ ať zmizí z „Ještě neumíš“. Uzavřené sezení přenesené přes přepnutí jazyka po půlnoci nemá ukázat včerejší shrnutí.
+
