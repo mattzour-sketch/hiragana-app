@@ -442,15 +442,39 @@ function nextDueTime() {
 }
 // Ratings given in Kartičky → Opakování, for the summary shown when the deck runs out.
 // `missed` holds card indices, each listed once; `day` is the local day of the first
-// rating; `closed` = its summary has been shown.
+// rating and `started` its moment in ms (null if unknown); `closed` = its summary has
+// been shown.
 function emptyReviewSession() {
-  return { right: 0, wrong: 0, missed: [], day: null, closed: false };
+  return { right: 0, wrong: 0, missed: [], day: null, started: null, closed: false };
 }
-function recordReviewAnswer(session, cardIndex, correct, day) {
-  const started = session.right + session.wrong === 0 ? day : session.day;
-  if (correct) return { ...session, right: session.right + 1, day: started };
+// ✓ takes the word off `missed` (it lists words by their last rating), but the ✗
+// already counted stays in `wrong`.
+function recordReviewAnswer(session, cardIndex, correct, day, at = null) {
+  const first = session.right + session.wrong === 0;
+  const timing = { day: first ? day : session.day, started: first ? at : session.started };
+  if (correct) {
+    const missed = session.missed.includes(cardIndex)
+      ? session.missed.filter(i => i !== cardIndex) : session.missed;
+    return { ...session, right: session.right + 1, missed, ...timing };
+  }
   const missed = session.missed.includes(cardIndex) ? session.missed : [...session.missed, cardIndex];
-  return { ...session, wrong: session.wrong + 1, missed, day: started };
+  return { ...session, wrong: session.wrong + 1, missed, ...timing };
+}
+// Local 24-hour "H:MM" (8:05, 13:40, 0:07); takes ms or a Date.
+function formatClockTime(ms) {
+  const d = new Date(ms);
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+// Start of the session for the "Sezení od H:MM" line: only in review mode and
+// once something was rated; null hides the line.
+function reviewSessionStart(session, mode) {
+  return mode === "review" && session.right + session.wrong > 0 && session.started !== null
+    ? session.started : null;
+}
+// After a language switch a finished session's summary is shown again only on
+// its own local day; otherwise Kartičky open as a new arrival.
+function restoresReviewSummary(saved, today) {
+  return saved.closed && saved.right + saved.wrong > 0 && saved.day === today;
 }
 // A new arrival in Kartičky (another panel, the other mode chip) continues an
 // unfinished session of the same local day; anything else starts from zero.
@@ -463,18 +487,20 @@ function continuesReviewSession(session, today) {
 function serializeReviewSession(session, keyOfIndex) {
   if (session.right + session.wrong === 0) return null;
   return JSON.stringify({ v: 1, day: session.day, right: session.right, wrong: session.wrong,
-    missed: session.missed.map(keyOfIndex), closed: session.closed });
+    missed: session.missed.map(keyOfIndex), closed: session.closed, started: session.started });
 }
 // Tolerant: anything malformed gives an empty session, never an exception.
 // `indexOfKey` returns -1 for a word no longer in FLASHCARDS (it is dropped).
 // Checks the object inline (not isPlainObject), so it can be extracted on its own.
-function parseReviewSession(raw, indexOfKey) {
+// `started` is optional: missing or invalid (not a past moment of `day`) gives null
+// and keeps the session.
+function parseReviewSession(raw, indexOfKey, now = Date.now()) {
   let stored = null;
   try { stored = JSON.parse(raw); } catch { return emptyReviewSession(); }
   if (stored === null || typeof stored !== "object" || Array.isArray(stored) || stored.v !== 1) {
     return emptyReviewSession();
   }
-  const { day, right, wrong, missed, closed } = stored;
+  const { day, right, wrong, missed, closed, started } = stored;
   const count = (x) => Number.isSafeInteger(x) && x >= 0;
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return emptyReviewSession();
   if (!count(right) || !count(wrong) || right + wrong === 0) return emptyReviewSession();
@@ -487,7 +513,9 @@ function parseReviewSession(raw, indexOfKey) {
     const i = indexOfKey(key);
     if (i !== -1 && !indices.includes(i)) indices.push(i);
   });
-  return { right, wrong, missed: indices, day, closed };
+  const start = Number.isSafeInteger(started) && started > 0 && started <= now
+    && localDateKey(new Date(started)) === day ? started : null;
+  return { right, wrong, missed: indices, day, started: start, closed };
 }
 // Due count on the Kartičky tab: nothing at zero, capped so it stays small.
 function dueBadgeText(n) {
@@ -735,6 +763,7 @@ const flashcardEl = document.getElementById("flashcard");
 const flashcardFrontEl = document.getElementById("flashcardFront");
 const flashcardBackEl = document.getElementById("flashcardBack");
 const flashcardCountEl = document.getElementById("flashcardCount");
+const flashcardSessionEl = document.getElementById("flashcardSession");
 const flashcardKnownEl = document.getElementById("flashcardKnown");
 const flashcardEmptyEl = document.getElementById("flashcardEmpty");
 const flashcardEmptyTitleEl = document.getElementById("flashcardEmptyTitle");
@@ -817,8 +846,16 @@ function renderReviewSummary() {
   });
 }
 
+// "Sezení od H:MM": shows that ratings go into a session that is already running.
+function renderReviewSessionLine() {
+  const start = reviewSessionStart(reviewSession, flashcardMode);
+  flashcardSessionEl.hidden = start === null;
+  flashcardSessionEl.textContent = start === null ? "" : t("fc.sessionSince", { time: formatClockTime(start) });
+}
+
 function renderFlashcard() {
   refreshDueCount();
+  renderReviewSessionLine();
   flashcardKnownEl.textContent = t("fc.longTerm", { n: longTermCardCount(), total: FLASHCARDS.length });
 
   // The back's buttons (🔊 word, sentence) stay out of the Tab order while it
@@ -1017,8 +1054,10 @@ function answerFlashcard(correct) {
   updateKanaStat(key, correct);
   const entry = scheduleSrs(key, correct);
   if (flashcardMode === "review") {
+    const now = new Date();
     reviewSession = recordReviewAnswer(reviewSession, flashcardOrder[flashcardIndex], correct,
-      localDateKey(new Date()));
+      localDateKey(now), now.getTime());
+    renderReviewSessionLine();
   }
   srsHintEl.textContent = correct
     ? t("fc.answeredYes", { word: key, time: formatInterval(SRS_INTERVALS_MS[entry.box]) })
@@ -1093,6 +1132,8 @@ function takeSavedReviewSession() {
 // After a language switch: an unfinished session continues on the next arrival;
 // a finished one whose summary was on screen is shown again (showSummary).
 function restoreReviewSession(saved, showSummary) {
+  // A finished session of another day is dropped; showTab already built a fresh deck.
+  if (showSummary && !restoresReviewSummary(saved, localDateKey(new Date()))) return;
   reviewSession = saved;
   if (showSummary) buildFlashcardDeck({ summaryOnly: true });
 }
