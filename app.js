@@ -427,6 +427,67 @@ function introduceCard(key, asKnown = false) {
   }
   return added;
 }
+// "Vrátit": the data part of the last undoable step ("Už znám" in the word of
+// the day, ✓/✗ in Kartičky). `prev` = the word's SRS entry before the step (null
+// = none), `wrote` = the entry the step wrote, `day` = local day of the step's
+// activity, `stat` = null (no stats change) or { correct, had } (rating direction
+// and whether the word had a stats entry). Entries are copied so later writes
+// can't alias them. Kept in memory only.
+function undoStep(key, prev, wrote, day, stat = null) {
+  return {
+    key,
+    prev: prev ? { box: prev.box, due: prev.due } : null,
+    wrote: { box: wrote.box, due: wrote.due },
+    day,
+    stat: stat ? { correct: stat.correct, had: stat.had } : null,
+  };
+}
+// The step's SRS entry is still there unchanged (nothing else rewrote or removed it).
+function srsUndoMatches(current, wrote) {
+  return Boolean(current && wrote && current.box === wrote.box && current.due === wrote.due);
+}
+// Undoes the step on plain objects { srs, stats, activity } (stats only needed
+// when step.stat): the SRS entry back to `prev`, one answer off the word's stats
+// and one off the step's day. Returns false and changes nothing when the SRS
+// entry was changed elsewhere meanwhile. Missing stats or day entries are left
+// as they are. Inline on purpose, so it can be extracted on its own.
+function applyUndo(stores, step) {
+  const { srs, stats, activity } = stores;
+  if (!srsUndoMatches(srs[step.key], step.wrote)) return false;
+  if (step.prev) srs[step.key] = { box: step.prev.box, due: step.prev.due };
+  else delete srs[step.key];
+  if (step.stat && stats && stats[step.key]) {
+    const s = stats[step.key];
+    const field = step.stat.correct ? "correct" : "wrong";
+    s[field] = Math.max(0, (s[field] || 0) - 1);
+    if (!step.stat.had && !s.correct && !s.wrong) delete stats[step.key];
+  }
+  if (activity[step.day] > 1) activity[step.day] -= 1;
+  else if (activity[step.day] === 1) delete activity[step.day];
+  return true;
+}
+// Deck after undoing a rating: review puts the card back at its old place
+// (clamped), "all" keeps the order and points at the card. Returns a new array.
+function deckAfterUndo(order, mode, cardIndex, position) {
+  const next = order.slice();
+  if (mode === "review") {
+    if (next.includes(cardIndex)) return { order: next, index: next.indexOf(cardIndex) };
+    const at = Math.min(position, next.length);
+    next.splice(at, 0, cardIndex);
+    return { order: next, index: at };
+  }
+  return { order: next, index: Math.max(0, next.indexOf(cardIndex)) };
+}
+// Writes an undo to localStorage; nothing is written when applyUndo refuses.
+// SRS first: it is the entry that was checked.
+function undoStoredStep(step) {
+  const stores = { srs: loadSrs(), stats: step.stat ? loadKanaStats() : null, activity: loadActivity() };
+  if (!applyUndo(stores, step)) return false;
+  saveSrs(stores.srs);
+  if (step.stat) saveKanaStats(stores.stats);
+  localStorage.setItem(ACTIVITY_KEY, JSON.stringify(stores.activity));
+  return true;
+}
 function introducedCount() {
   const srs = loadSrs();
   return FLASHCARDS.filter(card => srs[segmentsToPlainText(card.segments)]).length;
@@ -693,7 +754,12 @@ let flashcardExampleRevealed = false;
 // Continues on a new arrival in Kartičky (another panel, the other mode chip)
 // on the same local day until its summary has been shown; kept across
 // "Další dávka", a re-click on the open tab / active mode and a language switch.
+// Only ever replaced, never mutated: an undo snapshot keeps a reference to it.
 let reviewSession = emptyReviewSession();
+// "Vrátit" in the #srsHint line: the last rating ({ ...undoStep(), cardIndex,
+// position, mode, session }), null = nothing to undo. Memory only, one step;
+// cleared by buildFlashcardDeck, a new rating and the undo itself.
+let flashcardUndo = null;
 // sessionStorage, only across a language switch; not progress, not in the backup.
 const REVIEW_SESSION_KEY = "hiragana-review-session";
 
@@ -774,7 +840,8 @@ const flashcardSummaryEl = document.getElementById("flashcardSummary");
 const flashcardMissedEl = document.getElementById("flashcardMissed");
 const flashcardActionsEl = document.getElementById("flashcardActions");
 const flashcardKnowActionsEl = document.getElementById("flashcardKnowActions");
-const srsHintEl = document.getElementById("srsHint");
+const srsHintTextEl = document.getElementById("srsHintText");
+const flashcardUndoBtn = document.getElementById("flashcardUndo");
 const dueCountEl = document.getElementById("dueCount");
 const flashcardKnowBtn = document.getElementById("flashcardKnowBtn");
 const flashcardDontKnowBtn = document.getElementById("flashcardDontKnow");
@@ -788,6 +855,13 @@ function setFlashcardRevealed(revealed) {
 // "Další dávka" passes keepSession (and reopens a finished session); other callers
 // are new arrivals, which continue an unfinished session of today. summaryOnly
 // shows a restored finished session's summary (an empty deck) after a language switch.
+// Every write to the #srsHint line goes through here: overwriting the line
+// itself would drop the "Vrátit" button inside it.
+function setSrsHint(text) {
+  srsHintTextEl.textContent = text;
+  flashcardUndoBtn.hidden = !text || !flashcardUndo;
+}
+
 function buildFlashcardDeck({ keepSession = false, summaryOnly = false } = {}) {
   if (keepSession) reviewSession = { ...reviewSession, closed: false };
   else if (!summaryOnly && !continuesReviewSession(reviewSession, localDateKey(new Date()))) {
@@ -802,7 +876,8 @@ function buildFlashcardDeck({ keepSession = false, summaryOnly = false } = {}) {
   flashcardSwapPending = false;
   setFlashcardRevealed(false);
   flashcardEl.classList.remove("flipped");
-  srsHintEl.textContent = "";
+  flashcardUndo = null;
+  setSrsHint("");
   renderFlashcard();
 }
 
@@ -1049,6 +1124,13 @@ function answerFlashcard(correct) {
   if (flashcardOrder.length === 0 || !flashcardRevealed || flashcardSwapPending) return;
   const card = FLASHCARDS[flashcardOrder[flashcardIndex]];
   const key = segmentsToPlainText(card.segments);
+  // State before the rating, for "Vrátit".
+  const cardIndex = flashcardOrder[flashcardIndex];
+  const position = flashcardIndex;
+  const prev = loadSrs()[key] || null;
+  const had = Boolean(loadKanaStats()[key]);
+  const session = reviewSession;
+  const mode = flashcardMode;
   // Feed the shared adaptive stats so the quiz and typing drills prioritise
   // words the user doesn't know yet.
   updateKanaStat(key, correct);
@@ -1059,9 +1141,11 @@ function answerFlashcard(correct) {
       localDateKey(now), now.getTime());
     renderReviewSessionLine();
   }
-  srsHintEl.textContent = correct
+  flashcardUndo = { ...undoStep(key, prev, entry, localDateKey(new Date()), { correct, had }),
+    cardIndex, position, mode, session };
+  setSrsHint(correct
     ? t("fc.answeredYes", { word: key, time: formatInterval(SRS_INTERVALS_MS[entry.box]) })
-    : t("fc.answeredNo", { word: key, time: formatInterval(SRS_INTERVALS_MS[0]) });
+    : t("fc.answeredNo", { word: key, time: formatInterval(SRS_INTERVALS_MS[0]) }));
 
   if (flashcardMode === "review") {
     // The card is scheduled now, so it leaves this session's deck.
@@ -1078,6 +1162,31 @@ function answerFlashcard(correct) {
   }
 }
 
+// "Vrátit": data back to before the last rating, the card back in the deck,
+// turned over so it can be rated again. When the word's SRS entry was changed
+// elsewhere meanwhile nothing is written and the deck shows the real state.
+function undoFlashcardRating() {
+  const undo = flashcardUndo;
+  if (!undo) return;
+  flashcardUndo = null;
+  if (undo.mode !== flashcardMode || !undoStoredStep(undo)) {
+    setSrsHint("");
+    refreshOpenDeck();
+    return;
+  }
+  if (undo.mode === "review") reviewSession = undo.session;
+  ({ order: flashcardOrder, index: flashcardIndex } =
+    deckAfterUndo(flashcardOrder, undo.mode, undo.cardIndex, undo.position));
+  // A swap still in flight ("Všechny karty", within 550 ms) must not move away.
+  flashcardSwapGen++;
+  flashcardSwapPending = false;
+  flashcardFlipped = true;
+  setFlashcardRevealed(true);
+  setSrsHint("");
+  renderFlashcard();
+}
+
+flashcardUndoBtn.addEventListener("click", undoFlashcardRating);
 flashcardKnowBtn.addEventListener("click", () => answerFlashcard(true));
 flashcardDontKnowBtn.addEventListener("click", () => answerFlashcard(false));
 flashcardNextBatchEl.addEventListener("click", () => buildFlashcardDeck({ keepSession: true }));
@@ -1229,6 +1338,10 @@ const wodContentEl = document.getElementById("wodContent");
 // FLASHCARDS index of the word on screen (-1 = empty state), read by the
 // delegated click handler below.
 let wodCardIndex = -1;
+// "Vrátit" in the "Už znám" note: { ...undoStep(), wod } (wod = the stored word
+// of the day before the step), null = nothing to undo. Memory only, one step;
+// any render without the note clears it.
+let wodUndo = null;
 
 // Each sentence is its own gloss root (own .flashcard-gloss-bar), because
 // toggleGloss tells tokens apart only by their segment index. The Japanese text
@@ -1255,6 +1368,8 @@ function wodSentenceHtml(ex, card, i) {
 // { learned: true } after "Naučeno" (note in the actions, says when the word
 // comes back), { knownCard } after "Už znám" (note on top, above the next word).
 function renderWordOfDay(after = {}) {
+  // The undo lives only as long as the note it sits in.
+  if (!after.knownCard) wodUndo = null;
   // "Naučeno" and "Už znám" change the review schedule.
   refreshDueCount();
   const srs = loadSrs();
@@ -1270,7 +1385,9 @@ function renderWordOfDay(after = {}) {
         word: segmentsToPlainText(after.knownCard.segments),
         romaji: after.knownCard.romaji,
         time: formatInterval(SRS_INTERVALS_MS[SRS_MASTERED_BOX]),
-      })}</p>`
+      })}${wodUndo
+        ? ` <button type="button" class="undo-btn" data-action="undo">${t("common.undo")}</button>`
+        : ""}</p>`
     : "";
   const cardIndex = state
     ? FLASHCARDS.findIndex(card => segmentsToPlainText(card.segments) === state.key)
@@ -1333,8 +1450,9 @@ function renderWordOfDay(after = {}) {
 // Extra guard against a fast double tap: the second tap would land on the
 // re-rendered screen (after "Naučeno" on "Další slovo", after "Už znám" on the
 // next word's buttons, after "Další slovo" on the next word's "Už znám") and skip
-// or introduce a word, or leave for Kartičky. "learn", "known" and "next" set
-// it; they and "review" honour it.
+// or introduce a word, or leave for Kartičky; after "Vrátit" on the restored
+// word's buttons. "learn", "known", "next" and "undo" set it; they and "review"
+// honour it.
 const WOD_NEXT_GUARD_MS = 700;
 let wodActionBlockedUntil = 0;
 
@@ -1346,6 +1464,17 @@ wodContentEl.addEventListener("click", (e) => {
     if (Date.now() < wodActionBlockedUntil) return;
     setFlashcardMode("review");
     showTab("flashcards");
+    return;
+  }
+  // Before the card lookup: the note with "Vrátit" also shows in the empty state.
+  if (action === "undo") {
+    if (Date.now() < wodActionBlockedUntil) return;
+    wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
+    const undo = wodUndo;
+    wodUndo = null;
+    // Changed elsewhere meanwhile: nothing is written, the render shows the real state.
+    if (undo && undoStoredStep(undo) && undo.wod) saveWordOfDayState(undo.wod);
+    renderWordOfDay();
     return;
   }
   const card = FLASHCARDS[wodCardIndex];
@@ -1367,7 +1496,9 @@ wodContentEl.addEventListener("click", (e) => {
       renderWordOfDay();
       return;
     }
-    const next = nextWordOfDayState(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, loadSrs());
+    const prevWod = loadWordOfDayState();
+    wodUndo = { ...undoStep(key, null, loadSrs()[key], localDateKey(new Date())), wod: prevWod };
+    const next = nextWordOfDayState(prevWod, localDateKey(new Date()), FLASHCARDS, loadSrs());
     if (next) saveWordOfDayState(next);
     renderWordOfDay({ knownCard: card });
     window.scrollTo(0, 0);

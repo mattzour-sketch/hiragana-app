@@ -107,15 +107,15 @@ function branch(action) {
   return appSrc.slice(start, end);
 }
 
-test("dvojklik: learn, known, next i review se během ochrany ignorují; learn, known i next ochranu nastaví", () => {
-  for (const action of ["learn", "known", "next", "review"]) {
+test("dvojklik: learn, known, next, undo i review se během ochrany ignorují; learn, known, next i undo ochranu nastaví", () => {
+  for (const action of ["learn", "known", "next", "undo", "review"]) {
     const body = branch(action);
     const firstLine = body.split("\n")[1].trim();
     assert.strictEqual(firstLine, "if (Date.now() < wodActionBlockedUntil) return;",
       `${action}: kontrola ochrany musí být první, před jakýmkoli zápisem`);
   }
   // next ochranu nastaví taky: po posunu nahoru by druhý dotek trefil „Už znám“ v hlavičce
-  for (const action of ["learn", "known", "next"]) {
+  for (const action of ["learn", "known", "next", "undo"]) {
     assert.match(branch(action), /wodActionBlockedUntil = Date\.now\(\) \+ WOD_NEXT_GUARD_MS;/,
       `${action} musí nastavit ochranu`);
   }
@@ -136,4 +136,40 @@ test("pravidlo 7: poznámka Už znám dosazuje jen klíč a romaji karty z data.
     "romaji: after.knownCard.romaji",
     "time: formatInterval(SRS_INTERVALS_MS[SRS_MASTERED_BOX])",
   ]);
+});
+
+// --- Vrátit „Už znám“ (t-4aa38ea4, docs/specs/uz-znam-vratit.md) ---
+
+test("Vrátit: větev undo stojí před vyhledáním karty, takže funguje i v prázdném stavu (AC1, AC9)", () => {
+  const undoAt = appSrc.indexOf('if (action === "undo") {');
+  const cardAt = appSrc.indexOf("const card = FLASHCARDS[wodCardIndex];\n  if (!card) return;");
+  assert.notStrictEqual(cardAt, -1);
+  assert.ok(undoAt !== -1 && undoAt < cardAt, "undo musí být před if (!card) return;");
+});
+
+test("Vrátit: nejdřív se vrátí data (undoStoredStep), stav Slova dne jen po úspěchu, pak render (AC3, AC4, AC25)", () => {
+  const body = branch("undo");
+  assert.match(body, /const undo = wodUndo;\s*wodUndo = null;/, "snímek se spotřebuje hned (dvojklik)");
+  assert.match(body, /if \(undo && undoStoredStep\(undo\) && undo\.wod\) saveWordOfDayState\(undo\.wod\);/);
+  assert.ok(body.indexOf("undoStoredStep(") < body.indexOf("renderWordOfDay()"));
+});
+
+test("Vrátit: known vyplní snímek až po úspěšném introduceCard a ze stavu před posunem (AC2, AC4)", () => {
+  const known = branch("known");
+  const introAt = known.indexOf("if (!introduceCard(key, true))");
+  const prevAt = known.indexOf("const prevWod = loadWordOfDayState();");
+  const undoAt = known.indexOf("wodUndo = ");
+  const nextAt = known.indexOf("nextWordOfDayState(prevWod,");
+  assert.ok(introAt !== -1 && prevAt > introAt && undoAt > prevAt && nextAt > undoAt);
+  assert.match(known, /wodUndo = \{ \.\.\.undoStep\(key, null, loadSrs\(\)\[key\], localDateKey\(new Date\(\)\)\), wod: prevWod \};/);
+  assert.doesNotMatch(known.slice(0, introAt), /wodUndo/);
+});
+
+test("Vrátit: render bez poznámky snímek maže, tlačítko nese jen t(\"common.undo\") (AC7, pravidlo 7)", () => {
+  const render = fnSrc("renderWordOfDay");
+  assert.match(render, /^function renderWordOfDay\(after = \{\}\) \{\n[^\n]*\n  if \(!after\.knownCard\) wodUndo = null;/);
+  const btns = render.match(/<button[^>]*data-action="undo"[^>]*>[^<]*<\/button>/g) || [];
+  assert.deepStrictEqual(btns, ['<button type="button" class="undo-btn" data-action="undo">${t("common.undo")}</button>']);
+  // Tlačítko je jen uvnitř poznámky Už znám (knownHtml) a jen se snímkem.
+  assert.match(render, /\$\{wodUndo\s*\?\s*` <button type="button" class="undo-btn" data-action="undo">/);
 });

@@ -132,7 +132,6 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
   const PARTICLE_GLOSS = {};
   const speak = () => { calls.speak++; };
   const showTab = (id) => { calls.showTab.push(id); };
-  const updateKanaStat = () => {};
   const shuffle = (a) => a.slice();
   const longTermCardCount = () => 0;
   const box = {};
@@ -140,17 +139,21 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
     i18nSrc + "\n" +
     [
       constSrc("SRS_KEY"), constSrc("SRS_INTERVALS_MS"), constSrc("SRS_MAX_BOX"), constSrc("REVIEW_BATCH"),
-      ...["loadSrs", "saveSrs", "scheduleSrs", "dueIndicesFrom", "dueCardIndices", "introducedCount",
+      constSrc("KANA_STATS_KEY"), constSrc("ACTIVITY_KEY"),
+      ...["loadKanaStats", "saveKanaStats", "updateKanaStat", "loadActivity", "addActivity", "recordActivity",
+        "undoStep", "srsUndoMatches", "applyUndo", "deckAfterUndo", "undoStoredStep", "refreshDueOnTick",
+        "loadSrs", "saveSrs", "scheduleSrs", "dueIndicesFrom", "dueCardIndices", "introducedCount",
         "nextDueTime", "firstUnintroducedIndex", "formatInterval", "segmentsToPlainText", "segmentsToHtml",
         "emptyReviewSession", "recordReviewAnswer", "dueBadgeText", "localDateKey", "continuesReviewSession",
         "serializeReviewSession", "parseReviewSession", "formatClockTime", "reviewSessionStart",
         "restoresReviewSummary"].map(fnSrc),
       flashcardBlock,
     ].join("\n") +
-    "\n; box.state = () => ({ mode: flashcardMode, order: flashcardOrder.slice(), index: flashcardIndex, session: reviewSession, pending: flashcardSwapPending });" +
+    "\n; box.state = () => ({ mode: flashcardMode, order: flashcardOrder.slice(), index: flashcardIndex, session: reviewSession, pending: flashcardSwapPending, flipped: flashcardFlipped, revealed: flashcardRevealed, undo: flashcardUndo });" +
     "\n; box.refreshDueCount = refreshDueCount;" +
     "\n; box.save = saveReviewSessionForReload; box.take = takeSavedReviewSession;" +
-    " box.restore = restoreReviewSession; box.build = buildFlashcardDeck;"
+    " box.restore = restoreReviewSession; box.build = buildFlashcardDeck;" +
+    " box.refreshOpenDeck = refreshOpenDeck; box.tick = refreshDueOnTick;"
   );
   const el = (id) => document.getElementById(id);
   // Otočit kartu a ohodnotit; animace se dokončí (časovač), pokud ne `keepPending`.
@@ -163,6 +166,7 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
     el, tabBtn, chips, store, sessionStore, sessionStorage, clock, warnings, flush, rate, calls, cards,
     state: box.state, refreshDueCount: box.refreshDueCount,
     save: box.save, take: box.take, restore: box.restore, build: box.build,
+    refreshOpenDeck: box.refreshOpenDeck, tick: box.tick,
   };
 }
 
@@ -752,4 +756,211 @@ test("přepnutí jazyka další den: rozpracované sezení začne od nuly (AC19)
   second.build();
   assert.deepStrictEqual(counts(second.state().session), { right: 0, wrong: 0, missed: [] });
   assert.strictEqual(sessionLine(second), null);
+});
+
+// --- Vrátit hodnocení (t-4aa38ea4, docs/specs/uz-znam-vratit.md) ---
+
+const PROGRESS = ["hiragana-srs", "hiragana-kana-stats", "hiragana-activity"];
+// Chybějící klíč = prázdný objekt: vrácení zapíše "{}" (záznam slova chybí, nový klíč nevzniká).
+const snapshot = (app) => PROGRESS.map((k) => (app.store.has(k) ? app.store.get(k) : "{}"));
+const undoBtn = (app) => app.el("flashcardUndo");
+const hintText = (app) => app.el("srsHintText").textContent;
+
+test("Vrátit v Opakování: data řetězcově jako před ✓, karta zpět otočená, sezení předchozí (AC10–AC15, AC18)", () => {
+  const app = makeApp({ dueWords: 3 });
+  app.rate(false); // 語0 ✗
+  assert.strictEqual(undoBtn(app).hidden, false, "Vrátit je vidět po hodnocení");
+  const before = snapshot(app);
+  const sessionBefore = app.state().session;
+  const badgeBefore = app.tabBtn.dataset.badge;
+  const countBefore = app.el("flashcardCount").textContent;
+  app.rate(true); // 語1 ✓
+  assert.match(hintText(app), /^✓ 語1 — /);
+  assert.strictEqual(undoBtn(app).hidden, false);
+  assert.deepStrictEqual(app.state().order, [2]);
+  undoBtn(app).click();
+  assert.deepStrictEqual(snapshot(app), before);
+  assert.deepStrictEqual(app.state().order, [1, 2]);
+  assert.strictEqual(app.state().index, 0);
+  assert.strictEqual(app.state().flipped, true);
+  assert.strictEqual(app.state().revealed, true);
+  assert.strictEqual(app.el("flashcard").classList.contains("flipped"), true);
+  assert.strictEqual(app.el("flashcardBack").inert, false);
+  assert.strictEqual(app.el("flashcardKnowBtn").disabled, false);
+  assert.strictEqual(app.el("flashcardDontKnow").disabled, false);
+  assert.strictEqual(app.state().session, sessionBefore);
+  assert.strictEqual(app.el("flashcardCount").textContent, countBefore);
+  assert.strictEqual(app.tabBtn.dataset.badge, badgeBefore);
+  assert.strictEqual(app.el("dueCount").textContent, badgeBefore);
+  assert.strictEqual(hintText(app), "", "řádek s potvrzením zmizí");
+  assert.strictEqual(undoBtn(app).hidden, true);
+  assert.strictEqual(app.state().undo, null);
+  // Karta jde hned ohodnotit znovu (bez otočení).
+  app.el("flashcardDontKnow").click();
+  app.flush();
+  assert.deepStrictEqual(counts(app.state().session), { right: 0, wrong: 2, missed: [0, 1] });
+});
+
+test("Vrátit první hodnocení sezení: řádek Sezení od zmizí, started null (AC14)", () => {
+  const app = makeApp({ dueWords: 2 });
+  const before = snapshot(app);
+  app.rate(true);
+  assert.strictEqual(app.el("flashcardSession").hidden, false);
+  undoBtn(app).click();
+  assert.strictEqual(app.el("flashcardSession").hidden, true);
+  assert.deepStrictEqual(app.state().session, { right: 0, wrong: 0, missed: [], day: null, started: null, closed: false });
+  assert.deepStrictEqual(snapshot(app), before, "statistika i aktivita bez záznamu znovu chybí");
+  assert.deepStrictEqual(JSON.parse(app.store.get("hiragana-kana-stats")), {});
+  assert.deepStrictEqual(JSON.parse(app.store.get("hiragana-activity")), {});
+});
+
+test("Vrátit ✓, které vyřadilo slovo z Ještě neumíš: slovo je v seznamu zpět (AC14)", () => {
+  const app = makeApp({ dueWords: 2, extraCards: 1 });
+  app.rate(false); // 語0 ✗
+  setSrs(app, "語0", { box: 0, due: NOW - 5000 }); // znovu splatné
+  app.build();
+  assert.deepStrictEqual(app.state().order, [0, 1]);
+  app.rate(true); // 語0 ✓ → z missed pryč
+  assert.deepStrictEqual(app.state().session.missed, []);
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().session.missed, [0]);
+  assert.deepStrictEqual(app.state().order, [0, 1]);
+});
+
+test("Vrátit u poslední karty: shrnutí zmizí, sezení zase otevřené, karta zpět (AC16)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(true);
+  app.rate(false);
+  assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(app.el("flashcardSummary").hidden, false);
+  assert.strictEqual(app.state().session.closed, true);
+  assert.strictEqual(undoBtn(app).hidden, false, "Vrátit je vidět i u shrnutí");
+  undoBtn(app).click();
+  assert.strictEqual(app.state().session.closed, false);
+  assert.deepStrictEqual(counts(app.state().session), { right: 1, wrong: 0, missed: [] });
+  assert.deepStrictEqual(app.state().order, [1]);
+  assert.strictEqual(app.el("flashcardEmpty").hidden, true);
+  assert.strictEqual(app.el("flashcardKnowActions").hidden, false);
+  assert.strictEqual(app.el("flashcardCount").textContent, "1 / 1");
+  assert.strictEqual(app.state().flipped, true);
+});
+
+test("Vrátit ve Všech kartách před dokončením výměny: ukáže ohodnocenou kartu, pozdější flush nepohne (AC17)", () => {
+  const app = makeApp({ dueWords: 1, extraCards: 3 });
+  app.chips[1].click();
+  const before = snapshot(app);
+  const session = app.state().session;
+  app.rate(true, { keepPending: true }); // 語0 ✓, výměna na 語1 čeká
+  assert.strictEqual(app.state().pending, true);
+  undoBtn(app).click();
+  assert.strictEqual(app.state().pending, false);
+  assert.strictEqual(app.state().index, 0);
+  app.flush();
+  assert.strictEqual(app.state().index, 0, "starý časovač index nepohne");
+  assert.strictEqual(app.state().flipped, true);
+  assert.deepStrictEqual(snapshot(app), before);
+  assert.strictEqual(app.state().session, session, "Všechny karty sezení nemění");
+});
+
+test("Vrátit ve Všech kartách po Další/Předchozí: ukáže ohodnocenou kartu (AC22)", () => {
+  const app = makeApp({ dueWords: 1, extraCards: 3 });
+  app.chips[1].click();
+  app.rate(false); // 語0 ✗ → index 1
+  app.el("flashcardNext").click();
+  app.flush();
+  assert.strictEqual(app.state().index, 2);
+  undoBtn(app).click();
+  assert.strictEqual(app.state().index, 0);
+  assert.deepStrictEqual(app.state().order, [0, 1, 2, 3]);
+  assert.strictEqual(app.state().flipped, true);
+  assert.strictEqual(app.store.get("hiragana-srs"), JSON.stringify({ "語0": { box: 1, due: NOW - 1000 } }));
+});
+
+test("nové hodnocení přepíše snímek, vrátí se jen poslední (AC19)", () => {
+  const app = makeApp({ dueWords: 3 });
+  app.rate(true); // 語0
+  const afterFirst = snapshot(app);
+  app.rate(false); // 語1
+  undoBtn(app).click();
+  assert.deepStrictEqual(snapshot(app), afterFirst);
+  assert.deepStrictEqual(app.state().order, [1, 2]);
+  assert.strictEqual(undoBtn(app).hidden, true);
+  undoBtn(app).click(); // druhý klik (dvojklik) nic
+  assert.deepStrictEqual(snapshot(app), afterFirst);
+  assert.deepStrictEqual(app.state().order, [1, 2]);
+});
+
+test("přestavění balíčku (režim, Další dávka, nový příchod) snímek smaže (AC20)", () => {
+  const app = makeApp({ dueWords: 3, extraCards: 1 });
+  app.rate(true);
+  app.build();
+  assert.strictEqual(app.state().undo, null);
+  assert.strictEqual(undoBtn(app).hidden, true);
+  assert.strictEqual(hintText(app), "");
+  app.rate(true);
+  app.chips[1].click();
+  assert.strictEqual(app.state().undo, null);
+  assert.strictEqual(undoBtn(app).hidden, true);
+  const big = makeApp({ dueWords: 21 });
+  for (let i = 0; i < 20; i++) big.rate(true);
+  assert.strictEqual(undoBtn(big).hidden, false);
+  big.el("flashcardNextBatch").click();
+  assert.strictEqual(big.state().undo, null);
+  assert.strictEqual(undoBtn(big).hidden, true);
+});
+
+test("obnova bez přestavění (aktivní čip, refreshOpenDeck, tik) snímek nechá (AC21)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(true);
+  app.chips[0].click();
+  app.refreshOpenDeck();
+  assert.strictEqual(undoBtn(app).hidden, false);
+  app.rate(true); // prázdný stav se shrnutím
+  app.el("flashcards").classList.add("active");
+  app.tick();
+  app.chips[0].click();
+  assert.strictEqual(undoBtn(app).hidden, false);
+  assert.match(hintText(app), /^✓ 語1/);
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().order, [1]);
+});
+
+test("změna jinde: vrácení nic nezapíše, Vrátit zmizí, karta zůstane mimo balíček (AC25)", () => {
+  const app = makeApp({ dueWords: 3 });
+  app.rate(true); // 語0
+  setSrs(app, "語0", { box: 5, due: NOW + HOUR }); // druhá záložka přeplánovala
+  const changed = snapshot(app);
+  const session = app.state().session;
+  undoBtn(app).click();
+  assert.deepStrictEqual(snapshot(app), changed);
+  assert.strictEqual(undoBtn(app).hidden, true);
+  assert.strictEqual(hintText(app), "");
+  assert.strictEqual(app.state().undo, null);
+  assert.deepStrictEqual(app.state().order, [1, 2]);
+  assert.strictEqual(app.state().session, session);
+});
+
+test("pravidlo 7 a statické HTML: #flashcardUndo a #srsHint se neplní přes innerHTML, zápisy jdou přes setSrsHint", () => {
+  assert.doesNotMatch(appSrc, /flashcardUndoBtn\.innerHTML|srsHint\w*\.innerHTML/);
+  assert.doesNotMatch(appSrc, /srsHintEl/, "přímý zápis do #srsHint by smazal tlačítko");
+  assert.strictEqual((appSrc.match(/srsHintTextEl\.textContent =/g) || []).length, 1, "jen v setSrsHint");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /<p class="hint srs-hint" id="srsHint"><span id="srsHintText"><\/span> <button type="button" id="flashcardUndo" class="undo-btn" hidden data-i18n="common.undo">Vrátit<\/button><\/p>/);
+});
+
+test("řádek #srsHint drží výšku tlačítka Vrátit, aby se řada Předchozí/Zamíchat/Další při jeho objevení a zmizení nehnula", () => {
+  const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
+  const rule = css.match(/^\.srs-hint \{([^}]*)\}/m);
+  assert.ok(rule, "pravidlo .srs-hint");
+  assert.match(rule[1], /min-height: var\(--tap\);/);
+  assert.match(rule[1], /display: flex;/, "text a Vrátit vedle sebe, zalomený text se vejde do výšky tlačítka");
+  const btn = css.match(/^\.srs-hint \.undo-btn \{([^}]*)\}/m);
+  assert.ok(btn, "pravidlo .srs-hint .undo-btn");
+  assert.match(btn[1], /margin: 0;/, "okraje tlačítka by řádek zvětšily nad --tap");
+});
+
+test("Vrátit při čekající výměně zvedne flashcardSwapGen a zruší pending (pojistka)", () => {
+  const body = fnSrc("undoFlashcardRating");
+  assert.ok(body.indexOf("flashcardSwapGen++") < body.indexOf("renderFlashcard()"));
+  assert.match(body, /flashcardSwapPending = false;/);
 });

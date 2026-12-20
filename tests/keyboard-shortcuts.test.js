@@ -255,3 +255,14 @@ test("🔊 karty a čipy režimu: Ctrl/Alt/Meta a opakování klávesy zkratku v
     }
   }
 });
+
+test("Vrátit (button.undo-btn) v Kartičkách je jiné tlačítko: mezerník/Enter nativně, šipky nehodnotí (AC26)", () => {
+  const el = (...matches) => ({ closest: (sel) => (matches.some((m) => sel.split(", ").includes(m)) ? {} : null) });
+  const undo = el(".undo-btn", "button");
+  assert.strictEqual(keyTargetKind(undo, "review"), "control");
+  assert.strictEqual(keyTargetKind(undo, "all"), "control");
+  for (const k of [" ", "Enter", "ArrowLeft", "ArrowRight"]) {
+    assert.strictEqual(shortcutAction(key(k), "control", card({ cardRevealed: true })), null, k);
+    assert.strictEqual(shortcutAction(key(k), "control", card({ cardShown: false, cardRevealed: true })), null, `prázdný stav ${k}`);
+  }
+});

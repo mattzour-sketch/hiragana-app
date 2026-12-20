@@ -1,0 +1,251 @@
+"use strict";
+// Chování „Vrátit“ po „Už znám“ ve Slově dne (docs/specs/uz-znam-vratit.md, body A1–A9, C25):
+// spouští skutečný blok Slova dne z app.js (od loadWordOfDayState po delegovaný listener)
+// nad falešným DOM a localStorage v paměti, s řízeným časem (ochrana WOD_NEXT_GUARD_MS, půlnoc).
+// Spustit z adresáře hiragana-app:  node --test
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
+const appSrc = read("app.js");
+
+const grab = (re, name) => {
+  const m = appSrc.match(re);
+  if (!m) throw new Error("V app.js chybí " + name);
+  return m[0];
+};
+const fnSrc = (name) => grab(new RegExp("^function " + name + "\\([\\s\\S]*?^}", "m"), name);
+const constSrc = (name) => grab(new RegExp("^const " + name + " = [\\s\\S]*?;$", "m"), name);
+
+// Blok Slova dne: od loadWordOfDayState po konec delegovaného listeneru (bez úvodního renderu).
+const wodStart = appSrc.indexOf("function loadWordOfDayState() {");
+const wodEnd = appSrc.indexOf("\nrenderWordOfDay();\n", wodStart);
+if (wodStart === -1 || wodEnd === -1) throw new Error("V app.js chybí blok Slova dne");
+const wodBlock = appSrc.slice(wodStart, wodEnd);
+
+const FNS = [
+  "segmentsToPlainText", "formatInterval", "localDateKey", "loadSrs", "saveSrs", "loadKanaStats",
+  "saveKanaStats", "loadActivity", "addActivity", "recordActivity", "introduceInSrs", "introduceAsKnown",
+  "introduceCard", "firstUnintroducedIndex", "undoStep", "srsUndoMatches", "applyUndo", "undoStoredStep",
+  "parseWordOfDayState", "resolveWordOfDay", "nextWordOfDayState", "sentencesForCard",
+];
+const SRC = [
+  constSrc("SRS_KEY"), constSrc("KANA_STATS_KEY"), constSrc("ACTIVITY_KEY"), constSrc("WOD_KEY"),
+  grab(/^const SRS_INTERVALS_MS = \[[\s\S]*?^\];/m, "SRS_INTERVALS_MS"),
+  constSrc("SRS_MASTERED_BOX"),
+  ...FNS.map(fnSrc),
+  wodBlock,
+].join("\n");
+const I18N_SRC = read("i18n.js");
+const DATA_SRC = read("data.js");
+
+const RealDate = Date;
+
+function makeWod({ now, store = new Map() }) {
+  const clock = { now };
+  class FakeDate extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(clock.now); }
+    static now() { return clock.now; }
+  }
+  const localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  let handler = null;
+  const wodContentEl = { innerHTML: "", addEventListener: (type, fn) => { if (type === "click") handler = fn; } };
+  const document = { getElementById: (id) => (id === "wodContent" ? wodContentEl : null) };
+  const calls = { showTab: [], scroll: 0, dueRefresh: 0 };
+  const box = {};
+  // eslint-disable-next-line no-new-func
+  new Function(
+    "Date", "localStorage", "document", "box", "calls",
+    I18N_SRC + "\n" + DATA_SRC + "\n" +
+    "const window = { scrollTo: () => { calls.scroll++; } };\n" +
+    "const refreshDueCount = () => { calls.dueRefresh++; };\n" +
+    "const dueCardIndices = () => [];\n" +
+    "const setFlashcardMode = () => {};\n" +
+    "const showTab = (id) => { calls.showTab.push(id); };\n" +
+    "const speak = () => {};\n" +
+    "const segmentsToHtml = () => ''; const meaningHtml = () => ''; const noteText = () => '';\n" +
+    "const exampleSegmentsToHtml = () => ''; const sentenceTranslation = () => '';\n" +
+    "const toggleGloss = () => {}; const hideGloss = () => {}; const glossForToken = () => null;\n" +
+    SRC +
+    "\n; box.render = renderWordOfDay; box.FLASHCARDS = FLASHCARDS; box.t = t;" +
+    " box.key = (i) => segmentsToPlainText(FLASHCARDS[i].segments); box.localDateKey = localDateKey;" +
+    " box.undo = () => wodUndo; box.GUARD = WOD_NEXT_GUARD_MS;"
+  )(FakeDate, localStorage, document, box, calls);
+
+  // Klik na prvek s data-action (jen pokud je v aktuálním HTML, jinak by na něj nešlo klepnout).
+  const has = (action) => wodContentEl.innerHTML.includes(`data-action="${action}"`);
+  const click = (action) => {
+    const actionEl = { dataset: { action }, textContent: "" };
+    const target = { closest: (sel) => (sel === "[data-action]" ? actionEl : null) };
+    handler({ target });
+  };
+  const raw = (k) => (store.has(k) ? store.get(k) : null);
+  const obj = (k) => JSON.parse(raw(k) || "{}");
+  return { box, clock, store, html: () => wodContentEl.innerHTML, has, click, raw, obj, calls };
+}
+
+const HOUR = 3_600_000;
+// Místní poledne, ať se den nemění, pokud ho test výslovně nepřetočí.
+const NOON = new RealDate(2026, 11, 19, 12, 0, 0).getTime();
+const TODAY = "2026-12-19";
+
+const later = (app, ms) => { app.clock.now += ms; };
+const pastGuard = (app) => later(app, app.box.GUARD + 1);
+
+test("Vrátit po Už znám: SRS, aktivita i stav Slova dne jako před kliknutím, obrazovka s A (A1, A3–A6)", () => {
+  const store = new Map([
+    ["hiragana-activity", JSON.stringify({ "2026-12-18": 2, [TODAY]: 4 })],
+    ["hiragana-srs", JSON.stringify({})],
+  ]);
+  const app = makeWod({ now: NOON, store });
+  app.box.render();
+  const A = app.box.key(0);
+  const B = app.box.key(1);
+  const before = { srs: app.raw("hiragana-srs"), act: app.raw("hiragana-activity"), wod: app.raw("hiragana-word-of-day") };
+  assert.strictEqual(JSON.parse(before.wod).key, A);
+  const htmlBefore = app.html();
+  assert.ok(app.has("known") && app.has("learn"));
+
+  app.click("known");
+  assert.deepStrictEqual(app.obj("hiragana-srs")[A].box, 3);
+  assert.strictEqual(app.obj("hiragana-activity")[TODAY], 5);
+  assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, B);
+  assert.ok(app.html().includes("wod-known-note"));
+  assert.ok(app.has("undo"), "poznámka obsahuje Vrátit");
+  assert.ok(app.html().includes(`>${app.box.t("common.undo")}</button>`));
+
+  pastGuard(app);
+  app.click("undo");
+  assert.strictEqual(app.raw("hiragana-srs"), before.srs, "SRS řetězcově shodné");
+  assert.strictEqual(app.raw("hiragana-activity"), before.act, "aktivita řetězcově shodná");
+  assert.strictEqual(app.raw("hiragana-word-of-day"), before.wod, "stav Slova dne řetězcově shodný");
+  assert.strictEqual(app.html(), htmlBefore, "obrazovka jako před Už znám (bez poznámky)");
+  assert.strictEqual(app.box.undo(), null);
+});
+
+test("Vrátit zachová pořadí n (n. slovo dnes) i stav bez n (A4)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  // „Další slovo“ → druhé slovo dne (n = 2).
+  app.store.set("hiragana-srs", JSON.stringify({ [A]: { box: 0, due: NOON + HOUR } }));
+  app.click("next");
+  const wodN = app.raw("hiragana-word-of-day");
+  assert.strictEqual(JSON.parse(wodN).n, 2);
+  pastGuard(app);
+  app.click("known");
+  assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).n, 3);
+  pastGuard(app);
+  app.click("undo");
+  assert.strictEqual(app.raw("hiragana-word-of-day"), wodN);
+  assert.ok(app.html().includes(app.box.t("wod.nth", { n: 2 })), "ukazatel pořadí 2. slovo dnes");
+});
+
+test("Vrátit během ochrany po Už znám nereaguje, po ní funguje (A8)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  later(app, 100);
+  app.click("undo");
+  assert.ok(app.obj("hiragana-srs")[A], "během ochrany se nic nevrátí");
+  assert.ok(app.has("undo"), "Vrátit zůstává");
+  pastGuard(app);
+  app.click("undo");
+  assert.strictEqual(app.obj("hiragana-srs")[A], undefined);
+});
+
+test("dvojklik na Vrátit: druhé klepnutí nezavede A přes Už znám ani Naučeno (A8, pravidlo 4)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  pastGuard(app);
+  app.click("undo");
+  later(app, 50);
+  for (const action of ["undo", "known", "learn", "next"]) app.click(action);
+  assert.strictEqual(app.obj("hiragana-srs")[A], undefined, "A není v SRS");
+  assert.ok(!app.has("undo"));
+});
+
+test("Už znám, které nic nezapsalo, Vrátit nenabídne (A2)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  // Druhá záložka mezitím slovo zavedla.
+  app.store.set("hiragana-srs", JSON.stringify({ [A]: { box: 0, due: NOON + HOUR } }));
+  app.click("known");
+  assert.ok(!app.has("undo"));
+  assert.strictEqual(app.box.undo(), null);
+});
+
+test("prázdný stav po posledním slově: Vrátit ukáže poslední slovo jako nezavedené (A1, A9)", () => {
+  const app = makeWod({ now: NOON });
+  const last = app.box.FLASHCARDS.length - 1;
+  const srs = {};
+  for (let i = 0; i < last; i++) srs[app.box.key(i)] = { box: 1, due: NOON + HOUR };
+  app.store.set("hiragana-srs", JSON.stringify(srs));
+  app.box.render();
+  assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, app.box.key(last));
+  app.click("known");
+  assert.ok(app.html().includes(app.box.t("wod.allInReview")));
+  assert.ok(app.has("undo"), "Vrátit i v prázdném stavu");
+  pastGuard(app);
+  app.click("undo");
+  assert.deepStrictEqual(app.obj("hiragana-srs"), srs);
+  assert.ok(app.has("known") && app.has("learn"), "poslední slovo zpět jako nezavedené");
+});
+
+test("odchod a návrat (render bez poznámky) Vrátit zahodí (A7)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  app.box.render(); // showTab("wordOfDay")
+  assert.ok(!app.has("undo"));
+  pastGuard(app);
+  app.click("undo"); // zastaralé klepnutí
+  assert.strictEqual(app.obj("hiragana-srs")[A].box, 3, "krok už vrátit nejde");
+});
+
+test("změna jinde: Vrátit nic nepřepíše a ukáže skutečný stav (C25)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  const B = app.box.key(1);
+  app.click("known");
+  const changed = { [A]: { box: 5, due: NOON + 99 * HOUR } };
+  app.store.set("hiragana-srs", JSON.stringify(changed));
+  const act = app.raw("hiragana-activity");
+  pastGuard(app);
+  app.click("undo");
+  assert.deepStrictEqual(app.obj("hiragana-srs"), changed);
+  assert.strictEqual(app.raw("hiragana-activity"), act, "aktivita se neodečte");
+  assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, B, "stav Slova dne se nepřepíše");
+  assert.ok(!app.has("undo"));
+});
+
+test("Už znám ve 23:59, Vrátit po půlnoci: aktivita −1 u dne kroku, render ukáže A jako Dnes", () => {
+  const evening = new RealDate(2026, 11, 18, 23, 59, 59, 900).getTime();
+  const store = new Map([["hiragana-activity", JSON.stringify({ "2026-12-18": 3 })]]);
+  const app = makeWod({ now: evening, store });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  assert.strictEqual(app.obj("hiragana-activity")["2026-12-18"], 4);
+  app.clock.now = new RealDate(2026, 11, 19, 0, 0, 1).getTime();
+  app.click("undo");
+  assert.deepStrictEqual(app.obj("hiragana-activity"), { "2026-12-18": 3 });
+  assert.strictEqual(app.obj("hiragana-srs")[A], undefined);
+  const wod = JSON.parse(app.raw("hiragana-word-of-day"));
+  assert.deepStrictEqual(wod, { date: TODAY, key: A });
+  assert.ok(app.html().includes(app.box.t("wod.today")));
+});

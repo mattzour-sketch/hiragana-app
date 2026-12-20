@@ -27,9 +27,11 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
 - `fonts/` — přibalená písma (woff2) ořezaná na znaky appky, licence OFL, `charset.txt`
   (seznam pokrytých znaků) a generátor `gen_fonts.py`; viz Architektura → Vzhled.
 - `docs/specs/` — specifikace (business-analyst), `docs/design/` — návrhy (architect);
-  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `slouceni-zalozek.md`,
-  `vylepseni-ux-ui.md`, `karticky-shrnuti-sezeni.md` a `sezeni-opakovani-pokracuje.md`, ve specs
-  navíc `ceske-vety-karticek.md`.
+  dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `uz-znam-vratit.md`,
+  `slouceni-zalozek.md`, `vylepseni-ux-ui.md`, `texty-rozvrzeni-kolo-2.md`,
+  `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
+  `karticky-zkratky-soucast-karty.md` a `drobnosti-po-kole-3.md`, ve specs navíc
+  `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -117,12 +119,25 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   (funguje i na české klávesnici a Numpadu), od 820 px mají možnosti číslo v rohu (CSS). Zkratky
   neplatí v polích, s Ctrl/Alt/Meta ani při `e.repeat`. Testy `tests/keyboard-shortcuts.test.js`
   (logika) a `tests/keyboard-listener.test.js` (listener v `app.js`).
+- Vrátit (poslední „Už znám“ ve Slově dne, poslední ✓/✗ v Kartičkách): snímek kroku je jen
+  v paměti (`wodUndo`, `flashcardUndo`, tvar z `undoStep`), žádný klíč ve storage. `applyUndo`
+  vrací záznam SRS na předchozí (nebo ho smaže), statistiku a aktivitu dne kroku o jednu
+  odpověď; zapisuje `undoStoredStep`. Kontrola změny jinde je `srsUndoMatches` (jen záznam SRS):
+  nesedí-li, nic se nezapíše a ukáže se skutečný stav. Tlačítko `.undo-btn` je ve
+  `.wod-known-note` (`data-action="undo"`, ochrana `WOD_NEXT_GUARD_MS`, větev stojí před
+  vyhledáním karty kvůli prázdnému stavu) a v `#srsHint` (`#flashcardUndo` vedle
+  `#srsHintText`; všechny zápisy do řádku jdou přes `setSrsHint`). Snímek maže
+  `renderWordOfDay` bez `knownCard`, `buildFlashcardDeck` a nové hodnocení; `refreshOpenDeck`
+  a tik ho nechají. Vrácená karta se ukáže otočená (`deckAfterUndo`, Opakování na původní místo,
+  vrací se i `reviewSession` – proto se sezení jen nahrazuje, nemutuje); vrácení zvedá
+  `flashcardSwapGen`. Pro zkratky je „Vrátit“ `control`, vlastní zkratku nemá. Spec
+  `docs/specs/uz-znam-vratit.md`, testy `tests/undo.test.js`.
 - Pokrok: pravidla zvládnuto/rozpracováno/nezačato jsou ve sbaleném `<details id="progressRules">`,
   `renderProgress` ho při každém otevření sbalí; text `prog.rules` musí odpovídat `itemMastery`.
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
   = pořadí v `FLASHCARDS`. Další slovo a jeho pořadí `n` po „Další slovo“ i „Už znám“ počítá
-  `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“ i „Další slovo“ na
-  `WOD_NEXT_GUARD_MS` tyto akce i odkaz do Kartiček (`wodActionBlockedUntil`). „Už znám“ je
+  `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“, „Další slovo“ i „Vrátit“
+  na `WOD_NEXT_GUARD_MS` tyto akce i odkaz do Kartiček (`wodActionBlockedUntil`). „Už znám“ je
   v hlavičce slova, „Naučeno“ dole.
 - Aktivita po dnech (`hiragana-activity`): klíč dne je **místní** datum (`localDateKey`).
 - Výběr řad kany pro Kvíz a Psaní (`hiragana-kana-rows`): `kanaPoolFor`, `parseKanaRows`;
@@ -157,7 +172,9 @@ deklarace na nejvyšší úrovni bez závislosti na DOM a uzávěrech.
    přepsat nic z uloženého pokroku.
 3. **Den je místní kalendářní den** (`localDateKey`), nikdy z `toISOString()`.
 4. **Do opakování (SRS) se slovo dostane jen vědomou akcí** — „Naučeno“ nebo „Už znám“ ve
-   Slově dne nebo ✓/✗ v Kartičkách. Kvíz, Psaní ani otočení karty ho nezavádějí.
+   Slově dne nebo ✓/✗ v Kartičkách. Kvíz, Psaní ani otočení karty ho nezavádějí. „Vrátit“
+   (poslední „Už znám“ ve Slově dne, poslední ✓/✗ v Kartičkách) tuto akci jen ruší a obnoví
+   předchozí stav, slovo nezavádí.
 5. **Japonský text je čistý.** Ve slovech a větách nesmí být latinka a v romaji/překladech
    japonské znaky (hlídá `tests/data-charset.test.js`).
 6. **Žádný server, žádné externí požadavky kromě hlasu prohlížeče, žádné API klíče.**
@@ -195,7 +212,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 300 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 340 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

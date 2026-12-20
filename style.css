@@ -1376,11 +1376,64 @@ h2 {
   cursor: default;
 }
 
+/* Text and "Vrátit" side by side; the line always reserves the button's tap
+   height (two lines of wrapped text fit in it too), so neither the button
+   appearing after ✓/✗ nor disappearing after "Vrátit" moves the row below:
+   a quick second tap on "Vrátit" must not land on Zamíchat/Další. */
 .srs-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   text-align: center;
   max-width: none;
-  margin: 0.7rem 0 0.4rem;
-  min-height: 1.4rem;
+  margin: 0.5rem 0 0.3rem;
+  min-height: var(--tap);
+}
+
+.srs-hint > span {
+  min-width: 0;
+}
+
+.srs-hint .undo-btn {
+  flex: none;
+  margin: 0;
+}
+
+/* "Vrátit" after "Už znám" (word of the day note) and after a ✓/✗ (#srsHint):
+   a real button in the chip style, full tap height, theme tokens only, so it
+   reads on the tinted note and in both themes. */
+.undo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-height: var(--tap);
+  margin: 0.25rem 0 0.25rem 0.4rem;
+  padding: 0 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* In the word of the day note on its own line under the text, so a wrapped
+   note keeps an even line height. */
+.wod-known-note .undo-btn {
+  display: flex;
+  width: fit-content;
+  margin: 0.5rem 0 0;
+}
+
+@media (hover: hover) {
+  .undo-btn:hover {
+    background: var(--accent-soft);
+  }
 }
 
 .flashcard-actions .secondary-btn {
