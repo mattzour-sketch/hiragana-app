@@ -159,3 +159,15 @@ Ať je v Kartičkách poznat, jestli sezení opakování pokračuje, nebo začal
 > výhrady: Klávesová zkratka pro Vrátit není (user-advocate ji chtěl). V Kartičkách se „Vrátit“ objeví vedle hlášky „… vrátí se za …“, slova se můžou plést. Když se data mezitím změnila jinde, Vrátit tiše zmizí bez vysvětlení. Řádek pod kartou má teď stálou výšku 44 px, řada Předchozí/Zamíchat/Další je o ~1 rem níž; na ~320 px s dlouhou hláškou může zbýt malý skok. Chybějící klíč localStorage může po vrácení zůstat jako {} (neškodné). Fokus po vrácení klávesnicí padne na body. Browser panel nebyl k dispozici, UI ověřeno v headless Edge nad kopií.
 > architekt: plán docs/design/uz-znam-vratit.md; odchylky: .undo-btn ve stylu chip, ve Slově dne na vlastním řádku, #srsHint se stálou výškou
 Klik na „Už znám“ omylem teď nejde vrátit. Ať jde krok hned vrátit (třeba Vrátit v toastu), v Kartičkách i ve Slově dne.
+## Shrnutí sezení po opravě ✗→✓
+> stav: hotovo s výhradami · 2026-12-20 17:18
+> soubory: CLAUDE.md, app.js, docs/design/shrnuti-opravena-slova.md, docs/specs/shrnuti-opravena-slova.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/review-session.test.js, tests/review-summary.test.js
+> commit: 654d2eb
+> větev: main
+> změna: Shrnutí sezení Opakování ukazuje řádek Opraveno: se slovy, která dostala ✗ a pak ✓, takže každé ✗ ve shrnutí patří k viditelnému slovu; přežije i přepnutí jazyka.
+> testy: node --test: 367/367 prošlo
+> vyzkoušet: V Kartičkách → Opakování ohodnoť slovo ✗, po Další dávce ho ohodnoť ✓; shrnutí ukáže Opraveno: <slovo> a prázdné Ještě neumíš se skryje. Přepni na EN – řádek zní Corrected:.
+> předpoklady: Rozhoduje poslední hodnocení slova v sezení; řádek Opraveno je pod Ještě neumíš a prázdný se skryje; řazení podle okamžiku opravy. sessionStorage hiragana-review-session zůstává v:1 s nepovinným polem fixed (stejně jako dřív started), localStorage ani záloha se nemění.
+> výhrady: User-advocate: slovo spletené víckrát (✗✓✗✓) dál dává 2 ✗ u jednoho slova – chtěl by u slova počet chyb (2×); Hotovo N počítá hodnocení, ne slova; Opraveno může být dvojznačné (návrh Napodruhé:). UI neověřeno v prohlížeči (vzhled, mezera přes :has, zalamování do 420 px), chování kryjí tokové testy.
+Po opravě slova ✗→✓ ukazuje shrnutí třeba „1 ✗“, ale „Ještě neumíš“ je prázdné. Ať shrnutí sedí (např. „Opraveno: …“).
+
