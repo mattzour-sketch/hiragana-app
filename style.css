@@ -1491,6 +1491,11 @@ h2 {
   margin: 0 0 0.8rem;
 }
 
+/* "Opraveno" right under "Ještě neumíš": a small gap, the big one closes the block. */
+.flashcard-missed:has(+ .flashcard-fixed:not([hidden])) {
+  margin-bottom: 0.3rem;
+}
+
 .flashcard-missed-word {
   font-family: var(--font-study);
   font-weight: 600;

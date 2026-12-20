@@ -2,7 +2,8 @@
 // Sezení Opakování v Kartičkách se tiše neztratí (t-d9119567): skutečné čisté
 // funkce continuesReviewSession / serializeReviewSession / parseReviewSession
 // z app.js. Spec docs/specs/karticky-shrnuti-sezeni.md; začátek sezení, formát času
-// a obnova shrnutí podle dne: docs/specs/sezeni-opakovani-pokracuje.md.
+// a obnova shrnutí podle dne: docs/specs/sezeni-opakovani-pokracuje.md; opravená slova
+// (pole fixed): docs/specs/shrnuti-opravena-slova.md.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -30,11 +31,11 @@ const D = "2026-12-10";
 const WORDS = ["ねこ", "いぬ", "みず", "やま"];
 const keyOf = (i) => WORDS[i];
 const indexOf = (key) => WORDS.indexOf(key);
-const EMPTY = { right: 0, wrong: 0, missed: [], day: null, started: null, closed: false };
+const EMPTY = { right: 0, wrong: 0, missed: [], fixed: [], day: null, started: null, closed: false };
 // 8:15 místního času dne D a „teď“ v 9:00 téhož dne (nezávislé na pásmu stroje).
 const AT = new Date(2026, 11, 10, 8, 15).getTime();
 const NOW = new Date(2026, 11, 10, 9, 0).getTime();
-const open = (extra = {}) => ({ right: 3, wrong: 1, missed: [0], day: D, started: AT, closed: false, ...extra });
+const open = (extra = {}) => ({ right: 3, wrong: 1, missed: [0], fixed: [], day: D, started: AT, closed: false, ...extra });
 const raw = (obj) => JSON.stringify({ v: 1, day: D, right: 3, wrong: 2, missed: ["いぬ", "ねこ"], closed: false, ...obj });
 
 test("pokračovat jen v rozpracovaném sezení téhož dne", () => {
@@ -48,9 +49,9 @@ test("pokračovat jen v rozpracovaném sezení téhož dne", () => {
 
 test("serializace: bez hodnocení nic, chybná slova jako klíče v pořadí", () => {
   assert.strictEqual(box.serialize(box.empty(), keyOf), null);
-  const s = { right: 2, wrong: 3, missed: [3, 0, 1], day: D, started: AT, closed: true };
+  const s = { right: 2, wrong: 3, missed: [3, 0, 1], fixed: [], day: D, started: AT, closed: true };
   assert.deepStrictEqual(JSON.parse(box.serialize(s, keyOf)),
-    { v: 1, day: D, right: 2, wrong: 3, missed: ["やま", "ねこ", "いぬ"], closed: true, started: AT });
+    { v: 1, day: D, right: 2, wrong: 3, missed: ["やま", "ねこ", "いぬ"], fixed: [], closed: true, started: AT });
 });
 
 test("round-trip serialize → parse vrátí totéž sezení (otevřené i uzavřené)", () => {
@@ -66,19 +67,19 @@ test("round-trip serialize → parse vrátí totéž sezení (otevřené i uzav�
 
 test("parse: platný obsah dá sezení s indexy", () => {
   assert.deepStrictEqual(box.parse(raw({ started: AT }), indexOf, NOW),
-    { right: 3, wrong: 2, missed: [1, 0], day: D, started: AT, closed: false });
+    { right: 3, wrong: 2, missed: [1, 0], fixed: [], day: D, started: AT, closed: false });
 });
 
 test("parse: starý tvar bez začátku se obnoví, jen bez začátku", () => {
   assert.deepStrictEqual(box.parse(raw({}), indexOf, NOW),
-    { right: 3, wrong: 2, missed: [1, 0], day: D, started: null, closed: false });
+    { right: 3, wrong: 2, missed: [1, 0], fixed: [], day: D, started: null, closed: false });
 });
 
 test("parse: neplatný začátek → started null, ostatní pole zůstanou", () => {
   const otherDay = new Date(2026, 11, 9, 23, 59).getTime();
   for (const started of ["8:15", 0, -1, 1.5, NOW + 1, otherDay, null, true, 1e300, String(AT)]) {
     assert.deepStrictEqual(box.parse(raw({ started }), indexOf, NOW),
-      { right: 3, wrong: 2, missed: [1, 0], day: D, started: null, closed: false }, String(started));
+      { right: 3, wrong: 2, missed: [1, 0], fixed: [], day: D, started: null, closed: false }, String(started));
   }
   // Okamžik právě teď je ještě platný.
   assert.strictEqual(box.parse(raw({ started: NOW }), indexOf, NOW).started, NOW);
@@ -121,7 +122,7 @@ test("parse: poškozený nebo cizí obsah → prázdné sezení bez výjimky", (
 
 test("parse: neznámé slovo se vynechá a počty zůstanou", () => {
   assert.deepStrictEqual(box.parse(raw({ missed: ["ねこ", "かさ"] }), indexOf),
-    { right: 3, wrong: 2, missed: [0], day: D, started: null, closed: false });
+    { right: 3, wrong: 2, missed: [0], fixed: [], day: D, started: null, closed: false });
 });
 
 test("parse: duplicitní slovo jen jednou", () => {
@@ -133,4 +134,65 @@ test("parse: každé prázdné sezení je nový objekt", () => {
   const b = box.parse("{", indexOf);
   assert.notStrictEqual(a, b);
   assert.notStrictEqual(a.missed, b.missed);
+});
+
+// --- Opravená slova (docs/specs/shrnuti-opravena-slova.md) ---
+
+const rawF = (obj) => JSON.stringify({ v: 1, day: D, right: 2, wrong: 3, missed: ["いぬ"], closed: true,
+  started: AT, ...obj });
+
+test("serializace: opravená slova jako klíče v pořadí, v zůstává 1 (AC24)", () => {
+  const s = { right: 2, wrong: 3, missed: [1], fixed: [3, 0], day: D, started: AT, closed: true };
+  const stored = JSON.parse(box.serialize(s, keyOf));
+  assert.strictEqual(stored.v, 1);
+  assert.deepStrictEqual(stored.fixed, ["やま", "ねこ"]);
+  assert.deepStrictEqual(stored.missed, ["いぬ"]);
+});
+
+test("round-trip se opravenými slovy vrátí totéž sezení (AC18)", () => {
+  let s = box.empty();
+  s = box.record(s, 0, false, D, AT);
+  s = box.record(s, 1, false, D, AT);
+  s = box.record(s, 2, false, D, AT);
+  s = box.record(s, 1, true, D, NOW);
+  s = box.record(s, 0, true, D, NOW);
+  assert.deepStrictEqual(s.fixed, [1, 0]);
+  assert.deepStrictEqual(box.parse(box.serialize(s, keyOf), indexOf, NOW), s);
+  const closed = { ...s, closed: true };
+  assert.deepStrictEqual(box.parse(box.serialize(closed, keyOf), indexOf, NOW), closed);
+});
+
+test("parse: platná opravená slova se převedou na indexy v pořadí", () => {
+  assert.deepStrictEqual(box.parse(rawF({ fixed: ["やま", "ねこ"] }), indexOf, NOW),
+    { right: 2, wrong: 3, missed: [1], fixed: [3, 0], day: D, started: AT, closed: true });
+});
+
+test("parse: starý tvar bez opravených → prázdné fixed, zbytek zůstane (AC19)", () => {
+  assert.deepStrictEqual(box.parse(rawF({}), indexOf, NOW),
+    { right: 2, wrong: 3, missed: [1], fixed: [], day: D, started: AT, closed: true });
+});
+
+test("parse: opravená slova, která nejsou pole řetězců → prázdné fixed, sezení platí (AC20)", () => {
+  for (const fixed of ["ねこ", null, { 0: "ねこ" }, ["ねこ", 1], [null], 5, true]) {
+    assert.deepStrictEqual(box.parse(rawF({ fixed }), indexOf, NOW),
+      { right: 2, wrong: 3, missed: [1], fixed: [], day: D, started: AT, closed: true }, JSON.stringify(fixed));
+  }
+});
+
+test("parse: neznámé opravené slovo a duplicita se vynechají (AC21)", () => {
+  assert.deepStrictEqual(box.parse(rawF({ fixed: ["ねこ", "かさ"] }), indexOf, NOW).fixed, [0]);
+  assert.deepStrictEqual(box.parse(rawF({ fixed: ["ねこ", "ねこ"] }), indexOf, NOW).fixed, [0]);
+});
+
+test("parse: slovo v chybných i opravených zůstane jen v chybných (AC22)", () => {
+  const s = box.parse(rawF({ fixed: ["いぬ", "ねこ"] }), indexOf, NOW);
+  assert.deepStrictEqual(s.missed, [1]);
+  assert.deepStrictEqual(s.fixed, [0]);
+});
+
+test("parse: missed + fixed > wrong → prázdné fixed, zbytek platí (AC23)", () => {
+  assert.deepStrictEqual(box.parse(rawF({ fixed: ["ねこ", "みず", "やま"] }), indexOf, NOW),
+    { right: 2, wrong: 3, missed: [1], fixed: [], day: D, started: AT, closed: true });
+  // Právě na hranici (1 + 2 = 3) se přijme.
+  assert.deepStrictEqual(box.parse(rawF({ fixed: ["ねこ", "みず"] }), indexOf, NOW).fixed, [0, 2]);
 });

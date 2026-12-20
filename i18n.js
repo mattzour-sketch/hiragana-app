@@ -109,6 +109,7 @@ const I18N = {
     "fc.answeredNo": (p) => `✗ ${p.word} — vrátí se za ${p.time}`,
     "fc.summary": (p) => `Hotovo ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
     "fc.missed": "Ještě neumíš:",
+    "fc.fixed": "Opraveno:",
     "fc.dueBadge": (p) => `Kartičky, k opakování: ${p.n}`,
 
     "wod.learnedNote": (p) => `Zopakuješ za ${p.time} v Kartičkách.`,
@@ -315,6 +316,7 @@ const I18N = {
     "fc.answeredNo": (p) => `✗ ${p.word} — back in ${p.time}`,
     "fc.summary": (p) => `Done ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
     "fc.missed": "Not yet:",
+    "fc.fixed": "Corrected:",
     "fc.dueBadge": (p) => `Flashcards, due for review: ${p.n}`,
 
     "wod.learnedNote": (p) => `You'll review it in ${p.time} in Flashcards.`,

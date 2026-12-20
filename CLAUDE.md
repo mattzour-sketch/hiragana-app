@@ -30,8 +30,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `uz-znam-vratit.md`,
   `slouceni-zalozek.md`, `vylepseni-ux-ui.md`, `texty-rozvrzeni-kolo-2.md`,
   `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
-  `karticky-zkratky-soucast-karty.md` a `drobnosti-po-kole-3.md`, ve specs navíc
-  `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
+  `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md` a `shrnuti-opravena-slova.md`,
+  ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -91,12 +91,14 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   nese `hiragana-review-session` (`saveReviewSessionForReload`, `takeSavedReviewSession`,
   `restoreReviewSession`); běžný reload ho zahodí. Uzavřené sezení (shrnutí) se po přepnutí
   jazyka obnoví jen ve stejný místní den (`restoresReviewSummary`), jinak Kartičky začnou znovu.
-  ✓ v Opakování slovo z chybných (`missed`) odebere, počet ✗ zůstane. Nad kartou i ve shrnutí je
+  ✓ v Opakování přesune slovo z chybných (`missed`) na konec opravených (`fixed`, řádek
+  „Opraveno“ `#flashcardFixed` pod „Ještě neumíš“, oba plní `fillSummaryWords`), další ✗ ho
+  vrátí; počet ✗ zůstane. Slovo je nejvýš v jednom z obou seznamů. Nad kartou i ve shrnutí je
   řádek „Sezení od H:MM“ (`#flashcardSession` ve `.flashcard-progress`, `renderReviewSessionLine`
   podle `reviewSessionStart` a `formatClockTime`; začátek `started` = ms prvního hodnocení), jen
   v Opakování a po prvním hodnocení; do 420 px má vlastní, předem rezervovaný druhý řádek, aby jeho
-  objevení neposunulo kartu. Spec `docs/specs/karticky-shrnuti-sezeni.md`
-  a `docs/specs/sezeni-opakovani-pokracuje.md`. Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
+  objevení neposunulo kartu. Spec `docs/specs/karticky-shrnuti-sezeni.md`,
+  `docs/specs/sezeni-opakovani-pokracuje.md` a `docs/specs/shrnuti-opravena-slova.md`. Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
   na aktivní čip režimu balíček nepřestaví, jen `refreshOpenDeck` (počty, prázdný stav). Počet k opakování ukazuje i odznak na záložce
   Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`
   (u Kartiček jen přes `buildFlashcardDeck` / `refreshOpenDeck`, jednou na klik),
@@ -153,8 +155,9 @@ nebo jinou verzí označený soubor se odmítne celý.
 `hiragana-review-notice`, `hiragana-subtabs` (předvolby, nejsou v záloze).
 **sessionStorage:** `hiragana-return-tab` (id panelu otevřeného před přepnutím jazyka, po načtení
 se smaže); `hiragana-review-session` (sezení Opakování v Kartičkách přes přepnutí jazyka:
-`{v: 1, day, right, wrong, missed: [klíče slov], closed, started?}`; `started` je volitelné,
-chybějící nebo neplatné → sezení bez řádku „Sezení od“; zapisuje jen handler jazyka a jen se
+`{v: 1, day, right, wrong, missed: [klíče slov], fixed?: [klíče slov], closed, started?}`;
+`started` je volitelné, chybějící nebo neplatné → sezení bez řádku „Sezení od“; `fixed` je
+volitelné, chybějící nebo neplatné → prázdné, slovo zároveň v `missed` zůstane jen tam; zapisuje jen handler jazyka a jen se
 sezením s hodnocením, po načtení se smaže; není v záloze).
 
 **Testovatelnost.** Testy vytahují reálné funkce z `app.js` regulárním výrazem
@@ -212,7 +215,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 340 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 367 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port
