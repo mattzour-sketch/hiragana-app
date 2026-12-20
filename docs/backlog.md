@@ -171,3 +171,15 @@ Klik na „Už znám“ omylem teď nejde vrátit. Ať jde krok hned vrátit (t�
 > výhrady: User-advocate: slovo spletené víckrát (✗✓✗✓) dál dává 2 ✗ u jednoho slova – chtěl by u slova počet chyb (2×); Hotovo N počítá hodnocení, ne slova; Opraveno může být dvojznačné (návrh Napodruhé:). UI neověřeno v prohlížeči (vzhled, mezera přes :has, zalamování do 420 px), chování kryjí tokové testy.
 Po opravě slova ✗→✓ ukazuje shrnutí třeba „1 ✗“, ale „Ještě neumíš“ je prázdné. Ať shrnutí sedí (např. „Opraveno: …“).
 
+## Vrátit: zkratka a srozumitelnost
+> stav: hotovo s výhradami · 2026-12-20 17:36
+> soubory: CLAUDE.md, app.js, docs/design/vratit-zkratka-srozumitelnost.md, docs/specs/vratit-zkratka-srozumitelnost.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/keyboard-listener.test.js, tests/keyboard-shortcuts.test.js, tests/texty-po-ux-kole.test.js, tests/ux-ui-markup.test.js, tests/uz-znam.test.js, tests/vratit-fokus-cil.test.js, tests/wod-undo-flow.test.js
+> commit: 280b0da
+> větev: main
+> změna: Vrátit má zkratku Ctrl/⌘+Z v Kartičkách i Slově dne, fokus po vrácení zůstává na kartě / slově, hláška po ✗ zní „příští opakování za …“ a odmítnuté vrácení řekne „Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.“
+> testy: node --test: 392/392 prošlo; Browser panel (syntetická data): Ctrl+Z i na QWERTZ vrací ve Slově dne i v Kartičkách, fokus na .wod-word / #flashcard
+> vyzkoušet: V Kartičkách ohodnoť kartu ✗ (hláška „příští opakování za 10 min“) a stiskni Ctrl+Z – karta se vrátí otočená a šipky ji hned hodnotí. Ve Slově dne klikni Už znám a stiskni Ctrl+Z.
+> předpoklady: Zkratka platí v Kartičkách i ve Slově dne a jen s viditelným Vrátit; tlačítko se nepřejmenovává, mění se hláška po ✗; hláška při odmítnutí bez časového limitu, zmizí s další akcí. Backspace jako druhá zkratka vypuštěn (po user-advocate: leží vedle Enteru, hrozí nechtěné vrácení) – lze doplnit.
+> výhrady: User-advocate: po vrácení klávesou chybí krátké potvrzení (např. Vráceno: 犬); zkratka není vidět v UI (jen aria-keyshortcuts, žádný title). Hláška o odmítnutí ve Slově dne má zelenou výplň .wod-known-note a může působit jako potvrzení. Rámeček :focus-visible na kartě a .wod-word v obou motivech vizuálně neověřen.
+> architekt: návrh docs/design/vratit-zkratka-srozumitelnost.md
+„Vrátit“ ať má klávesovou zkratku a fokus po vrácení ať zůstane na kartě. V Kartičkách se „Vrátit“ plete s hláškou „vrátí se za …“ – rozlišit. Když Vrátit zmizí, protože se data mezitím změnila, ať to krátce řekne.
