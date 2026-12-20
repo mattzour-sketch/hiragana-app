@@ -147,3 +147,15 @@ Tlačítko „Už znám“ ve Slově dne ať má pod 🔊 svislou mezeru, když 
 > architekt: plán docs/design/sezeni-opakovani-pokracuje.md; odchylka: media query do 420 px s rezervovaným řádkem
 Ať je v Kartičkách poznat, jestli sezení opakování pokračuje, nebo začalo znovu (třeba „od 8:15“). Slovo dané ✗ a později ✓ ať zmizí z „Ještě neumíš“. Uzavřené sezení přenesené přes přepnutí jazyka po půlnoci nemá ukázat včerejší shrnutí.
 
+## Už znám jde vrátit
+> stav: hotovo s výhradami · 2026-12-20 01:27
+> soubory: CLAUDE.md, app.js, docs/design/uz-znam-vratit.md, docs/specs/uz-znam-vratit.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/keyboard-shortcuts.test.js, tests/undo.test.js, tests/uz-znam.test.js, tests/wod-undo-flow.test.js
+> commit: fda5134
+> větev: main
+> změna: Po „Už znám“ ve Slově dne a po hodnocení ✓/✗ v Kartičkách je tlačítko „Vrátit“, které obnoví předchozí stav SRS, statistik, aktivity, sezení i zobrazení.
+> testy: node --test: 340/340 pass
+> vyzkoušet: Slovo dne: klikni „Už znám“, pak „Vrátit“ – vrátí se stejné slovo a v Kartičkách nepřibude k opakování. Kartičky: ohodnoť kartu ✓ nebo ✗ a klikni „Vrátit“ v řádku pod kartou – karta je zpět otočená.
+> předpoklady: V Kartičkách tlačítko „Už znám“ není, proto se vrací poslední hodnocení ✓ i ✗. Vrátit jde jen poslední krok, bez časového limitu, snímek jen v paměti (zmizí po další akci, odchodu z panelu, přepnutí režimu, reloadu nebo přepnutí jazyka). Popisek CS „Vrátit“, EN „Undo“. Vrácení ruší starší rozhodnutí ze specs uz-znam.md a vylepseni-ux-ui.md, že se Už znám nevrací.
+> výhrady: Klávesová zkratka pro Vrátit není (user-advocate ji chtěl). V Kartičkách se „Vrátit“ objeví vedle hlášky „… vrátí se za …“, slova se můžou plést. Když se data mezitím změnila jinde, Vrátit tiše zmizí bez vysvětlení. Řádek pod kartou má teď stálou výšku 44 px, řada Předchozí/Zamíchat/Další je o ~1 rem níž; na ~320 px s dlouhou hláškou může zbýt malý skok. Chybějící klíč localStorage může po vrácení zůstat jako {} (neškodné). Fokus po vrácení klávesnicí padne na body. Browser panel nebyl k dispozici, UI ověřeno v headless Edge nad kopií.
+> architekt: plán docs/design/uz-znam-vratit.md; odchylky: .undo-btn ve stylu chip, ve Slově dne na vlastním řádku, #srsHint se stálou výškou
+Klik na „Už znám“ omylem teď nejde vrátit. Ať jde krok hned vrátit (třeba Vrátit v toastu), v Kartičkách i ve Slově dne.
