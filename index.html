@@ -111,7 +111,7 @@
       <span id="flashcardKnown" title="Slova s intervalem opakování 7 a více dní" data-i18n-title="fc.longTermTitle">Dlouhodobě: 0</span>
     </div>
     <div class="flashcard-stage">
-      <div class="flashcard" id="flashcard" aria-keyshortcuts="Space Enter">
+      <div class="flashcard" id="flashcard" tabindex="-1" aria-keyshortcuts="Space Enter">
         <div class="flashcard-face flashcard-front" id="flashcardFront"></div>
         <div class="flashcard-face flashcard-back" id="flashcardBack"></div>
       </div>
@@ -129,7 +129,7 @@
       <button id="flashcardDontKnow" class="know-btn dont-know-btn" aria-keyshortcuts="ArrowLeft" data-i18n="fc.dontKnow">✗ Ještě neumím</button>
       <button id="flashcardKnowBtn" class="know-btn know-btn-yes" aria-keyshortcuts="ArrowRight" data-i18n="fc.know">✓ Umím</button>
     </div>
-    <p class="hint srs-hint" id="srsHint"><span id="srsHintText"></span> <button type="button" id="flashcardUndo" class="undo-btn" hidden data-i18n="common.undo">Vrátit</button></p>
+    <p class="hint srs-hint" id="srsHint"><span id="srsHintText"></span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control+Z Meta+Z" hidden data-i18n="common.undo">Vrátit</button></p>
     <div class="flashcard-actions" id="flashcardActions">
       <button id="flashcardPrev" class="secondary-btn" data-i18n="fc.prev">Předchozí</button>
       <button id="flashcardShuffle" class="secondary-btn" data-i18n="fc.shuffle">Zamíchat</button>

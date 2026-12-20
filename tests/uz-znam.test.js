@@ -150,8 +150,9 @@ test("Vrátit: větev undo stojí před vyhledáním karty, takže funguje i v p
 test("Vrátit: nejdřív se vrátí data (undoStoredStep), stav Slova dne jen po úspěchu, pak render (AC3, AC4, AC25)", () => {
   const body = branch("undo");
   assert.match(body, /const undo = wodUndo;\s*wodUndo = null;/, "snímek se spotřebuje hned (dvojklik)");
-  assert.match(body, /if \(undo && undoStoredStep\(undo\) && undo\.wod\) saveWordOfDayState\(undo\.wod\);/);
-  assert.ok(body.indexOf("undoStoredStep(") < body.indexOf("renderWordOfDay()"));
+  assert.match(body, /if \(!undo\) \{\s*renderWordOfDay\(\);\s*return;\s*\}/, "zastaralé klepnutí bez hlášky");
+  assert.match(body, /const done = undoStoredStep\(undo\);\s*if \(done && undo\.wod\) saveWordOfDayState\(undo\.wod\);/);
+  assert.ok(body.indexOf("undoStoredStep(") < body.indexOf("renderWordOfDay(done"));
 });
 
 test("Vrátit: known vyplní snímek až po úspěšném introduceCard a ze stavu před posunem (AC2, AC4)", () => {
@@ -169,7 +170,11 @@ test("Vrátit: render bez poznámky snímek maže, tlačítko nese jen t(\"commo
   const render = fnSrc("renderWordOfDay");
   assert.match(render, /^function renderWordOfDay\(after = \{\}\) \{\n[^\n]*\n  if \(!after\.knownCard\) wodUndo = null;/);
   const btns = render.match(/<button[^>]*data-action="undo"[^>]*>[^<]*<\/button>/g) || [];
-  assert.deepStrictEqual(btns, ['<button type="button" class="undo-btn" data-action="undo">${t("common.undo")}</button>']);
-  // Tlačítko je jen uvnitř poznámky Už znám (knownHtml) a jen se snímkem.
-  assert.match(render, /\$\{wodUndo\s*\?\s*` <button type="button" class="undo-btn" data-action="undo">/);
+  assert.deepStrictEqual(btns, ['<button type="button" class="undo-btn" data-action="undo" aria-keyshortcuts="Control+Z Meta+Z">${t("common.undo")}</button>']);
+  // Tlačítko je jen uvnitř poznámky Už znám (noteHtml) a jen se snímkem.
+  assert.match(render, /\$\{wodUndo\s*\?\s*` <button type="button" class="undo-btn" data-action="undo" aria-keyshortcuts="Control\+Z Meta\+Z">/);
+  // Hláška o odmítnutém vrácení je jen text z i18n (pravidlo 7).
+  assert.match(render, /<p class="wod-known-note wod-undo-failed" tabindex="-1">\$\{t\("common\.undoFailed"\)\}<\/p>/);
+  // Slovo dostane fokus po vrácení, ale nejde do pořadí Tabu.
+  assert.match(render, /<div class="wod-word" tabindex="-1">/);
 });

@@ -23,6 +23,9 @@ const fnSrc = (name) => grab(new RegExp("^function " + name + "\\([\\s\\S]*?^}",
 const constSrc = (name) => grab(new RegExp("^const " + name + " = [\\s\\S]*?;$", "m"), name);
 const flashcardBlock = grab(/^\/\/ --- Flashcards \(spaced repetition\) ---[\s\S]*?^buildFlashcardDeck\(\);$/m, "blok Kartiček");
 
+// Kdo má fokus (focus/blur falešných prvků), makeApp ho nuluje.
+const focusState = { active: null, opts: null, blurred: [] };
+
 // Falešný prvek: jen to, co blok Kartiček používá.
 function makeEl(id = "") {
   const classes = new Set();
@@ -54,6 +57,11 @@ function makeEl(id = "") {
     removeAttribute: (k) => { delete el.attrs[k]; },
     replaceChildren: (...nodes) => { el.children = nodes; },
     append: (...nodes) => { el.children.push(...nodes); },
+    focus: (opts) => { focusState.active = el; focusState.opts = opts; },
+    blur: () => {
+      focusState.blurred.push(el.id);
+      if (focusState.active === el) focusState.active = null;
+    },
   };
   return el;
 }
@@ -74,6 +82,7 @@ const card = (word, czech) => ({ segments: [{ t: word }], romaji: word, english:
 // `store` a `sessionStore` předané zvenku = nová instance appky nad stejnými daty
 // (reload po přepnutí jazyka); `clock` = sdílený posuvný čas.
 function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = new Map(), clock = { now: NOW } } = {}) {
+  Object.assign(focusState, { active: null, opts: null, blurred: [] });
   const cards = [];
   for (let i = 0; i < dueWords + extraCards; i++) cards.push(card("語" + i, "slovo" + i));
   if (!store) {
@@ -798,6 +807,9 @@ test("Vrátit v Opakování: data řetězcově jako před ✓, karta zpět otoč
   assert.strictEqual(hintText(app), "", "řádek s potvrzením zmizí");
   assert.strictEqual(undoBtn(app).hidden, true);
   assert.strictEqual(app.state().undo, null);
+  // Fokus je na vrácené kartě a stránka se neposune (AC15 zkratky Vrátit).
+  assert.strictEqual(focusState.active, app.el("flashcard"));
+  assert.deepStrictEqual(focusState.opts, { preventScroll: true });
   // Karta jde hned ohodnotit znovu (bez otočení).
   app.el("flashcardDontKnow").click();
   app.flush();
@@ -848,6 +860,7 @@ test("Vrátit u poslední karty: shrnutí zmizí, sezení zase otevřené, karta
   assert.strictEqual(app.el("flashcardKnowActions").hidden, false);
   assert.strictEqual(app.el("flashcardCount").textContent, "1 / 1");
   assert.strictEqual(app.state().flipped, true);
+  assert.strictEqual(focusState.active, app.el("flashcard"), "fokus na kartě i po shrnutí");
 });
 
 test("Vrátit ve Všech kartách před dokončením výměny: ukáže ohodnocenou kartu, pozdější flush nepohne (AC17)", () => {
@@ -939,10 +952,37 @@ test("změna jinde: vrácení nic nezapíše, Vrátit zmizí, karta zůstane mim
   undoBtn(app).click();
   assert.deepStrictEqual(snapshot(app), changed);
   assert.strictEqual(undoBtn(app).hidden, true);
-  assert.strictEqual(hintText(app), "");
+  assert.strictEqual(hintText(app), "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
   assert.strictEqual(app.state().undo, null);
   assert.deepStrictEqual(app.state().order, [1, 2]);
   assert.strictEqual(app.state().session, session);
+  // Ukázaná karta: fokus na ní (zkratka Vrátit AC21).
+  assert.strictEqual(focusState.active, app.el("flashcard"));
+  assert.deepStrictEqual(focusState.opts, { preventScroll: true });
+  // Hláška vydrží obnovu i tik, smaže ji až přestavění balíčku (AC26).
+  app.refreshOpenDeck();
+  app.el("flashcards").classList.add("active");
+  app.tick();
+  assert.strictEqual(hintText(app), "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
+  undoBtn(app).click(); // druhý stisk nic neudělá a hlášku nechá
+  assert.strictEqual(hintText(app), "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
+  assert.strictEqual(undoBtn(app).hidden, true);
+  app.build();
+  assert.strictEqual(hintText(app), "");
+});
+
+test("změna jinde v prázdném stavu: hláška, fokus nezůstane na skrytém Vrátit (zkratka Vrátit AC21, AC24)", () => {
+  const app = makeApp({ dueWords: 1 });
+  app.rate(true); // poslední karta → shrnutí
+  undoBtn(app).focus();
+  setSrs(app, "語0", { box: 5, due: NOW + HOUR });
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().order, []);
+  assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(hintText(app), "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
+  assert.strictEqual(undoBtn(app).hidden, true);
+  assert.ok(focusState.blurred.includes("flashcardUndo"), "Vrátit blurne");
+  assert.strictEqual(focusState.active, null);
 });
 
 test("pravidlo 7 a statické HTML: #flashcardUndo a #srsHint se neplní přes innerHTML, zápisy jdou přes setSrsHint", () => {
@@ -950,7 +990,7 @@ test("pravidlo 7 a statické HTML: #flashcardUndo a #srsHint se neplní přes in
   assert.doesNotMatch(appSrc, /srsHintEl/, "přímý zápis do #srsHint by smazal tlačítko");
   assert.strictEqual((appSrc.match(/srsHintTextEl\.textContent =/g) || []).length, 1, "jen v setSrsHint");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /<p class="hint srs-hint" id="srsHint"><span id="srsHintText"><\/span> <button type="button" id="flashcardUndo" class="undo-btn" hidden data-i18n="common.undo">Vrátit<\/button><\/p>/);
+  assert.match(html, /<p class="hint srs-hint" id="srsHint"><span id="srsHintText"><\/span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control\+Z Meta\+Z" hidden data-i18n="common.undo">Vrátit<\/button><\/p>/);
 });
 
 test("řádek #srsHint drží výšku tlačítka Vrátit, aby se řada Předchozí/Zamíchat/Další při jeho objevení a zmizení nehnula", () => {

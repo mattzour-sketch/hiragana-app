@@ -2,7 +2,8 @@
 // Listener klávesových zkratek (U4) ze SKUTEČNÉHO app.js: vytáhne se blok
 // „Keyboard shortcuts (Kartičky, Kvíz)“ a spustí s falešným dokumentem.
 // Ověřuje lepidlo kolem shortcutAction: aktivní panel, flashcardSwapPending,
-// skrytý quizPlay, blur ✓/✗ a záložky Kartičky a respektování defaultPrevented.
+// skrytý quizPlay, blur ✓/✗ a záložky Kartičky, respektování defaultPrevented
+// a Vrátit (Ctrl/⌘+Z) v Kartičkách i ve Slově dne.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -41,8 +42,9 @@ const target = (kind, mode = kind === "activeMode" ? "review" : "all") => {
   return el;
 };
 
+// undoShown = viditelné Vrátit v Kartičkách, wodUndoShown = Vrátit ve Slově dne.
 function setup({ panel = "flashcards", mode = "review", order = [0], revealed = false, swapPending = false,
-  quizHidden = false, options = 4, optionsDisabled = false } = {}) {
+  quizHidden = false, options = 4, optionsDisabled = false, undoShown = false, wodUndoShown = false } = {}) {
   const clicks = [];
   const btn = (name, extra = {}) => ({ name, disabled: false, click() { clicks.push(name); }, ...extra });
   const optionBtns = Array.from({ length: options }, (_, i) => btn("option" + i, { disabled: optionsDisabled }));
@@ -59,9 +61,14 @@ function setup({ panel = "flashcards", mode = "review", order = [0], revealed = 
     flashcardOrder: order,
     flashcardRevealed: revealed,
     flashcardSwapPending: swapPending,
-    flashcardEl: btn("flip"),
+    // Karta s fokusem (po Vrátit) je pro zkratky „other“: closest nic nenajde.
+    flashcardEl: btn("flip", { blurred: 0, blur() { env.flashcardEl.blurred++; }, closest: () => null }),
     flashcardKnowBtn: btn("know"),
     flashcardDontKnowBtn: btn("dontKnow"),
+    flashcardUndoBtn: btn("undo", { hidden: !undoShown }),
+    wodContentEl: {
+      querySelector: (sel) => (sel === ".undo-btn" && wodUndoShown ? btn("wodUndo") : null),
+    },
   };
   const run = new Function(...Object.keys(env), block[0]);
   run(...Object.values(env));
@@ -76,7 +83,7 @@ function setup({ panel = "flashcards", mode = "review", order = [0], revealed = 
     handler(ev);
     return { ev, t };
   };
-  return { press, clicks };
+  return { press, clicks, cardEl: env.flashcardEl };
 }
 
 test("A9: na jiném panelu (Psaní, Slovo dne) listener nic nedělá ani nepotlačí", () => {
@@ -303,4 +310,84 @@ test("fokus v poli: Enter ani číslice nic nespustí", () => {
   card.press("Enter", "field");
   assert.deepStrictEqual(app.clicks, []);
   assert.deepStrictEqual(card.clicks, []);
+});
+
+// --- Vrátit: zkratka Ctrl/⌘+Z (docs/specs/vratit-zkratka-srozumitelnost.md) ---
+
+const ctrlZ = { ctrlKey: true };
+const metaZ = { metaKey: true };
+
+test("AC1/AC2/AC7: Ctrl+Z a ⌘Z v Kartičkách s viditelným Vrátit kliknou na Vrátit a potlačí výchozí akci", () => {
+  for (const extra of [ctrlZ, metaZ]) {
+    for (const kind of ["other", "rate", "deckTab", "cardSpeak", "activeMode", "otherMode", "control"]) {
+      const app = setup({ revealed: true, undoShown: true });
+      const { ev, t } = app.press("z", kind, extra);
+      assert.strictEqual(ev.prevented, 1, kind);
+      assert.strictEqual(t.blurred, 0, `${kind}: fokus přesune až vrácení`);
+      assert.deepStrictEqual(app.clicks, ["undo"], kind);
+    }
+  }
+});
+
+test("AC3: Ctrl+Z ve Slově dne klikne na jeho Vrátit", () => {
+  const app = setup({ panel: "wordOfDay", wodUndoShown: true });
+  const { ev } = app.press("z", "control", ctrlZ);
+  assert.strictEqual(ev.prevented, 1);
+  assert.deepStrictEqual(app.clicks, ["wodUndo"]);
+  // Vrátit v Kartičkách se ve Slově dne nebere.
+  const other = setup({ panel: "wordOfDay", undoShown: true });
+  assert.strictEqual(other.press("z", "other", ctrlZ).ev.prevented, 0);
+  assert.deepStrictEqual(other.clicks, []);
+});
+
+test("AC8: bez viditelného Vrátit Ctrl+Z nic nespustí ani nepotlačí", () => {
+  for (const panel of ["flashcards", "wordOfDay"]) {
+    const app = setup({ panel, revealed: true });
+    assert.strictEqual(app.press("z", "other", ctrlZ).ev.prevented, 0, panel);
+    assert.deepStrictEqual(app.clicks, [], panel);
+  }
+});
+
+test("Backspace není zkratka: nic nevrátí ani nepotlačí (rozhodnutí po user-advocate)", () => {
+  for (const panel of ["flashcards", "wordOfDay"]) {
+    const app = setup({ panel, revealed: true, undoShown: true, wodUndoShown: true });
+    assert.strictEqual(app.press("Backspace").ev.prevented, 0, panel);
+    assert.deepStrictEqual(app.clicks, [], panel);
+  }
+});
+
+test("AC10: klávesu už použitou (defaultPrevented) ani podrženou (repeat) nenechá vrátit", () => {
+  const app = setup({ undoShown: true });
+  app.press("z", "other", { ctrlKey: true, defaultPrevented: true });
+  app.press("z", "other", { ctrlKey: true, repeat: true });
+  assert.deepStrictEqual(app.clicks, []);
+});
+
+test("AC11: v Kvízu Ctrl+Z nic nespustí", () => {
+  const app = setup({ panel: "quiz", undoShown: true, wodUndoShown: true });
+  assert.strictEqual(app.press("z", "other", ctrlZ).ev.prevented, 0);
+  assert.deepStrictEqual(app.clicks, []);
+});
+
+test("AC6: Ctrl+Z v poli zůstane poli", () => {
+  const app = setup({ undoShown: true });
+  assert.strictEqual(app.press("z", "field", ctrlZ).ev.prevented, 0);
+  assert.deepStrictEqual(app.clicks, []);
+});
+
+test("AC16/AC17: mezerník/Enter na kartě s fokusem ji otočí a karta fokus neztratí", () => {
+  for (const k of [" ", "Enter"]) {
+    const app = setup({ revealed: true });
+    const { ev } = app.press(k, "other", { target: app.cardEl });
+    assert.strictEqual(ev.prevented, 1, k);
+    assert.strictEqual(app.cardEl.blurred, 0, k);
+    assert.deepStrictEqual(app.clicks, ["flip"], k);
+  }
+  // Šipky na kartě s fokusem hodnotí.
+  const rate = setup({ revealed: true });
+  rate.press("ArrowRight", "other", { target: rate.cardEl });
+  assert.deepStrictEqual(rate.clicks, ["know"]);
+  // S fokusem na ✓/✗ se dál blurne (beze změny).
+  const btnFocus = setup({ revealed: true });
+  assert.strictEqual(btnFocus.press(" ", "rate").t.blurred, 1);
 });

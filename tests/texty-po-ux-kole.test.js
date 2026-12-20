@@ -68,3 +68,20 @@ test("AC8: „I know it“ je v EN jen ve fc.know a popisky se liší v obou jaz
     assert.notStrictEqual(I18N[lang]["fc.know"], I18N[lang]["wod.known"], lang);
   }
 });
+
+// --- Vrátit: srozumitelnost (docs/specs/vratit-zkratka-srozumitelnost.md, AC22–AC24, AC28) ---
+
+test("hlášky po ✓/✗ v řádku s Vrátit neznějí jako popis tlačítka (AC22, AC23)", () => {
+  const p = { word: "犬", time: "10 min" };
+  assert.strictEqual(I18N.cs["fc.answeredNo"](p), "✗ 犬 — příští opakování za 10 min");
+  assert.strictEqual(I18N.en["fc.answeredNo"](p), "✗ 犬 — next review in 10 min");
+  for (const k of ["fc.answeredNo", "fc.answeredYes"]) {
+    assert.doesNotMatch(I18N.cs[k](p), /vrát/i, "cs " + k);
+    assert.doesNotMatch(I18N.en[k](p), /\bback\b/i, "en " + k);
+  }
+});
+
+test("hláška při odmítnutém vrácení v obou jazycích (AC24, AC28)", () => {
+  assert.strictEqual(I18N.cs["common.undoFailed"], "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
+  assert.strictEqual(I18N.en["common.undoFailed"], "Can't undo, the word changed meanwhile. The current state stands.");
+});

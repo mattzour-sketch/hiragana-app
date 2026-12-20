@@ -1,5 +1,6 @@
 "use strict";
-// Chování „Vrátit“ po „Už znám“ ve Slově dne (docs/specs/uz-znam-vratit.md, body A1–A9, C25):
+// Chování „Vrátit“ po „Už znám“ ve Slově dne (docs/specs/uz-znam-vratit.md, body A1–A9, C25;
+// docs/specs/vratit-zkratka-srozumitelnost.md: fokus po vrácení a hláška při odmítnutí):
 // spouští skutečný blok Slova dne z app.js (od loadWordOfDayState po delegovaný listener)
 // nad falešným DOM a localStorage v paměti, s řízeným časem (ochrana WOD_NEXT_GUARD_MS, půlnoc).
 // Spustit z adresáře hiragana-app:  node --test
@@ -57,7 +58,17 @@ function makeWod({ now, store = new Map() }) {
     removeItem: (k) => store.delete(k),
   };
   let handler = null;
-  const wodContentEl = { innerHTML: "", addEventListener: (type, fn) => { if (type === "click") handler = fn; } };
+  // focused = selektory, na které šel fokus (jen prvky, které aktuální HTML obsahuje).
+  const focused = [];
+  const wodContentEl = {
+    innerHTML: "",
+    addEventListener: (type, fn) => { if (type === "click") handler = fn; },
+    querySelector: (sel) => {
+      const cls = sel.replace(/^\./, "");
+      if (!new RegExp(`class="(?:[^"]* )?${cls}["\\s]`).test(wodContentEl.innerHTML)) return null;
+      return { focus: (opts) => focused.push({ sel, opts }) };
+    },
+  };
   const document = { getElementById: (id) => (id === "wodContent" ? wodContentEl : null) };
   const calls = { showTab: [], scroll: 0, dueRefresh: 0 };
   const box = {};
@@ -89,7 +100,7 @@ function makeWod({ now, store = new Map() }) {
   };
   const raw = (k) => (store.has(k) ? store.get(k) : null);
   const obj = (k) => JSON.parse(raw(k) || "{}");
-  return { box, clock, store, html: () => wodContentEl.innerHTML, has, click, raw, obj, calls };
+  return { box, clock, store, html: () => wodContentEl.innerHTML, has, click, raw, obj, calls, focused };
 }
 
 const HOUR = 3_600_000;
@@ -129,6 +140,9 @@ test("Vrátit po Už znám: SRS, aktivita i stav Slova dne jako před kliknutím
   assert.strictEqual(app.raw("hiragana-word-of-day"), before.wod, "stav Slova dne řetězcově shodný");
   assert.strictEqual(app.html(), htmlBefore, "obrazovka jako před Už znám (bez poznámky)");
   assert.strictEqual(app.box.undo(), null);
+  // Fokus na obnoveném slově, ne na Už znám ani Naučeno (zkratka Vrátit AC20, AC27).
+  assert.deepStrictEqual(app.focused, [{ sel: ".wod-word", opts: { preventScroll: true } }]);
+  assert.ok(!app.html().includes(app.box.t("common.undoFailed")));
 });
 
 test("Vrátit zachová pořadí n (n. slovo dnes) i stav bez n (A4)", () => {
@@ -202,6 +216,7 @@ test("prázdný stav po posledním slově: Vrátit ukáže poslední slovo jako 
   app.click("undo");
   assert.deepStrictEqual(app.obj("hiragana-srs"), srs);
   assert.ok(app.has("known") && app.has("learn"), "poslední slovo zpět jako nezavedené");
+  assert.deepStrictEqual(app.focused.map((f) => f.sel), [".wod-word"]);
 });
 
 test("odchod a návrat (render bez poznámky) Vrátit zahodí (A7)", () => {
@@ -214,6 +229,8 @@ test("odchod a návrat (render bez poznámky) Vrátit zahodí (A7)", () => {
   pastGuard(app);
   app.click("undo"); // zastaralé klepnutí
   assert.strictEqual(app.obj("hiragana-srs")[A].box, 3, "krok už vrátit nejde");
+  assert.ok(!app.html().includes(app.box.t("common.undoFailed")), "zastaralé klepnutí hlášku neukáže");
+  assert.deepStrictEqual(app.focused, []);
 });
 
 test("změna jinde: Vrátit nic nepřepíše a ukáže skutečný stav (C25)", () => {
@@ -231,6 +248,56 @@ test("změna jinde: Vrátit nic nepřepíše a ukáže skutečný stav (C25)", (
   assert.strictEqual(app.raw("hiragana-activity"), act, "aktivita se neodečte");
   assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, B, "stav Slova dne se nepřepíše");
   assert.ok(!app.has("undo"));
+  // Hláška na místě poznámky, fokus na ní (zkratka Vrátit AC21, AC25).
+  const msg = app.box.t("common.undoFailed");
+  assert.strictEqual(msg, "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
+  assert.ok(app.html().includes(`<p class="wod-known-note wod-undo-failed" tabindex="-1">${msg}</p>`));
+  assert.deepStrictEqual(app.focused, [{ sel: ".wod-undo-failed", opts: { preventScroll: true } }]);
+  // Další render hlášku smaže (AC26).
+  app.box.render();
+  assert.ok(!app.html().includes(msg));
+});
+
+test("změna jinde v prázdném stavu: hláška v bloku prázdného stavu, fokus na ní (zkratka Vrátit AC21, AC25)", () => {
+  const app = makeWod({ now: NOON });
+  const last = app.box.FLASHCARDS.length - 1;
+  const srs = {};
+  for (let i = 0; i < last; i++) srs[app.box.key(i)] = { box: 1, due: NOON + HOUR };
+  app.store.set("hiragana-srs", JSON.stringify(srs));
+  app.box.render();
+  app.click("known");
+  const changed = { ...app.obj("hiragana-srs"), [app.box.key(last)]: { box: 5, due: NOON + 99 * HOUR } };
+  app.store.set("hiragana-srs", JSON.stringify(changed));
+  pastGuard(app);
+  app.click("undo");
+  assert.deepStrictEqual(app.obj("hiragana-srs"), changed);
+  assert.ok(app.html().includes(app.box.t("wod.allInReview")));
+  assert.ok(app.html().includes(app.box.t("common.undoFailed")));
+  assert.ok(!app.has("undo"));
+  assert.deepStrictEqual(app.focused.map((f) => f.sel), [".wod-undo-failed"]);
+});
+
+test("hlášku o odmítnutém vrácení smaže i Už znám, Naučeno a Další slovo (zkratka Vrátit AC26)", () => {
+  for (const action of ["known", "learn", "next"]) {
+    const app = makeWod({ now: NOON });
+    app.box.render();
+    const A = app.box.key(0);
+    app.click("known");
+    app.store.set("hiragana-srs", JSON.stringify({ [A]: { box: 5, due: NOON + 99 * HOUR } }));
+    pastGuard(app);
+    app.click("undo");
+    const msg = app.box.t("common.undoFailed");
+    assert.ok(app.html().includes(msg), action);
+    pastGuard(app);
+    if (action === "next") {
+      // „Další slovo“ je jen u zavedeného slova: B zavést Naučeno, pak Další slovo.
+      app.click("learn");
+      pastGuard(app);
+    }
+    assert.ok(app.has(action), action);
+    app.click(action);
+    assert.ok(!app.html().includes(msg), action);
+  }
 });
 
 test("Už znám ve 23:59, Vrátit po půlnoci: aktivita −1 u dne kroku, render ukáže A jako Dnes", () => {

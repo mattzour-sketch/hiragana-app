@@ -28,6 +28,19 @@ test("aria-keyshortcuts na kartě a na ✓/✗ (A11)", () => {
   assert.match(tagWithId(indexSrc, "flashcardDontKnow"), /aria-keyshortcuts="ArrowLeft"/);
 });
 
+test("Vrátit: karta jde zaměřit (tabindex=-1, ne tlačítko), Vrátit má zkratku Ctrl/⌘+Z", () => {
+  const cardTag = tagWithId(indexSrc, "flashcard");
+  assert.match(cardTag, /\stabindex="-1"/);
+  assert.doesNotMatch(cardTag, /role="button"/);
+  const undo = tagWithId(indexSrc, "flashcardUndo");
+  assert.match(undo, /aria-keyshortcuts="Control\+Z Meta\+Z"/);
+  assert.doesNotMatch(undo, /Backspace/, "Backspace není zkratka (rozhodnutí po user-advocate)");
+  // Rámeček fokusu kopíruje zaoblení stěn karty.
+  const rule = cssSrc.match(/^\.flashcard \{([^}]*)\}/m);
+  assert.ok(rule, "pravidlo .flashcard");
+  assert.match(rule[1], /border-radius: 18px;/);
+});
+
 // Odkazy v <nav class="… section-links"> panelu: [href bez #, klíč textu].
 const sectionLinks = (html) => {
   const nav = html.match(/<nav class="[^"]*\bsection-links\b[^"]*"[^>]*>([\s\S]*?)<\/nav>/);

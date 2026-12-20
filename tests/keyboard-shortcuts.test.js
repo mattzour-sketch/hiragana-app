@@ -1,5 +1,5 @@
 "use strict";
-// Klávesové zkratky v Kartičkách a Kvízu (U4): SKUTEČNÉ shortcutAction
+// Klávesové zkratky v Kartičkách a Kvízu (U4) a Vrátit (Ctrl/⌘+Z): SKUTEČNÉ shortcutAction
 // a keyTargetKind z app.js, bez DOM.
 // Spustit z adresáře hiragana-app:  node --test
 
@@ -264,5 +264,86 @@ test("Vrátit (button.undo-btn) v Kartičkách je jiné tlačítko: mezerník/En
   for (const k of [" ", "Enter", "ArrowLeft", "ArrowRight"]) {
     assert.strictEqual(shortcutAction(key(k), "control", card({ cardRevealed: true })), null, k);
     assert.strictEqual(shortcutAction(key(k), "control", card({ cardShown: false, cardRevealed: true })), null, `prázdný stav ${k}`);
+  }
+});
+
+// --- Vrátit: Ctrl/⌘+Z (docs/specs/vratit-zkratka-srozumitelnost.md) ---
+
+const UNDO = { action: "undo" };
+const wod = (extra = {}) => ({ panel: "wordOfDay", cardShown: false, cardRevealed: false, optionCount: 0, optionsEnabled: false, ...extra });
+// Ctrl+Z podle e.key; code podle polohy na QWERTY (na QWERTZ by bylo KeyY).
+const z = (extra = {}) => key("z", { code: "KeyZ", ...extra });
+const TARGETS = ["other", "rate", "deckTab", "cardSpeak", "activeMode", "otherMode", "control"];
+
+test("Vrátit: Ctrl+z, ⌘z a Ctrl+Z (Caps Lock) vrátí v Kartičkách i ve Slově dne z každého cíle kromě pole (AC1–AC3, AC7)", () => {
+  for (const ctx of [card({ undoAvailable: true }), card({ undoAvailable: true, cardRevealed: true }), card({ undoAvailable: true, cardShown: false }), wod({ undoAvailable: true })]) {
+    for (const target of TARGETS) {
+      for (const e of [z({ ctrlKey: true }), z({ metaKey: true }), key("Z", { code: "KeyZ", ctrlKey: true })]) {
+        assert.deepStrictEqual(shortcutAction(e, target, ctx), UNDO, `${ctx.panel} ${target} ${e.key} ctrl=${e.ctrlKey}`);
+      }
+    }
+  }
+});
+
+test("Vrátit: bez vratného kroku Ctrl+Z nic (AC8)", () => {
+  for (const ctx of [card(), card({ undoAvailable: false, cardRevealed: true }), wod(), wod({ undoAvailable: false })]) {
+    for (const target of TARGETS) {
+      assert.strictEqual(shortcutAction(z({ ctrlKey: true }), target, ctx), null, `${ctx.panel} ${target}`);
+    }
+  }
+});
+
+test("Vrátit: Ctrl+Shift+Z, Ctrl+Alt+Z (AltGr), Ctrl+⌘+Z a samotné z nic (AC5)", () => {
+  for (const ctx of [card({ undoAvailable: true, cardRevealed: true }), wod({ undoAvailable: true })]) {
+    for (const extra of [{ ctrlKey: true, shiftKey: true }, { metaKey: true, shiftKey: true }, { ctrlKey: true, altKey: true },
+      { metaKey: true, altKey: true }, { ctrlKey: true, metaKey: true }, {}, { shiftKey: true }, { altKey: true }]) {
+      assert.strictEqual(shortcutAction(z(extra), "other", ctx), null, `${ctx.panel} ${JSON.stringify(extra)}`);
+      assert.strictEqual(shortcutAction(key("Z", { code: "KeyZ", ...extra }), "other", ctx), null, `${ctx.panel} Z ${JSON.stringify(extra)}`);
+    }
+  }
+});
+
+test("Vrátit: Backspace není zkratka, ani s modifikátory (rozhodnutí po user-advocate)", () => {
+  for (const ctx of [card({ undoAvailable: true, cardRevealed: true }), wod({ undoAvailable: true })]) {
+    for (const extra of [{}, { ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }]) {
+      assert.strictEqual(shortcutAction(key("Backspace", extra), "other", ctx), null, `${ctx.panel} ${JSON.stringify(extra)}`);
+    }
+  }
+});
+
+test("Vrátit: QWERTZ – rozhoduje e.key, ne e.code (AC4)", () => {
+  const ctx = card({ undoAvailable: true });
+  // Klávesa s popiskem Z na české klávesnici: key "z", code "KeyY".
+  assert.deepStrictEqual(shortcutAction(key("z", { code: "KeyY", ctrlKey: true }), "other", ctx), UNDO);
+  // Klávesa s popiskem Y: key "y", code "KeyZ" – nevrátí.
+  assert.strictEqual(shortcutAction(key("y", { code: "KeyZ", ctrlKey: true }), "other", ctx), null);
+});
+
+test("Vrátit: pole, podržená klávesa a jiné panely nic (AC6, AC9, AC11)", () => {
+  assert.strictEqual(shortcutAction(z({ ctrlKey: true }), "field", card({ undoAvailable: true })), null);
+  assert.strictEqual(shortcutAction(z({ ctrlKey: true }), "field", wod({ undoAvailable: true })), null);
+  assert.strictEqual(shortcutAction(z({ ctrlKey: true, repeat: true }), "other", card({ undoAvailable: true })), null);
+  assert.strictEqual(shortcutAction(z({ metaKey: true, repeat: true }), "other", wod({ undoAvailable: true })), null);
+  for (const panel of ["quiz", "typing", "progress", "sentences"]) {
+    assert.strictEqual(shortcutAction(z({ ctrlKey: true }), "other", quiz({ panel, undoAvailable: true })), null, panel);
+  }
+});
+
+test("Vrátit: ve Slově dne ostatní klávesy nic nedělají (mezerník, Enter, šipky, číslice)", () => {
+  for (const e of [key(" "), key("Enter"), key("ArrowLeft"), key("ArrowRight"), digit(1)]) {
+    assert.strictEqual(shortcutAction(e, "other", wod({ undoAvailable: true })), null, e.key);
+  }
+});
+
+test("Vrátit: s vratným krokem platí dosavadní zkratky beze změny, Ctrl/Alt/Meta je dál vypnou (AC12)", () => {
+  const ctx = card({ undoAvailable: true, cardRevealed: true });
+  assert.deepStrictEqual(shortcutAction(key(" "), "other", ctx), FLIP);
+  assert.deepStrictEqual(shortcutAction(key("ArrowRight"), "other", ctx), KNOW);
+  assert.deepStrictEqual(shortcutAction(key("ArrowLeft"), "other", ctx), DONT);
+  for (const mod of ["ctrlKey", "altKey", "metaKey"]) {
+    for (const e of [key(" "), key("Enter"), key("ArrowLeft"), key("ArrowRight")]) {
+      assert.strictEqual(shortcutAction({ ...e, [mod]: true }, "other", ctx), null, `${e.key} + ${mod}`);
+    }
+    assert.strictEqual(shortcutAction(digit(1, { [mod]: true }), "other", quiz({ undoAvailable: true })), null, `1 + ${mod}`);
   }
 });

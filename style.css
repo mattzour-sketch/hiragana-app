@@ -1182,6 +1182,8 @@ h2 {
   transform-style: preserve-3d;
   transition: transform 0.45s;
   cursor: pointer;
+  /* Same as the faces: the focus ring (after "Vrátit") follows their corners. */
+  border-radius: 18px;
 }
 
 .flashcard.flipped {

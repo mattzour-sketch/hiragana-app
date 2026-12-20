@@ -1186,15 +1186,20 @@ function answerFlashcard(correct) {
 }
 
 // "Vrátit": data back to before the last rating, the card back in the deck,
-// turned over so it can be rated again. When the word's SRS entry was changed
-// elsewhere meanwhile nothing is written and the deck shows the real state.
+// turned over so it can be rated again, with focus on the card (the button
+// disappears). When the word's SRS entry was changed elsewhere meanwhile
+// nothing is written, the deck shows the real state and the line says why
+// (refreshOpenDeck doesn't touch it). preventScroll: the line must not scroll away.
 function undoFlashcardRating() {
   const undo = flashcardUndo;
   if (!undo) return;
   flashcardUndo = null;
   if (undo.mode !== flashcardMode || !undoStoredStep(undo)) {
-    setSrsHint("");
     refreshOpenDeck();
+    setSrsHint(t("common.undoFailed"));
+    // Empty deck: focus must not stay on the now hidden button.
+    if (flashcardOrder.length > 0) flashcardEl.focus({ preventScroll: true });
+    else flashcardUndoBtn.blur();
     return;
   }
   if (undo.mode === "review") reviewSession = undo.session;
@@ -1207,6 +1212,7 @@ function undoFlashcardRating() {
   setFlashcardRevealed(true);
   setSrsHint("");
   renderFlashcard();
+  flashcardEl.focus({ preventScroll: true });
 }
 
 flashcardUndoBtn.addEventListener("click", undoFlashcardRating);
@@ -1389,7 +1395,8 @@ function wodSentenceHtml(ex, card, i) {
 
 // `after` = what the user just did, shown once in this render only:
 // { learned: true } after "Naučeno" (note in the actions, says when the word
-// comes back), { knownCard } after "Už znám" (note on top, above the next word).
+// comes back), { knownCard } after "Už znám" (note on top, above the next word),
+// { undoFailed: true } after a refused "Vrátit" (a note in the same spot).
 function renderWordOfDay(after = {}) {
   // The undo lives only as long as the note it sits in.
   if (!after.knownCard) wodUndo = null;
@@ -1403,15 +1410,18 @@ function renderWordOfDay(after = {}) {
     ? `<p class="wod-learned-note">${t("wod.learnedNote", { time: formatInterval(SRS_INTERVALS_MS[0]) })}</p>`
     : "";
   // Word and romaji come from data.js (the card), never from user input.
-  const knownHtml = after.knownCard
+  // The refused-undo note takes focus (tabindex) so a screen reader reads it.
+  const noteHtml = after.knownCard
     ? `<p class="wod-known-note">${t("wod.knownNote", {
         word: segmentsToPlainText(after.knownCard.segments),
         romaji: after.knownCard.romaji,
         time: formatInterval(SRS_INTERVALS_MS[SRS_MASTERED_BOX]),
       })}${wodUndo
-        ? ` <button type="button" class="undo-btn" data-action="undo">${t("common.undo")}</button>`
+        ? ` <button type="button" class="undo-btn" data-action="undo" aria-keyshortcuts="Control+Z Meta+Z">${t("common.undo")}</button>`
         : ""}</p>`
-    : "";
+    : after.undoFailed
+      ? `<p class="wod-known-note wod-undo-failed" tabindex="-1">${t("common.undoFailed")}</p>`
+      : "";
   const cardIndex = state
     ? FLASHCARDS.findIndex(card => segmentsToPlainText(card.segments) === state.key)
     : -1;
@@ -1425,7 +1435,7 @@ function renderWordOfDay(after = {}) {
       <div class="flashcard-empty">
         <p class="flashcard-empty-title">${t("wod.allInReview")}</p>
         ${learnedHtml}
-        ${knownHtml}
+        ${noteHtml}
         <button type="button" class="primary-btn" data-action="review">${t("tab.flashcards")}</button>
       </div>`;
     return;
@@ -1452,11 +1462,11 @@ function renderWordOfDay(after = {}) {
   const n = state.n || 1;
   const ordinal = n === 1 ? t("wod.today") : t("wod.nth", { n });
   wodContentEl.innerHTML = `
-    ${knownHtml}
+    ${noteHtml}
     ${reviewHtml}
     <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}</p>
     <div class="wod-head">
-      <div class="wod-word">${segmentsToHtml(card.segments)}</div>
+      <div class="wod-word" tabindex="-1">${segmentsToHtml(card.segments)}</div>
       <div class="wod-romaji">${card.romaji}</div>
       ${meaningHtml(card, "wod")}
       <button type="button" class="speak-btn" data-action="speak-word" title="${t("common.playWord")}">🔊</button>
@@ -1495,9 +1505,18 @@ wodContentEl.addEventListener("click", (e) => {
     wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
     const undo = wodUndo;
     wodUndo = null;
-    // Changed elsewhere meanwhile: nothing is written, the render shows the real state.
-    if (undo && undoStoredStep(undo) && undo.wod) saveWordOfDayState(undo.wod);
-    renderWordOfDay();
+    // A stale tap (nothing to undo): just the current screen, no note.
+    if (!undo) {
+      renderWordOfDay();
+      return;
+    }
+    // Changed elsewhere meanwhile: nothing is written, the render shows the real
+    // state with a note why. Focus goes to the restored word (never to "Už znám"
+    // or "Naučeno", Enter would repeat the slip) or to the note.
+    const done = undoStoredStep(undo);
+    if (done && undo.wod) saveWordOfDayState(undo.wod);
+    renderWordOfDay(done ? {} : { undoFailed: true });
+    wodContentEl.querySelector(done ? ".wod-word" : ".wod-undo-failed")?.focus({ preventScroll: true });
     return;
   }
   const card = FLASHCARDS[wodCardIndex];
@@ -2556,11 +2575,17 @@ function keyTargetKind(el, mode) {
 }
 
 // Pure: the shortcut a key press triggers, or null.
-// e: { key, code, repeat, ctrlKey, altKey, metaKey } (a KeyboardEvent fits as is)
+// e: { key, code, repeat, ctrlKey, altKey, metaKey, shiftKey } (a KeyboardEvent fits as is)
 // target: a keyTargetKind result
-// ctx: { panel, cardShown, cardRevealed, optionCount, optionsEnabled }
-// Returns { action: "flip" | "know" | "dontKnow" | "none" } or
+// ctx: { panel, cardShown, cardRevealed, optionCount, optionsEnabled, undoAvailable }
+// Returns { action: "flip" | "know" | "dontKnow" | "none" | "undo" } or
 // { action: "option", index }; "none" swallows the key and does nothing.
+// Ctrl+Z (⌘Z on a Mac) is "undo" in Kartičky and Slovo dne while "Vrátit" is
+// shown (ctx.undoAvailable), from any target but a field; it is the only key
+// allowed with Ctrl/Meta. It goes by e.key, not e.code: on a Czech QWERTZ
+// keyboard the key labelled Z is code "KeyY" (and Ctrl+Y is "redo"). Not with
+// Shift (Ctrl+Shift+Z is "redo") or Alt (AltGr reports Ctrl+Alt). Backspace is
+// deliberately no shortcut: it sits next to Enter, which flips the card.
 // Space/Enter never rate a card: on ✓/✗, on the Kartičky tab and on the
 // active mode chip they flip it instead of pressing the button (rating is ←/→
 // or a click). On the card's 🔊 Space/Enter stay native (they play the word)
@@ -2569,8 +2594,15 @@ function keyTargetKind(el, mode) {
 // Shift is allowed: on a Czech keyboard the top-row digits need it; AltGr
 // reports Ctrl+Alt and is left alone.
 function shortcutAction(e, target, ctx) {
-  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return null;
-  if (target === "field") return null;
+  if (e.repeat || target === "field") return null;
+  // Before the Ctrl/Alt/Meta rule below, which would drop it.
+  const undoKey = (e.key === "z" || e.key === "Z")
+    && Boolean(e.ctrlKey) !== Boolean(e.metaKey) && !e.altKey && !e.shiftKey;
+  if (undoKey) {
+    const undoPanel = ctx.panel === "flashcards" || ctx.panel === "wordOfDay";
+    return undoPanel && ctx.undoAvailable ? { action: "undo" } : null;
+  }
+  if (e.ctrlKey || e.altKey || e.metaKey) return null;
   if (ctx.panel === "flashcards") {
     const flipKey = e.key === " " || e.key === "Enter";
     // The other mode chip, other buttons and links keep every key
@@ -2598,12 +2630,17 @@ function shortcutAction(e, target, ctx) {
 // Registered after the "Dál" listener: a key it used (defaultPrevented) is done.
 // Actions click the existing elements, so they behave exactly like a tap
 // (an open gloss closes first, a disabled ✓/✗ does nothing, a card mid-swap
-// ignores the flip).
+// ignores the flip, "Vrátit" in Slovo dne honours WOD_NEXT_GUARD_MS).
+// Slovo dne has only the undo shortcut (Ctrl/⌘+Z).
 document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented) return;
   const panel = document.querySelector(".tab-panel.active")?.id;
-  if (panel !== "flashcards" && panel !== "quiz") return;
+  if (panel !== "flashcards" && panel !== "quiz" && panel !== "wordOfDay") return;
   const options = quizPlay.hidden ? [] : [...quizOptions.querySelectorAll(".option-btn")];
+  // The "Vrátit" on screen, if any: the click goes the same way as a tap.
+  const undoBtn = panel === "flashcards" ? (flashcardUndoBtn.hidden ? null : flashcardUndoBtn)
+    : panel === "wordOfDay" ? wodContentEl.querySelector(".undo-btn")
+    : null;
   const target = keyTargetKind(e.target, flashcardMode);
   const shortcut = shortcutAction(e, target, {
     panel,
@@ -2611,13 +2648,22 @@ document.addEventListener("keydown", (e) => {
     cardRevealed: flashcardRevealed && !flashcardSwapPending,
     optionCount: options.length,
     optionsEnabled: options.length > 0 && !options[0].disabled,
+    undoAvailable: Boolean(undoBtn),
   });
   if (!shortcut) return;
   e.preventDefault(); // Space must not scroll the page or press a button
+  // No blur: the undo handler moves focus itself (to the card or the word).
+  if (shortcut.action === "undo") {
+    undoBtn.click();
+    return;
+  }
   // Space/Enter: focus leaves ✓/✗, the Kartičky tab, the active mode chip or
   // a button in a hidden panel, so the key's release (Space presses a button on keyup) lands on
-  // <body> and can't press them. Blurring <body> or the card is a no-op.
-  if (shortcut.action === "flip" || shortcut.action === "none") e.target.blur?.();
+  // <body> and can't press them. Blurring <body> is a no-op; the card keeps its
+  // focus (after "Vrátit"), or Tab would start again from the top of the page.
+  if ((shortcut.action === "flip" || shortcut.action === "none") && e.target !== flashcardEl) {
+    e.target.blur?.();
+  }
   if (shortcut.action === "flip") flashcardEl.click();
   else if (shortcut.action === "know") flashcardKnowBtn.click();
   else if (shortcut.action === "dontKnow") flashcardDontKnowBtn.click();
