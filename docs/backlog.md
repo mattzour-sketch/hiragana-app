@@ -195,3 +195,14 @@ Po opravě slova ✗→✓ ukazuje shrnutí třeba „1 ✗“, ale „Ještě n
 > výhrady: User-advocate by „Vráceno“ ve Slově dne chtěl neutrální místo zelené (zůstalo zelené, aby se lišilo od odmítnutí) a vadí mu, že samo nezmizí; Ctrl+Z ve Slově dne prvních 0,7 s po Už znám nereaguje (dosavadní ochrana proti dvojkliku); oznámení čtečkou a popisek na Macu nejsou vyzkoušené naživo; před pushem zvednout ?v= a CACHE_NAME
 Po vrácení ať se krátce ukáže, co se vrátilo (třeba „Vráceno: 犬“). Zkratka Ctrl+Z ať je na počítači někde vidět. Hláška, že vrácení nejde, ať ve Slově dne nevypadá jako potvrzení (teď je zelená). Zkontrolovat rámeček fokusu v obou motivech.
 
+## Shrnutí sezení: počty sedí na slova
+> stav: hotovo s výhradami · 2026-12-21 13:39
+> soubory: CLAUDE.md, app.js, docs/design/shrnuti-pocty-slova.md, docs/specs/shrnuti-pocty-slova.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/i18n.test.js, tests/review-session.test.js, tests/review-summary.test.js
+> commit: dcc72ec
+> větev: main
+> změna: Shrnutí sezení píše „Hotovo, 6 odpovědí: 1 ✓ · 5 ✗“ a slovo spletené aspoň dvakrát má u sebe počet chyb („猫 kočka 2 ✗“), součet chyb slov sedí na ✗ nahoře.
+> testy: node --test: 420 prošlo, 0 selhalo; prohlížeč 320/375/1280 px s 20 dlouhými slovy: nic nepřetéká, počet se od významu neodtrhne; ověřen i Vrátit, Další dávka a přepnutí jazyka
+> vyzkoušet: Kartičky → Opakování: dej slovu ✗, po 10 minutách přes Další dávku znovu ✗. Ve shrnutí bude u slova 2 ✗.
+> předpoklady: Číslo se ukazuje až od 2 chyb, slovo bez čísla = jedna chyba; opravená slova ukazují všechny své chyby; počet různých slov se nepřidává; počet je bez závorek, protože řada významů závorkou končí
+> výhrady: Na 320 px se dlouhý souhrn (100 a více odpovědí) zalomí na dva řádky; čtení čtečkou není vyzkoušené naživo; sezení uložené starou verzí přes přepnutí jazyka nemusí počty ukázat; před pushem zvednout ?v= a CACHE_NAME
+Slovo spletené víckrát dá ve shrnutí 2 ✗, ale ukáže se jednou – ať je u něj vidět počet chyb. „Hotovo N“ počítá hodnocení, ne slova – ať je jasné, co číslo znamená. Vzhled shrnutí ověřit v prohlížeči i na úzkém displeji.
