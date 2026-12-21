@@ -16,10 +16,10 @@ const fnSrc = (name) => {
   return m[0];
 };
 
-const NAMES = ["undoStep", "srsUndoMatches", "applyUndo", "deckAfterUndo"];
+const NAMES = ["undoStep", "srsUndoMatches", "applyUndo", "deckAfterUndo", "isApplePlatform"];
 const box = {};
 eval(NAMES.map(fnSrc).join("\n") + "\n;" + NAMES.map((n) => ` box.${n} = ${n};`).join(""));
-const { undoStep, srsUndoMatches, applyUndo, deckAfterUndo } = box;
+const { undoStep, srsUndoMatches, applyUndo, deckAfterUndo, isApplePlatform } = box;
 
 const NOW = 1_800_000_000_000;
 const DAY = "2026-12-19";
@@ -194,4 +194,13 @@ test("deckAfterUndo Všechny karty: pořadí beze změny (nové pole), index na 
   const review = deckAfterUndo(order, "review", 5, 1);
   assert.deepStrictEqual(order, [3, 0, 2, 1], "vstup se nemění");
   assert.deepStrictEqual(review.order, [3, 5, 0, 2, 1]);
+});
+
+// --- Popisek zkratky v tlačítku (docs/specs/vratit-potvrzeni-zkratka.md, AC13) ---
+
+test("isApplePlatform: ⌘Z jen na zařízeních Apple, jinak i při neznámé platformě Ctrl+Z", () => {
+  for (const p of ["MacIntel", "macOS", "iPhone", "iPad"]) assert.strictEqual(isApplePlatform(p), true, p);
+  for (const p of ["Win32", "Windows", "Linux x86_64", "", undefined]) {
+    assert.strictEqual(isApplePlatform(p), false, String(p));
+  }
 });

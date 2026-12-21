@@ -30,8 +30,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   dnes `priklad-vety-karticky.md`, `slovo-dne.md`, `uz-znam.md`, `uz-znam-vratit.md`,
   `slouceni-zalozek.md`, `vylepseni-ux-ui.md`, `texty-rozvrzeni-kolo-2.md`,
   `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
-  `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md`, `shrnuti-opravena-slova.md`
-  a `vratit-zkratka-srozumitelnost.md`,
+  `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md`, `shrnuti-opravena-slova.md`,
+  `vratit-zkratka-srozumitelnost.md` a `vratit-potvrzeni-zkratka.md`,
   ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
@@ -126,7 +126,10 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   z jakéhokoli cíle kromě pole, ale jen s `ctx.undoAvailable` – listener ho počítá z viditelného
   tlačítka (`#flashcardUndo` bez `hidden`, `.undo-btn` ve `#wodContent`) a klikne na něj, takže
   platí i ochrana `WOD_NEXT_GUARD_MS`. Backspace zkratka záměrně není (leží vedle Enteru, který
-  otáčí kartu). Slovo dne jinou zkratku nemá. Testy `tests/keyboard-shortcuts.test.js`
+  otáčí kartu). Slovo dne jinou zkratku nemá. Od 820 px s myší (`hover: hover`, `pointer: fine`)
+  je zkratka vidět v tlačítku: CSS `.undo-btn::after` s „Ctrl+Z“, na Apple „⌘Z“
+  (`data-keys="apple"` na `<html>` podle `isApplePlatform`); mění se jen popisek a do názvu
+  tlačítka nepatří (`content: … / ""`). Testy `tests/keyboard-shortcuts.test.js`
   (logika) a `tests/keyboard-listener.test.js` (listener v `app.js`; hlavička bloku
   `// --- Keyboard shortcuts (Kartičky, Kvíz) ---` se nemění, podle ní test blok vytahuje).
 - Vrátit (poslední „Už znám“ ve Slově dne, poslední ✓/✗ v Kartičkách): snímek kroku je jen
@@ -145,12 +148,19 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   na kartu `#flashcard` (`tabindex="-1"`, není v pořadí Tabu ani tlačítko) nebo na slovo
   `.wod-word` (`tabindex="-1"`), nikdy na „Už znám“/„Naučeno“. Listener zkratek kartu s fokusem
   po mezerníku/Enteru `blur()`ne jen tehdy, když fokus není na kartě (`e.target !== flashcardEl`).
+  Úspěšné vrácení ukáže `common.undone` („Vráceno: 犬“), bez časovače. V Kartičkách ho píše
+  `setSrsHint(text, "undone")` do `#srsHintStatus` (`role="status"`; odmítnutí tamtéž s `"failed"`,
+  hláška po ✓/✗ jde do `#srsHintText` a neoznamuje se); druh drží `srsHintKind` a `goToFlashcard`
+  maže jen `"undone"`. Ve Slově dne je v `#wodStatus` (stálý live region před `#wodContent`, uvnitř
+  nesmí být mezera kvůli `:empty`), plní ho `renderWordOfDay({ undone: slovo })` a každý další
+  render ho smaže. Po vrácení i odmítnutí se Slovo dne odroluje nahoru, po zastaralém klepnutí ne.
+  Potvrzení je zelené, odmítnutí (`.wod-undo-failed`) neutrální s okrajem.
   Odmítnuté vrácení ukáže `common.undoFailed`: v Kartičkách `setSrsHint` až po `refreshOpenDeck`
   (fokus na kartu, v prázdném stavu `flashcardUndoBtn.blur()`), ve Slově dne
   `renderWordOfDay({ undoFailed: true })` na místě poznámky (`.wod-undo-failed`, fokus na ní).
   Zastaralé klepnutí (bez snímku) hlášku neukazuje. Hláška po ✗ zní „příští opakování za …“,
-  aby se nepletla s tlačítkem. Spec `docs/specs/uz-znam-vratit.md`
-  a `docs/specs/vratit-zkratka-srozumitelnost.md`, testy `tests/undo.test.js`.
+  aby se nepletla s tlačítkem. Spec `docs/specs/uz-znam-vratit.md`,
+  `docs/specs/vratit-zkratka-srozumitelnost.md` a `docs/specs/vratit-potvrzeni-zkratka.md`, testy `tests/undo.test.js`.
 - Pokrok: pravidla zvládnuto/rozpracováno/nezačato jsou ve sbaleném `<details id="progressRules">`,
   `renderProgress` ho při každém otevření sbalí; text `prog.rules` musí odpovídat `itemMastery`.
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
@@ -232,7 +242,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 392 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 405 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

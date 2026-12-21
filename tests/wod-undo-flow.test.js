@@ -69,7 +69,9 @@ function makeWod({ now, store = new Map() }) {
       return { focus: (opts) => focused.push({ sel, opts }) };
     },
   };
-  const document = { getElementById: (id) => (id === "wodContent" ? wodContentEl : null) };
+  const wodStatusEl = { textContent: "" };
+  const els = { wodContent: wodContentEl, wodStatus: wodStatusEl };
+  const document = { getElementById: (id) => els[id] || null };
   const calls = { showTab: [], scroll: 0, dueRefresh: 0 };
   const box = {};
   // eslint-disable-next-line no-new-func
@@ -100,7 +102,7 @@ function makeWod({ now, store = new Map() }) {
   };
   const raw = (k) => (store.has(k) ? store.get(k) : null);
   const obj = (k) => JSON.parse(raw(k) || "{}");
-  return { box, clock, store, html: () => wodContentEl.innerHTML, has, click, raw, obj, calls, focused };
+  return { box, clock, store, html: () => wodContentEl.innerHTML, status: () => wodStatusEl.textContent, has, click, raw, obj, calls, focused };
 }
 
 const HOUR = 3_600_000;
@@ -134,7 +136,11 @@ test("Vrátit po Už znám: SRS, aktivita i stav Slova dne jako před kliknutím
   assert.ok(app.html().includes(`>${app.box.t("common.undo")}</button>`));
 
   pastGuard(app);
+  assert.strictEqual(app.status(), "", "Už znám se do live regionu nepíše");
+  const scrollBefore = app.calls.scroll;
   app.click("undo");
+  assert.strictEqual(app.status(), "Vráceno: " + A);
+  assert.strictEqual(app.calls.scroll, scrollBefore + 1, "výsledek je nahoře, stránka se tam vrátí");
   assert.strictEqual(app.raw("hiragana-srs"), before.srs, "SRS řetězcově shodné");
   assert.strictEqual(app.raw("hiragana-activity"), before.act, "aktivita řetězcově shodná");
   assert.strictEqual(app.raw("hiragana-word-of-day"), before.wod, "stav Slova dne řetězcově shodný");
@@ -227,7 +233,10 @@ test("odchod a návrat (render bez poznámky) Vrátit zahodí (A7)", () => {
   app.box.render(); // showTab("wordOfDay")
   assert.ok(!app.has("undo"));
   pastGuard(app);
+  const scrollBefore = app.calls.scroll;
   app.click("undo"); // zastaralé klepnutí
+  assert.strictEqual(app.status(), "", "zastaralé klepnutí nic nepotvrdí");
+  assert.strictEqual(app.calls.scroll, scrollBefore, "zastaralé klepnutí neroluje");
   assert.strictEqual(app.obj("hiragana-srs")[A].box, 3, "krok už vrátit nejde");
   assert.ok(!app.html().includes(app.box.t("common.undoFailed")), "zastaralé klepnutí hlášku neukáže");
   assert.deepStrictEqual(app.focused, []);
@@ -243,7 +252,10 @@ test("změna jinde: Vrátit nic nepřepíše a ukáže skutečný stav (C25)", (
   app.store.set("hiragana-srs", JSON.stringify(changed));
   const act = app.raw("hiragana-activity");
   pastGuard(app);
+  const scrollBefore = app.calls.scroll;
   app.click("undo");
+  assert.strictEqual(app.status(), "", "čte se fokusem, ne podruhé z live regionu");
+  assert.strictEqual(app.calls.scroll, scrollBefore + 1);
   assert.deepStrictEqual(app.obj("hiragana-srs"), changed);
   assert.strictEqual(app.raw("hiragana-activity"), act, "aktivita se neodečte");
   assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, B, "stav Slova dne se nepřepíše");
@@ -315,4 +327,34 @@ test("Už znám ve 23:59, Vrátit po půlnoci: aktivita −1 u dne kroku, render
   const wod = JSON.parse(app.raw("hiragana-word-of-day"));
   assert.deepStrictEqual(wod, { date: TODAY, key: A });
   assert.ok(app.html().includes(app.box.t("wod.today")));
+  assert.strictEqual(app.status(), "Vráceno: " + A);
+});
+
+test("Vrátit po půlnoci, obrazovka ukáže jiné slovo: potvrzení uvádí vrácené (vratit-potvrzeni-zkratka)", () => {
+  const app = makeWod({ now: new RealDate(2026, 11, 18, 23, 59, 0).getTime() });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  // Snímek stavu Slova dne ukazuje na jiné slovo než to vrácené.
+  const other = app.box.key(5);
+  app.box.undo().wod = { date: TODAY, key: other };
+  app.clock.now = new RealDate(2026, 11, 19, 0, 1, 0).getTime();
+  app.click("undo");
+  assert.strictEqual(JSON.parse(app.raw("hiragana-word-of-day")).key, other);
+  assert.strictEqual(app.status(), "Vráceno: " + A);
+});
+
+test("potvrzení smaže další render, Už znám, Naučeno i Další slovo (vratit-potvrzeni-zkratka AC5)", () => {
+  for (const action of ["render", "known", "learn", "next"]) {
+    const app = makeWod({ now: NOON });
+    app.box.render();
+    app.click("known");
+    pastGuard(app);
+    app.click("undo");
+    assert.notStrictEqual(app.status(), "", action);
+    pastGuard(app);
+    if (action === "render") app.box.render();
+    else app.click(action);
+    assert.strictEqual(app.status(), "", action);
+  }
 });

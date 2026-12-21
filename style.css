@@ -1124,6 +1124,19 @@ h2 {
   margin: 0.8rem 0 0;
 }
 
+/* "Vráceno: …" (#wodStatus) takes no space while empty. Not display: none, the
+   live region has to stay in the accessibility tree. */
+.wod-undone:empty {
+  margin: 0;
+  padding: 0;
+}
+
+/* A refused "Vrátit" is no confirmation: neutral, set apart by the border. */
+.wod-undo-failed {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
 .flashcard-empty .primary-btn[data-action="review"],
 #flashcardGoWord,
 #flashcardNextBatch {
@@ -1435,6 +1448,24 @@ h2 {
 @media (hover: hover) {
   .undo-btn:hover {
     background: var(--accent-soft);
+  }
+}
+
+/* The shortcut inside "Vrátit", only on a wide screen with a mouse (left out of
+   the accessible name, aria-keyshortcuts carries it). data-keys: app.js. */
+@media (min-width: 820px) and (hover: hover) and (pointer: fine) {
+  .undo-btn::after {
+    content: "Ctrl+Z";
+    content: "Ctrl+Z" / "";
+    margin-left: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  :root[data-keys="apple"] .undo-btn::after {
+    content: "⌘Z";
+    content: "⌘Z" / "";
   }
 }
 

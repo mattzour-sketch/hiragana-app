@@ -105,3 +105,36 @@ test("Pokrok: pravidla ve sbaleném <details> mezi úvodem a Opakováním (C1–
   assert.ok(html.indexOf('data-i18n="prog.hint"') < at);
   assert.ok(at < html.indexOf('data-i18n="prog.review"'));
 });
+
+// --- Vrátit: potvrzení a viditelná zkratka (docs/specs/vratit-potvrzeni-zkratka.md) ---
+
+test("live regiony potvrzení: #wodStatus prázdný před #wodContent, #srsHint sám role nemá (AC19, AC22)", () => {
+  const wod = panel("wordOfDay");
+  // Přesně prázdný: mezera uvnitř by zrušila :empty a zůstal by zelený proužek.
+  assert.match(wod, /<p id="wodStatus" class="wod-known-note wod-undone" role="status"><\/p>\s*<div id="wodContent"><\/div>/);
+  assert.match(tagWithId(indexSrc, "srsHintStatus"), /role="status"/);
+  assert.doesNotMatch(tagWithId(indexSrc, "srsHint"), /role=|aria-live/);
+  assert.doesNotMatch(tagWithId(indexSrc, "srsHintText"), /role=|aria-live/);
+});
+
+test("odmítnuté vrácení je neutrální s okrajem, prázdné potvrzení nezabírá místo (AC17)", () => {
+  const base = cssSrc.search(/^\.wod-known-note \{/m);
+  const failed = cssSrc.match(/^\.wod-undo-failed \{([^}]*)\}/m);
+  assert.ok(failed, "pravidlo .wod-undo-failed");
+  assert.match(failed[1], /background: var\(--surface\);/);
+  assert.match(failed[1], /border: 1px solid var\(--border-strong\);/);
+  assert.doesNotMatch(failed[1], /--correct|--wrong/);
+  const empty = cssSrc.match(/^\.wod-undone:empty \{([^}]*)\}/m);
+  assert.ok(empty, "pravidlo .wod-undone:empty");
+  assert.match(empty[1], /margin: 0;\s*padding: 0;/);
+  assert.doesNotMatch(empty[1], /display/, "region musí zůstat ve stromu přístupnosti");
+  assert.ok(base !== -1 && failed.index > base && empty.index > base, "až za .wod-known-note");
+});
+
+test("zkratka v tlačítku Vrátit: jen od 820 px s myší a mimo název tlačítka (AC11, AC12, AC14)", () => {
+  const block = cssSrc.match(/^@media \(min-width: 820px\) and \(hover: hover\) and \(pointer: fine\) \{\n([\s\S]*?)^\}/m);
+  assert.ok(block, "chybí @media se zkratkou");
+  assert.match(block[1], /^  \.undo-btn::after \{\s*content: "Ctrl\+Z";\s*content: "Ctrl\+Z" \/ "";/m);
+  assert.match(block[1], /^  :root\[data-keys="apple"\] \.undo-btn::after \{\s*content: "⌘Z";\s*content: "⌘Z" \/ "";/m);
+  assert.doesNotMatch(cssSrc.replace(block[0], ""), /\.undo-btn::(after|before)/);
+});

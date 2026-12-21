@@ -776,7 +776,9 @@ const PROGRESS = ["hiragana-srs", "hiragana-kana-stats", "hiragana-activity"];
 // Chybějící klíč = prázdný objekt: vrácení zapíše "{}" (záznam slova chybí, nový klíč nevzniká).
 const snapshot = (app) => PROGRESS.map((k) => (app.store.has(k) ? app.store.get(k) : "{}"));
 const undoBtn = (app) => app.el("flashcardUndo");
-const hintText = (app) => app.el("srsHintText").textContent;
+// Celý řádek: hláška po ✓/✗, nebo výsledek Vrátit (live region); plný je nejvýš jeden.
+const statusText = (app) => app.el("srsHintStatus").textContent;
+const hintText = (app) => app.el("srsHintText").textContent + statusText(app);
 
 test("Vrátit v Opakování: data řetězcově jako před ✓, karta zpět otočená, sezení předchozí (AC10–AC15, AC18)", () => {
   const app = makeApp({ dueWords: 3 });
@@ -804,7 +806,8 @@ test("Vrátit v Opakování: data řetězcově jako před ✓, karta zpět otoč
   assert.strictEqual(app.el("flashcardCount").textContent, countBefore);
   assert.strictEqual(app.tabBtn.dataset.badge, badgeBefore);
   assert.strictEqual(app.el("dueCount").textContent, badgeBefore);
-  assert.strictEqual(hintText(app), "", "řádek s potvrzením zmizí");
+  assert.strictEqual(statusText(app), "Vráceno: 語1");
+  assert.strictEqual(app.el("srsHintText").textContent, "", "hláška po ✓ zmizí");
   assert.strictEqual(undoBtn(app).hidden, true);
   assert.strictEqual(app.state().undo, null);
   // Fokus je na vrácené kartě a stránka se neposune (AC15 zkratky Vrátit).
@@ -989,8 +992,9 @@ test("pravidlo 7 a statické HTML: #flashcardUndo a #srsHint se neplní přes in
   assert.doesNotMatch(appSrc, /flashcardUndoBtn\.innerHTML|srsHint\w*\.innerHTML/);
   assert.doesNotMatch(appSrc, /srsHintEl/, "přímý zápis do #srsHint by smazal tlačítko");
   assert.strictEqual((appSrc.match(/srsHintTextEl\.textContent =/g) || []).length, 1, "jen v setSrsHint");
+  assert.strictEqual((appSrc.match(/srsHintStatusEl\.textContent =/g) || []).length, 1, "jen v setSrsHint");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /<p class="hint srs-hint" id="srsHint"><span id="srsHintText"><\/span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control\+Z Meta\+Z" hidden data-i18n="common.undo">Vrátit<\/button><\/p>/);
+  assert.match(html, /<p class="hint srs-hint" id="srsHint"><span><span id="srsHintText"><\/span><span id="srsHintStatus" role="status"><\/span><\/span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control\+Z Meta\+Z" hidden data-i18n="common.undo">Vrátit<\/button><\/p>/);
 });
 
 test("řádek #srsHint drží výšku tlačítka Vrátit, aby se řada Předchozí/Zamíchat/Další při jeho objevení a zmizení nehnula", () => {
@@ -1008,6 +1012,100 @@ test("Vrátit při čekající výměně zvedne flashcardSwapGen a zruší pendi
   const body = fnSrc("undoFlashcardRating");
   assert.ok(body.indexOf("flashcardSwapGen++") < body.indexOf("renderFlashcard()"));
   assert.match(body, /flashcardSwapPending = false;/);
+});
+
+// --- Vrátit: potvrzení (t-92b7c5a3, docs/specs/vratit-potvrzeni-zkratka.md) ---
+
+const FAILED = "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.";
+
+// Všechny karty po vráceném hodnocení 語0 (karta otočená, index 0).
+const undoneInAll = () => {
+  const app = makeApp({ dueWords: 1, extraCards: 3 });
+  app.chips[1].click();
+  app.rate(true);
+  undoBtn(app).click();
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+  assert.strictEqual(undoBtn(app).hidden, true);
+  return app;
+};
+
+test("potvrzení smaže Předchozí, Další i Zamíchat (AC3)", () => {
+  for (const id of ["flashcardPrev", "flashcardNext", "flashcardShuffle"]) {
+    const app = undoneInAll();
+    app.el(id).click();
+    assert.strictEqual(hintText(app), "", id);
+    app.flush();
+    assert.strictEqual(hintText(app), "", id);
+  }
+});
+
+test("hlášku po ✓/✗ s Vrátit i odmítnutí Předchozí, Další a Zamíchat nechají (AC4)", () => {
+  for (const id of ["flashcardPrev", "flashcardNext", "flashcardShuffle"]) {
+    const app = makeApp({ dueWords: 1, extraCards: 3 });
+    app.chips[1].click();
+    app.rate(true);
+    const note = hintText(app);
+    assert.match(note, /^✓ 語0/);
+    app.el(id).click();
+    app.flush();
+    assert.strictEqual(hintText(app), note, id);
+    assert.strictEqual(undoBtn(app).hidden, false, id);
+    setSrs(app, "語0", { box: 5, due: NOW + HOUR });
+    undoBtn(app).click();
+    assert.strictEqual(statusText(app), FAILED, id);
+    app.el(id).click();
+    app.flush();
+    assert.strictEqual(statusText(app), FAILED, id);
+  }
+});
+
+test("potvrzení zůstane při otočení, obnově, tiku a druhém Vrátit, smaže ho přestavění balíčku (AC3, AC6)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(true);
+  undoBtn(app).click();
+  app.el("flashcard").click();
+  app.el("flashcard").click();
+  app.refreshOpenDeck();
+  app.el("flashcards").classList.add("active");
+  app.tick();
+  app.chips[0].click(); // aktivní čip
+  undoBtn(app).click();
+  app.flush();
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+  app.build();
+  assert.strictEqual(hintText(app), "");
+});
+
+test("zrušená výměna karty potvrzení nesmaže", () => {
+  const app = makeApp({ dueWords: 1, extraCards: 3 });
+  app.chips[1].click();
+  app.rate(true, { keepPending: true });
+  undoBtn(app).click();
+  app.flush();
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+});
+
+test("vrátit → ohodnotit → vrátit: live region se vyprázdní a naplní znovu, hodnocení ho neplní (AC21, AC22)", () => {
+  const app = makeApp({ dueWords: 2 });
+  for (const correct of [true, false]) {
+    app.rate(correct);
+    assert.strictEqual(statusText(app), "", "hodnocení se neoznamuje");
+    assert.match(hintText(app), /^[✓✗] 語0 — /);
+    undoBtn(app).click();
+    assert.strictEqual(statusText(app), "Vráceno: 語0");
+    app.el("flashcard").click(); // rate() kartu znovu otočí
+  }
+});
+
+test("odmítnuté vrácení jde do live regionu, Vráceno se neukáže (AC7, AC20)", () => {
+  const app = makeApp({ dueWords: 2 });
+  app.rate(true);
+  setSrs(app, "語0", { box: 5, due: NOW + HOUR });
+  undoBtn(app).click();
+  assert.strictEqual(statusText(app), FAILED);
+  assert.strictEqual(app.el("srsHintText").textContent, "");
+  app.rate(true);
+  assert.strictEqual(statusText(app), "", "nové hodnocení hlášku nahradí");
 });
 
 // --- Shrnutí: opravená slova (t-70405666, docs/specs/shrnuti-opravena-slova.md) ---

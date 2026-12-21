@@ -36,6 +36,15 @@ themeToggle.addEventListener("click", () => {
   applyTheme(current === "dark" ? "light" : "dark");
 });
 
+// The shortcut shown in "Vrátit" (style.css, .undo-btn::after) is ⌘Z on Apple
+// devices, Ctrl+Z anywhere else. Only the label: both shortcuts work everywhere.
+function isApplePlatform(platform) {
+  return /^(mac|iphone|ipad|ipod)/i.test(platform || "");
+}
+if (isApplePlatform(navigator.userAgentData?.platform || navigator.platform)) {
+  document.documentElement.dataset.keys = "apple";
+}
+
 // --- Language ---
 // index.html carries the Czech texts; elements with data-i18n* get theirs
 // from i18n.js. Everything else is rendered by app.js through t().
@@ -774,6 +783,9 @@ let reviewSession = emptyReviewSession();
 // position, mode, session }), null = nothing to undo. Memory only, one step;
 // cleared by buildFlashcardDeck, a new rating and the undo itself.
 let flashcardUndo = null;
+// What the #srsHint line shows: "" = nothing or the note after a rating,
+// "undone" / "failed" = the result of "Vrátit" (set by setSrsHint).
+let srsHintKind = "";
 // sessionStorage, only across a language switch; not progress, not in the backup.
 const REVIEW_SESSION_KEY = "hiragana-review-session";
 
@@ -856,6 +868,7 @@ const flashcardFixedEl = document.getElementById("flashcardFixed");
 const flashcardActionsEl = document.getElementById("flashcardActions");
 const flashcardKnowActionsEl = document.getElementById("flashcardKnowActions");
 const srsHintTextEl = document.getElementById("srsHintText");
+const srsHintStatusEl = document.getElementById("srsHintStatus");
 const flashcardUndoBtn = document.getElementById("flashcardUndo");
 const dueCountEl = document.getElementById("dueCount");
 const flashcardKnowBtn = document.getElementById("flashcardKnowBtn");
@@ -871,9 +884,13 @@ function setFlashcardRevealed(revealed) {
 // are new arrivals, which continue an unfinished session of today. summaryOnly
 // shows a restored finished session's summary (an empty deck) after a language switch.
 // Every write to the #srsHint line goes through here: overwriting the line
-// itself would drop the "Vrátit" button inside it.
-function setSrsHint(text) {
-  srsHintTextEl.textContent = text;
+// itself would drop the "Vrátit" button inside it. The result of "Vrátit"
+// (kind "undone" / "failed") goes to the live region, so a screen reader
+// announces it; the note after a rating doesn't.
+function setSrsHint(text, kind = "") {
+  srsHintKind = kind;
+  srsHintTextEl.textContent = kind ? "" : text;
+  srsHintStatusEl.textContent = kind ? text : "";
   flashcardUndoBtn.hidden = !text || !flashcardUndo;
 }
 
@@ -1075,6 +1092,8 @@ function renderFlashcard() {
 }
 
 function goToFlashcard(newIndex) {
+  // "Vráceno: …" belongs to the card being left; a rating's note stays.
+  if (srsHintKind === "undone") setSrsHint("");
   const wasFlipped = flashcardFlipped;
   flashcardFlipped = false;
   // Disabled right away, not after the flip-back animation: a second tap on
@@ -1187,7 +1206,7 @@ function answerFlashcard(correct) {
 
 // "Vrátit": data back to before the last rating, the card back in the deck,
 // turned over so it can be rated again, with focus on the card (the button
-// disappears). When the word's SRS entry was changed elsewhere meanwhile
+// disappears) and the line naming the word. When the word's SRS entry was changed elsewhere meanwhile
 // nothing is written, the deck shows the real state and the line says why
 // (refreshOpenDeck doesn't touch it). preventScroll: the line must not scroll away.
 function undoFlashcardRating() {
@@ -1196,7 +1215,7 @@ function undoFlashcardRating() {
   flashcardUndo = null;
   if (undo.mode !== flashcardMode || !undoStoredStep(undo)) {
     refreshOpenDeck();
-    setSrsHint(t("common.undoFailed"));
+    setSrsHint(t("common.undoFailed"), "failed");
     // Empty deck: focus must not stay on the now hidden button.
     if (flashcardOrder.length > 0) flashcardEl.focus({ preventScroll: true });
     else flashcardUndoBtn.blur();
@@ -1210,7 +1229,7 @@ function undoFlashcardRating() {
   flashcardSwapPending = false;
   flashcardFlipped = true;
   setFlashcardRevealed(true);
-  setSrsHint("");
+  setSrsHint(t("common.undone", { word: undo.key }), "undone");
   renderFlashcard();
   flashcardEl.focus({ preventScroll: true });
 }
@@ -1364,6 +1383,9 @@ function saveWordOfDayState(state) {
 }
 
 const wodContentEl = document.getElementById("wodContent");
+// "Vráceno: …" above the word: a live region, so it stays outside the
+// re-rendered #wodContent (it must exist before its text changes).
+const wodStatusEl = document.getElementById("wodStatus");
 // FLASHCARDS index of the word on screen (-1 = empty state), read by the
 // delegated click handler below.
 let wodCardIndex = -1;
@@ -1396,10 +1418,13 @@ function wodSentenceHtml(ex, card, i) {
 // `after` = what the user just did, shown once in this render only:
 // { learned: true } after "Naučeno" (note in the actions, says when the word
 // comes back), { knownCard } after "Už znám" (note on top, above the next word),
-// { undoFailed: true } after a refused "Vrátit" (a note in the same spot).
+// { undone: word } after "Vrátit" (#wodStatus, the same spot; the word may differ
+// from the one on screen after midnight), { undoFailed: true } after a refused
+// "Vrátit" (a note in the same spot).
 function renderWordOfDay(after = {}) {
   // The undo lives only as long as the note it sits in.
   if (!after.knownCard) wodUndo = null;
+  wodStatusEl.textContent = after.undone ? t("common.undone", { word: after.undone }) : "";
   // "Naučeno" and "Už znám" change the review schedule.
   refreshDueCount();
   const srs = loadSrs();
@@ -1512,10 +1537,12 @@ wodContentEl.addEventListener("click", (e) => {
     }
     // Changed elsewhere meanwhile: nothing is written, the render shows the real
     // state with a note why. Focus goes to the restored word (never to "Už znám"
-    // or "Naučeno", Enter would repeat the slip) or to the note.
+    // or "Naučeno", Enter would repeat the slip) or to the note. Scrolled to the
+    // top: Ctrl/⌘+Z works from anywhere on the page and the result is up there.
     const done = undoStoredStep(undo);
     if (done && undo.wod) saveWordOfDayState(undo.wod);
-    renderWordOfDay(done ? {} : { undoFailed: true });
+    renderWordOfDay(done ? { undone: undo.key } : { undoFailed: true });
+    window.scrollTo(0, 0);
     wodContentEl.querySelector(done ? ".wod-word" : ".wod-undo-failed")?.focus({ preventScroll: true });
     return;
   }

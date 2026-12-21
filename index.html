@@ -65,6 +65,7 @@
   </div>
 
   <section id="wordOfDay" class="tab-panel active">
+    <p id="wodStatus" class="wod-known-note wod-undone" role="status"></p>
     <div id="wodContent"></div>
   </section>
 
@@ -129,7 +130,7 @@
       <button id="flashcardDontKnow" class="know-btn dont-know-btn" aria-keyshortcuts="ArrowLeft" data-i18n="fc.dontKnow">✗ Ještě neumím</button>
       <button id="flashcardKnowBtn" class="know-btn know-btn-yes" aria-keyshortcuts="ArrowRight" data-i18n="fc.know">✓ Umím</button>
     </div>
-    <p class="hint srs-hint" id="srsHint"><span id="srsHintText"></span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control+Z Meta+Z" hidden data-i18n="common.undo">Vrátit</button></p>
+    <p class="hint srs-hint" id="srsHint"><span><span id="srsHintText"></span><span id="srsHintStatus" role="status"></span></span> <button type="button" id="flashcardUndo" class="undo-btn" aria-keyshortcuts="Control+Z Meta+Z" hidden data-i18n="common.undo">Vrátit</button></p>
     <div class="flashcard-actions" id="flashcardActions">
       <button id="flashcardPrev" class="secondary-btn" data-i18n="fc.prev">Předchozí</button>
       <button id="flashcardShuffle" class="secondary-btn" data-i18n="fc.shuffle">Zamíchat</button>

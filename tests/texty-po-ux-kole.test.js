@@ -81,6 +81,11 @@ test("hlášky po ✓/✗ v řádku s Vrátit neznějí jako popis tlačítka (A
   }
 });
 
+test("potvrzení vrácení uvádí slovo, v obou jazycích (vratit-potvrzeni-zkratka)", () => {
+  assert.strictEqual(I18N.cs["common.undone"]({ word: "犬" }), "Vráceno: 犬");
+  assert.strictEqual(I18N.en["common.undone"]({ word: "犬" }), "Undone: 犬");
+});
+
 test("hláška při odmítnutém vrácení v obou jazycích (AC24, AC28)", () => {
   assert.strictEqual(I18N.cs["common.undoFailed"], "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
   assert.strictEqual(I18N.en["common.undoFailed"], "Can't undo, the word changed meanwhile. The current state stands.");
