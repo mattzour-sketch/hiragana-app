@@ -1534,6 +1534,23 @@ h2 {
   font-weight: 600;
 }
 
+/* Number of mistakes after the meaning ("2 ✗"), set apart without brackets. */
+.flashcard-miss-count {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* Text for screen readers only; out of flow, so it never affects the layout. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* --- Practice cards (Kvíz, Psaní, Skládání) --- */
 .quiz-card,
 .typing-card,

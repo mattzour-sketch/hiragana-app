@@ -3,6 +3,7 @@
 // skutečné emptyReviewSession / recordReviewAnswer / reviewSessionStart / dueBadgeText z app.js.
 // Začátek sezení a opravená slova: docs/specs/sezeni-opakovani-pokracuje.md.
 // Řádek „Opraveno“ (pole fixed): docs/specs/shrnuti-opravena-slova.md.
+// Počty chyb u slov (pole misses): docs/specs/shrnuti-pocty-slova.md.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -27,7 +28,7 @@ eval(
 const D = "2026-12-10";
 
 test("nové sezení je prázdné a pokaždé nový objekt", () => {
-  assert.deepStrictEqual(box.empty(), { right: 0, wrong: 0, missed: [], fixed: [], day: null, started: null, closed: false });
+  assert.deepStrictEqual(box.empty(), { right: 0, wrong: 0, missed: [], fixed: [], misses: {}, day: null, started: null, closed: false });
   assert.notStrictEqual(box.empty().missed, box.empty().missed);
   assert.notStrictEqual(box.empty().fixed, box.empty().fixed);
 });
@@ -38,14 +39,14 @@ test("✓ a ✗ se počítají, chybné slovo je v seznamu jen jednou", () => {
   s = box.record(s, 7, false, D);
   s = box.record(s, 2, false, D);
   s = box.record(s, 7, false, D); // stejné slovo znovu v další dávce
-  assert.deepStrictEqual(s, { right: 1, wrong: 3, missed: [7, 2], fixed: [], day: D, started: null, closed: false });
+  assert.deepStrictEqual(s, { right: 1, wrong: 3, missed: [7, 2], fixed: [], misses: { 7: 2, 2: 1 }, day: D, started: null, closed: false });
 });
 
 test("slovo chybné a později správné z chybných zmizí, počty ✗ zůstanou", () => {
   let s = box.record(box.empty(), 5, false, D);
   s = box.record(s, 3, false, D);
   s = box.record(s, 5, true, D);
-  assert.deepStrictEqual(s, { right: 1, wrong: 2, missed: [3], fixed: [5], day: D, started: null, closed: false });
+  assert.deepStrictEqual(s, { right: 1, wrong: 2, missed: [3], fixed: [5], misses: { 5: 1, 3: 1 }, day: D, started: null, closed: false });
 });
 
 test("jen opravená slova → seznam chybných je prázdný", () => {
@@ -111,7 +112,7 @@ test("zápis odpovědi nemění původní sezení", () => {
   const s = box.empty();
   box.record(s, 1, false, D);
   box.record(s, 2, true, D);
-  assert.deepStrictEqual(s, { right: 0, wrong: 0, missed: [], fixed: [], day: null, started: null, closed: false });
+  assert.deepStrictEqual(s, { right: 0, wrong: 0, missed: [], fixed: [], misses: {}, day: null, started: null, closed: false });
 });
 
 // --- Opravená slova (docs/specs/shrnuti-opravena-slova.md) ---
@@ -201,6 +202,9 @@ test("libovolná posloupnost: seznamy disjunktní, bez duplicit, missed + fixed 
       assert.strictEqual(new Set(s.missed).size, s.missed.length, "missed bez duplicit");
       assert.strictEqual(new Set(s.fixed).size, s.fixed.length, "fixed bez duplicit");
       assert.ok(s.missed.length + s.fixed.length <= s.wrong, "missed + fixed <= wrong");
+      assert.strictEqual(Object.values(s.misses).reduce((a, b) => a + b, 0), s.wrong, "součet misses = wrong");
+      assert.deepStrictEqual(Object.keys(s.misses).map(Number).sort(), [...s.missed, ...s.fixed].sort(),
+        "misses má právě slova z missed a fixed");
     }
     // Obsah odpovídá definici: chybné = poslední ✗, opravené = mělo ✗ a poslední ✓.
     const expMissed = [...last].filter(([, c]) => !c).map(([i]) => i).sort();
@@ -220,6 +224,47 @@ test("zápis odpovědi nemění pole opravených původního sezení", () => {
   assert.deepStrictEqual(s.missed, []);
 });
 
+// --- Počty chyb u slov (docs/specs/shrnuti-pocty-slova.md) ---
+
+test("počet chyb slova: každé ✗ přidá 1, ✓ ho nechá i při přesunu mezi seznamy (AC1, AC2)", () => {
+  let s = box.record(box.empty(), 5, false, D);
+  assert.deepStrictEqual(s.misses, { 5: 1 });
+  s = box.record(s, 5, false, D);
+  assert.deepStrictEqual(s.misses, { 5: 2 });
+  s = box.record(s, 5, true, D);
+  assert.deepStrictEqual(s.fixed, [5]);
+  assert.deepStrictEqual(s.misses, { 5: 2 });
+  s = box.record(s, 5, false, D);
+  assert.deepStrictEqual(s.missed, [5]);
+  assert.deepStrictEqual(s.misses, { 5: 3 });
+});
+
+test("✓ na slovo bez ✗ počet nezaloží a nechá stejnou referenci (AC3)", () => {
+  const s = box.record(box.empty(), 5, false, D);
+  const next = box.record(s, 4, true, D);
+  assert.strictEqual(next.misses, s.misses);
+  assert.deepStrictEqual(next.misses, { 5: 1 });
+});
+
+test("hodnocení nemění snímek sezení pro Vrátit: zmrazený vstup projde po ✗ i ✓ (AC12)", () => {
+  const s = { ...box.empty(), right: 1, wrong: 3, missed: [5], fixed: [6], misses: { 5: 2, 6: 1 }, day: D };
+  const copy = JSON.parse(JSON.stringify(s));
+  [s.missed, s.fixed, s.misses, s].forEach(Object.freeze);
+  for (const card of [5, 6, 7]) {
+    for (const correct of [true, false]) assert.doesNotThrow(() => box.record(s, card, correct, D));
+  }
+  assert.deepStrictEqual(s, copy);
+  assert.deepStrictEqual(box.record(s, 5, false, D).misses, { 5: 3, 6: 1 });
+});
+
+test("neznámé počty zůstanou neznámé po ✗ i ✓ (AC14)", () => {
+  const s = { ...box.empty(), wrong: 3, missed: [5], misses: null, day: D };
+  const wrong = box.record(s, 5, false, D);
+  assert.strictEqual(wrong.misses, null);
+  assert.strictEqual(wrong.wrong, 4);
+  assert.strictEqual(box.record(s, 5, true, D).misses, null);
+});
+
 test("číslo na záložce: nic při nule, jinak počet, nad 99 jen 99+", () => {
   assert.strictEqual(box.badge(0), "");
   assert.strictEqual(box.badge(-1), "");
@@ -232,7 +277,9 @@ test("číslo na záložce: nic při nule, jinak počet, nad 99 jen 99+", () => 
 
 test("index.html má prvky shrnutí a nápověda nad kartou je pryč", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /id="flashcardSummary"/);
+  // Značky ✓ ✗ jen pro oči, čtečka má vedle souhrn slovy.
+  assert.match(html, /id="flashcardSummary" aria-hidden="true" hidden/);
+  assert.match(html, /class="sr-only" id="flashcardSummarySpoken" hidden/);
   assert.match(html, /id="flashcardMissed"/);
   assert.match(html, /id="flashcardFixed"[^>]*hidden/);
   assert.ok(html.indexOf('id="flashcardFixed"') > html.indexOf('id="flashcardMissed"'),

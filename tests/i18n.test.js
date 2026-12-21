@@ -66,6 +66,24 @@ test("t(): aktuální jazyk, parametry, neznámý klíč vrátí klíč", () => 
   assert.strictEqual(box.t("neni.klic"), "neni.klic");
 });
 
+test("souhrn sezení: tvary počtu odpovědí a chyb v obou jazycích", () => {
+  const summary = (n) => box.t("fc.summary", { n, right: n, wrong: 0 }).split(":")[0];
+  box.setLang("cs");
+  assert.deepStrictEqual([1, 2, 4, 5, 21, 22, 104].map(summary), ["Hotovo, 1 odpověď", "Hotovo, 2 odpovědi",
+    "Hotovo, 4 odpovědi", "Hotovo, 5 odpovědí", "Hotovo, 21 odpovědí", "Hotovo, 22 odpovědí", "Hotovo, 104 odpovědí"]);
+  assert.strictEqual(box.t("fc.summary", { n: 104, right: 62, wrong: 42 }), "Hotovo, 104 odpovědí: 62\u00a0✓ · 42\u00a0✗");
+  assert.strictEqual(box.t("fc.summarySpoken", { n: 3, right: 1, wrong: 2 }), "Hotovo, 3 odpovědi: 1 správně, 2 chybně");
+  assert.deepStrictEqual([2, 4, 5, 22].map((n) => box.t("fc.missCountSpoken", { n })),
+    ["2 chyby", "4 chyby", "5 chyb", "22 chyb"]);
+  assert.strictEqual(box.t("fc.missCount", { n: 2 }), "2\u00a0✗");
+  box.setLang("en");
+  assert.deepStrictEqual([1, 2, 4, 5, 21, 22, 104].map(summary), ["Done, 1 answer", "Done, 2 answers",
+    "Done, 4 answers", "Done, 5 answers", "Done, 21 answers", "Done, 22 answers", "Done, 104 answers"]);
+  assert.strictEqual(box.t("fc.summarySpoken", { n: 3, right: 1, wrong: 2 }), "Done, 3 answers: 1 right, 2 wrong");
+  assert.strictEqual(box.t("fc.missCountSpoken", { n: 2 }), "2 mistakes");
+  box.setLang("cs");
+});
+
 test("konverzace a částice mají anglický název a popis", () => {
   assert.deepStrictEqual(CONVERSATIONS.filter((c) => !c.titleEn).map((c) => c.title), []);
   assert.deepStrictEqual(PARTICLES.filter((p) => !p.roleEn).map((p) => p.particle), []);

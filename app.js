@@ -514,9 +514,11 @@ function nextDueTime() {
 // `missed` holds card indices, each listed once; `fixed` holds the words that got ✗
 // in the session and ✓ as their last rating, in the order they were corrected; a word
 // is never in both. `day` is the local day of the first rating and `started` its
-// moment in ms (null if unknown); `closed` = its summary has been shown.
+// moment in ms (null if unknown); `closed` = its summary has been shown. `misses` maps
+// each word of `missed` and `fixed` to its number of ✗ (they add up to `wrong`);
+// null = unknown, after restoring a session stored without valid counts.
 function emptyReviewSession() {
-  return { right: 0, wrong: 0, missed: [], fixed: [], day: null, started: null, closed: false };
+  return { right: 0, wrong: 0, missed: [], fixed: [], misses: {}, day: null, started: null, closed: false };
 }
 // ✓ moves a missed word to the end of `fixed`; ✗ moves it back. The ✗
 // already counted stays in `wrong`.
@@ -532,7 +534,10 @@ function recordReviewAnswer(session, cardIndex, correct, day, at = null) {
   const missed = session.missed.includes(cardIndex) ? session.missed : [...session.missed, cardIndex];
   const fixed = session.fixed.includes(cardIndex)
     ? session.fixed.filter(i => i !== cardIndex) : session.fixed;
-  return { ...session, wrong: session.wrong + 1, missed, fixed, ...timing };
+  // Always a new object: "Vrátit" keeps the previous session as its snapshot.
+  const misses = session.misses
+    && { ...session.misses, [cardIndex]: (session.misses[cardIndex] || 0) + 1 };
+  return { ...session, wrong: session.wrong + 1, missed, fixed, misses, ...timing };
 }
 // Local 24-hour "H:MM" (8:05, 13:40, 0:07); takes ms or a Date.
 function formatClockTime(ms) {
@@ -557,11 +562,14 @@ function continuesReviewSession(session, today) {
 }
 // Kept in sessionStorage only across a language switch. Missed words are stored
 // by card key, not index, so a data.js update in between can't swap them.
-// Null = nothing worth saving. `fixed` is optional for the reader (added later, like `started`).
+// Null = nothing worth saving. `fixed` and `misses` are optional for the reader (added
+// later, like `started`); unknown counts are stored as null.
 function serializeReviewSession(session, keyOfIndex) {
   if (session.right + session.wrong === 0) return null;
   return JSON.stringify({ v: 1, day: session.day, right: session.right, wrong: session.wrong,
     missed: session.missed.map(keyOfIndex), fixed: session.fixed.map(keyOfIndex),
+    misses: session.misses && Object.fromEntries(
+      [...session.missed, ...session.fixed].map(i => [keyOfIndex(i), session.misses[i]])),
     closed: session.closed, started: session.started });
 }
 // Tolerant: anything malformed gives an empty session, never an exception.
@@ -570,14 +578,17 @@ function serializeReviewSession(session, keyOfIndex) {
 // `started` is optional: missing or invalid (not a past moment of `day`) gives null
 // and keeps the session. `fixed` is optional too: missing, not an array of strings or
 // with missed + fixed > wrong gives []; unknown words and duplicates are dropped and
-// a word also in `missed` stays only there.
+// a word also in `missed` stays only there. `misses` is optional: it counts only if every
+// stored word has a whole number >= 1 and they add up to `wrong`; otherwise each word has
+// 1 when that fits `wrong`, or the counts are unknown (null). Checked on the stored keys,
+// before unknown words are dropped.
 function parseReviewSession(raw, indexOfKey, now = Date.now()) {
   let stored = null;
   try { stored = JSON.parse(raw); } catch { return emptyReviewSession(); }
   if (stored === null || typeof stored !== "object" || Array.isArray(stored) || stored.v !== 1) {
     return emptyReviewSession();
   }
-  const { day, right, wrong, missed, fixed, closed, started } = stored;
+  const { day, right, wrong, missed, fixed, misses, closed, started } = stored;
   const count = (x) => Number.isSafeInteger(x) && x >= 0;
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return emptyReviewSession();
   if (!count(right) || !count(wrong) || right + wrong === 0) return emptyReviewSession();
@@ -597,9 +608,24 @@ function parseReviewSession(raw, indexOfKey, now = Date.now()) {
     const i = indexOfKey(key);
     if (i !== -1 && !indices.includes(i) && !fixedIndices.includes(i)) fixedIndices.push(i);
   });
+  const listed = [...new Set([...missed, ...fixedKeys])];
+  const given = misses !== null && typeof misses === "object" ? misses : {};
+  let perWord = listed.map(key => given[key]);
+  if (!perWord.every(n => Number.isSafeInteger(n) && n >= 1)
+    || perWord.reduce((sum, n) => sum + n, 0) !== wrong) {
+    perWord = listed.length === wrong ? listed.map(() => 1) : null;
+  }
+  const missesByIndex = perWord && {};
+  if (perWord) {
+    listed.forEach((key, pos) => {
+      const i = indexOfKey(key);
+      if (i !== -1) missesByIndex[i] = perWord[pos];
+    });
+  }
   const start = Number.isSafeInteger(started) && started > 0 && started <= now
     && localDateKey(new Date(started)) === day ? started : null;
-  return { right, wrong, missed: indices, fixed: fixedIndices, day, started: start, closed };
+  return { right, wrong, missed: indices, fixed: fixedIndices, misses: missesByIndex,
+    day, started: start, closed };
 }
 // Due count on the Kartičky tab: nothing at zero, capped so it stays small.
 function dueBadgeText(n) {
@@ -863,6 +889,7 @@ const flashcardEmptySubEl = document.getElementById("flashcardEmptySub");
 const flashcardNextBatchEl = document.getElementById("flashcardNextBatch");
 const flashcardGoWordEl = document.getElementById("flashcardGoWord");
 const flashcardSummaryEl = document.getElementById("flashcardSummary");
+const flashcardSummarySpokenEl = document.getElementById("flashcardSummarySpoken");
 const flashcardMissedEl = document.getElementById("flashcardMissed");
 const flashcardFixedEl = document.getElementById("flashcardFixed");
 const flashcardActionsEl = document.getElementById("flashcardActions");
@@ -929,9 +956,10 @@ function refreshDueCount() {
 }
 
 // One word list of the summary ("Ještě neumíš", "Opraveno"): label, then each
-// word with its meaning. Built with textContent: the words come from data.js,
+// word with its meaning and, from 2 mistakes up, their number (`misses` null =
+// unknown, shown nowhere). Built with textContent: the words come from data.js,
 // but nothing here needs HTML.
-function fillSummaryWords(el, labelKey, indices) {
+function fillSummaryWords(el, labelKey, indices, misses) {
   el.replaceChildren(document.createTextNode(t(labelKey)));
   indices.forEach((i, pos) => {
     const card = FLASHCARDS[i];
@@ -942,6 +970,18 @@ function fillSummaryWords(el, labelKey, indices) {
     word.textContent = segmentsToPlainText(card.segments);
     // No-break space: a word never ends a line apart from its meaning.
     el.append(" ", word, " " + cardMeaning(card));
+    const n = misses ? misses[i] : 0;
+    if (n >= 2) {
+      const count = document.createElement("span");
+      count.className = "flashcard-miss-count";
+      count.setAttribute("aria-hidden", "true");
+      count.textContent = t("fc.missCount", { n });
+      const spoken = document.createElement("span");
+      spoken.className = "sr-only";
+      spoken.textContent = t("fc.missCountSpoken", { n });
+      // No-break space: the count stays with the last word of the meaning.
+      el.append("\u00a0", count, spoken);
+    }
   });
 }
 
@@ -953,12 +993,15 @@ function renderReviewSummary() {
   // A new object only on the change, so a re-render keeps the session's identity.
   if (show && !s.closed) reviewSession = { ...s, closed: true };
   flashcardSummaryEl.hidden = !show;
+  flashcardSummarySpokenEl.hidden = !show;
   flashcardMissedEl.hidden = !show || s.missed.length === 0;
   flashcardFixedEl.hidden = !show || s.fixed.length === 0;
   if (!show) return;
-  flashcardSummaryEl.textContent = t("fc.summary", { n: s.right + s.wrong, right: s.right, wrong: s.wrong });
-  fillSummaryWords(flashcardMissedEl, "fc.missed", s.missed);
-  fillSummaryWords(flashcardFixedEl, "fc.fixed", s.fixed);
+  const params = { n: s.right + s.wrong, right: s.right, wrong: s.wrong };
+  flashcardSummaryEl.textContent = t("fc.summary", params);
+  flashcardSummarySpokenEl.textContent = t("fc.summarySpoken", params);
+  fillSummaryWords(flashcardMissedEl, "fc.missed", s.missed, s.misses);
+  fillSummaryWords(flashcardFixedEl, "fc.fixed", s.fixed, s.misses);
 }
 
 // "Sezení od H:MM": shows that ratings go into a session that is already running.

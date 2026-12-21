@@ -25,6 +25,10 @@ function czechDays(n) {
   return n === 1 ? "1 den" : n < 5 ? `${n} dny` : `${n} dní`;
 }
 
+function czechAnswers(n) {
+  return n === 1 ? "1 odpověď" : n >= 2 && n < 5 ? `${n} odpovědi` : `${n} odpovědí`;
+}
+
 const I18N = {
   cs: {
     "app.title": "ひらがな — Hiragana trenér",
@@ -109,7 +113,10 @@ const I18N = {
     "fc.boldNote": "tučně = hledané slovo (může být i v jiném tvaru)",
     "fc.answeredYes": (p) => `✓ ${p.word} — příští opakování za ${p.time}`,
     "fc.answeredNo": (p) => `✗ ${p.word} — příští opakování za ${p.time}`,
-    "fc.summary": (p) => `Hotovo ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
+    "fc.summary": (p) => `Hotovo, ${czechAnswers(p.n)}: ${p.right}\u00a0✓ · ${p.wrong}\u00a0✗`,
+    "fc.summarySpoken": (p) => `Hotovo, ${czechAnswers(p.n)}: ${p.right} správně, ${p.wrong} chybně`,
+    "fc.missCount": (p) => `${p.n}\u00a0✗`,
+    "fc.missCountSpoken": (p) => (p.n < 5 ? `${p.n} chyby` : `${p.n} chyb`),
     "fc.missed": "Ještě neumíš:",
     "fc.fixed": "Opraveno:",
     "fc.dueBadge": (p) => `Kartičky, k opakování: ${p.n}`,
@@ -318,7 +325,10 @@ const I18N = {
     "fc.boldNote": "bold = the target word (possibly in another form)",
     "fc.answeredYes": (p) => `✓ ${p.word} — next review in ${p.time}`,
     "fc.answeredNo": (p) => `✗ ${p.word} — next review in ${p.time}`,
-    "fc.summary": (p) => `Done ${p.n}: ${p.right} ✓ · ${p.wrong} ✗`,
+    "fc.summary": (p) => `Done, ${p.n === 1 ? "1 answer" : `${p.n} answers`}: ${p.right}\u00a0✓ · ${p.wrong}\u00a0✗`,
+    "fc.summarySpoken": (p) => `Done, ${p.n === 1 ? "1 answer" : `${p.n} answers`}: ${p.right} right, ${p.wrong} wrong`,
+    "fc.missCount": (p) => `${p.n}\u00a0✗`,
+    "fc.missCountSpoken": (p) => `${p.n} mistakes`,
     "fc.missed": "Not yet:",
     "fc.fixed": "Corrected:",
     "fc.dueBadge": (p) => `Flashcards, due for review: ${p.n}`,
