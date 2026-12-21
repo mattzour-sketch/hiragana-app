@@ -183,3 +183,15 @@ Po opravě slova ✗→✓ ukazuje shrnutí třeba „1 ✗“, ale „Ještě n
 > výhrady: User-advocate: po vrácení klávesou chybí krátké potvrzení (např. Vráceno: 犬); zkratka není vidět v UI (jen aria-keyshortcuts, žádný title). Hláška o odmítnutí ve Slově dne má zelenou výplň .wod-known-note a může působit jako potvrzení. Rámeček :focus-visible na kartě a .wod-word v obou motivech vizuálně neověřen.
 > architekt: návrh docs/design/vratit-zkratka-srozumitelnost.md
 „Vrátit“ ať má klávesovou zkratku a fokus po vrácení ať zůstane na kartě. V Kartičkách se „Vrátit“ plete s hláškou „vrátí se za …“ – rozlišit. Když Vrátit zmizí, protože se data mezitím změnila, ať to krátce řekne.
+## Vrátit: potvrzení a viditelná zkratka
+> stav: hotovo s výhradami · 2026-12-21 13:31
+> soubory: CLAUDE.md, app.js, docs/design/vratit-potvrzeni-zkratka.md, docs/specs/vratit-potvrzeni-zkratka.md, i18n.js, index.html, style.css, tests/flashcard-review-flow.test.js, tests/texty-po-ux-kole.test.js, tests/undo.test.js, tests/ux-ui-markup.test.js, tests/wod-undo-flow.test.js
+> commit: a6a7513
+> větev: main
+> změna: Po vrácení se ukáže „Vráceno: slovo“ (Kartičky i Slovo dne), tlačítko Vrátit na počítači ukazuje Ctrl+Z (na Macu ⌘Z) a odmítnuté vrácení ve Slově dne je neutrální s okrajem místo zelené.
+> testy: node --test: 405 prošlo, 0 selhalo; prohlížeč 320/375/1280 px: bez posunu; rámeček fokusu v obou motivech celý, kontrast nejméně 7:1, neopravoval se
+> vyzkoušet: Kartičky → Všechny karty: otoč kartu, dej ✗ a pak Ctrl+Z. Ve Slově dne dej Už znám, chvilku počkej a dej Vrátit.
+> předpoklady: „Krátce“ = do další akce, bez časovače; „na počítači“ = okno od 820 px s myší; potvrzení uvádí jen slovo, ne vrácené ✓/✗; po vrácení ve Slově dne se stránka odroluje nahoru
+> výhrady: User-advocate by „Vráceno“ ve Slově dne chtěl neutrální místo zelené (zůstalo zelené, aby se lišilo od odmítnutí) a vadí mu, že samo nezmizí; Ctrl+Z ve Slově dne prvních 0,7 s po Už znám nereaguje (dosavadní ochrana proti dvojkliku); oznámení čtečkou a popisek na Macu nejsou vyzkoušené naživo; před pushem zvednout ?v= a CACHE_NAME
+Po vrácení ať se krátce ukáže, co se vrátilo (třeba „Vráceno: 犬“). Zkratka Ctrl+Z ať je na počítači někde vidět. Hláška, že vrácení nejde, ať ve Slově dne nevypadá jako potvrzení (teď je zelená). Zkontrolovat rámeček fokusu v obou motivech.
+
