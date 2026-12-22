@@ -280,8 +280,12 @@ test("nejširší text: číslice nahradí nuly, zbytek zůstane", () => {
 });
 
 test("uložený záznam má přesně dnešní pole, bez času poslední aktivity (AC17)", () => {
-  const stored = JSON.parse(box.serialize(open(), keyOf));
-  assert.deepStrictEqual(Object.keys(stored).sort(),
-    ["v", "day", "right", "wrong", "missed", "fixed", "misses", "closed", "started"].sort());
-  assert.strictEqual(stored.v, 1);
+  // Uzavřené sezení (shrnutí po pauze) má stejná pole (shrnuti-po-pauze-zustane bod 22).
+  for (const closed of [false, true]) {
+    const stored = JSON.parse(box.serialize({ ...open(), closed }, keyOf));
+    assert.deepStrictEqual(Object.keys(stored).sort(),
+      ["v", "day", "right", "wrong", "missed", "fixed", "misses", "closed", "started"].sort());
+    assert.strictEqual(stored.v, 1);
+    assert.strictEqual(stored.closed, closed);
+  }
 });

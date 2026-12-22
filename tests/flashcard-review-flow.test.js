@@ -1628,16 +1628,17 @@ test("Vrátit posune poslední aktivitu, sezení pokračuje (AC11)", () => {
   assert.strictEqual(sessionLine(app), "Sezení od 8:00");
 });
 
-test("Vrátit po pauze: data a karta zpět, sezení prázdné – bez tiku, po tiku i ze shrnutí (AC12)", () => {
-  for (const [name, dueWords, tick] of [["bez tiku", 3, false], ["po tiku", 3, true], ["shrnutí", 2, false], ["shrnutí po tiku", 2, true]]) {
-    const app = makeApp({ dueWords, clock: { now: at(8, 0) } });
+test("Vrátit v rozdělaném balíčku po pauze: data a karta zpět, sezení prázdné – bez tiku, po tiku i po kliku na čip (AC12, shrnuti-po-pauze-zustane bod 19)", () => {
+  const before18 = { "bez tiku": () => {}, "po tiku": (app) => app.tick(), "po kliku": (app) => app.chips[0].click() };
+  for (const [name, refresh] of Object.entries(before18)) {
+    const app = makeApp({ dueWords: 3, clock: { now: at(8, 0) } });
     app.el("flashcards").classList.add("active");
     app.rate(false);
     const before = snapshot(app);
     app.rate(true);
-    assert.strictEqual(app.state().session.closed, dueWords === 2, name);
+    assert.strictEqual(app.state().session.closed, false, name);
     app.clock.now = at(18, 0);
-    if (tick) app.tick();
+    refresh(app);
     undoBtn(app).click();
     assert.deepStrictEqual(snapshot(app), before, name);
     assert.deepStrictEqual(app.state().session, EMPTY_SESSION, name);
@@ -1693,21 +1694,22 @@ test("přepnutí jazyka: obnovení je poslední aktivita (AC15)", () => {
   assert.deepStrictEqual(second.state().session, EMPTY_SESSION);
 });
 
-test("přepnutí jazyka po pauze: sezení ani shrnutí se neuloží (AC16)", () => {
-  for (const dueWords of [3, 2]) { // rozpracované, uzavřené
-    const first = makeApp({ dueWords, clock: { now: at(8, 0) } });
+test("přepnutí jazyka po pauze: rozpracované sezení se neuloží, těsně před ní ano (AC16, shrnuti-po-pauze-zustane bod 15)", () => {
+  for (const [ms, kept] of [[PAUSE - 1000, true], [PAUSE, false]]) {
+    const first = makeApp({ dueWords: 3, clock: { now: at(8, 0) } });
     first.rate(true);
     first.rate(true);
-    assert.strictEqual(first.state().session.closed, dueWords === 2);
-    first.clock.now = at(10, 0);
+    assert.strictEqual(first.state().session.closed, false);
+    first.clock.now = at(8, 0) + ms;
     first.save();
-    assert.strictEqual(first.sessionStore.has("hiragana-review-session"), false);
-    const second = reloaded(first, { dueWords });
+    assert.strictEqual(first.sessionStore.has("hiragana-review-session"), kept);
+    const second = reloaded(first, { dueWords: 3 });
     const saved = second.take();
     second.restore(saved, false);
     second.build();
     assert.strictEqual(saved.closed, false, "start shrnutí neobnovuje");
-    assert.strictEqual(sessionLine(second), null);
+    assert.strictEqual(sessionLine(second), kept ? "Sezení od 8:00" : null);
+    assert.strictEqual(second.state().session.right, kept ? 2 : 0);
     assert.strictEqual(second.el("flashcardSummary").hidden, true);
   }
 });
@@ -1761,4 +1763,536 @@ test("pauza: tik běží každou minutu a po návratu do appky (sezeni-dlouha-pa
   assert.match(appSrc, /^setInterval\(refreshDueOnTick, 60 \* 1000\);$/m);
   assert.match(appSrc,
     /^document\.addEventListener\("visibilitychange", \(\) => \{\n\s*if \(document\.visibilityState === "visible"\) refreshDueOnTick\(\);\n\}\);$/m);
+});
+
+// --- Shrnutí po pauze (docs/specs/shrnuti-po-pauze-zustane.md) ---
+
+const SECOND = 1000;
+// Shrnutí leží v prázdném stavu, skryté je i s ním.
+const summaryText = (app) => (app.el("flashcardEmpty").hidden || app.el("flashcardSummary").hidden
+  ? null : app.el("flashcardSummary").textContent);
+const nextBatch = (app) => {
+  app.chips[0].click(); // obnoví prázdný stav, aby nabídl dozrálé karty
+  assert.strictEqual(app.el("flashcardNextBatch").hidden, false, "Další dávka nabídnutá");
+  app.el("flashcardNextBatch").click();
+};
+// Vrácená karta už je otočená, rate() by ji otočil zpět.
+const rateShown = (app, correct) => {
+  (correct ? app.el("flashcardKnowBtn") : app.el("flashcardDontKnow")).click();
+  app.flush();
+};
+// Příklad ze spec: 語0 ✗ v 8:00, 語1 ✓ v 8:15 vyčerpá balíček, uživatel se vrátí v 18:00.
+// `undone` = stav těsně před posledním hodnocením.
+function summaryAfterPause() {
+  const app = makeApp({ dueWords: 2, extraCards: 1, clock: { now: at(8, 0) } });
+  app.el("flashcards").classList.add("active");
+  app.rate(false);
+  app.clock.now = at(8, 15);
+  const undone = { data: snapshot(app), session: app.state().session };
+  app.rate(true);
+  assert.strictEqual(summaryText(app), "Hotovo, 2 odpovědi: 1\u00a0✓ · 1\u00a0✗");
+  app.clock.now = at(18, 0);
+  return { app, undone };
+}
+// Přepnutí jazyka: uložení, nová instance a obnova ve stejném pořadí jako na konci app.js.
+function switchLanguage(app, { onFlashcards = true } = {}) {
+  app.save();
+  app.store.set("hiragana-lang", app.store.get("hiragana-lang") === "en" ? "cs" : "en");
+  const next = reloaded(app, { dueWords: app.cards.length });
+  const saved = next.take();
+  next.restore(saved, false);
+  if (!onFlashcards) return next;
+  next.el("flashcards").classList.add("active");
+  next.build();
+  if (saved.closed) next.restore(saved, true);
+  return next;
+}
+
+test("shrnutí po pauze: Vrátit vrátí data, kartu i sezení před hodnocením, bez tiku i po něm (bod 1)", () => {
+  for (const tick of [false, true]) {
+    const { app, undone } = summaryAfterPause();
+    if (tick) app.tick();
+    undoBtn(app).click();
+    assert.deepStrictEqual(snapshot(app), undone.data);
+    assert.deepStrictEqual(app.state().session, undone.session);
+    assert.deepStrictEqual(app.state().session,
+      { ...EMPTY_SESSION, wrong: 1, missed: [0], misses: { 0: 1 }, day: dayOf(at(8, 0)), started: at(8, 0) });
+    assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+    assert.strictEqual(summaryText(app), null, "shrnutí není vidět");
+    assert.deepStrictEqual(app.state().order, [1]);
+    assert.strictEqual(app.state().flipped, true);
+    assert.strictEqual(statusText(app), "Vráceno: 語1");
+  }
+});
+
+test("shrnutí po pauze: Vrátit obnoví i Opraveno a počty chyb (bod 1)", () => {
+  const app = makeApp({ dueWords: 2, clock: { now: at(8, 0) } });
+  app.rate(false);
+  app.rate(false);
+  nextBatchLater(app);
+  app.rate(true); // 語0 opraveno
+  const before = app.state().session;
+  app.rate(false); // 語1 podruhé ✗
+  assert.deepStrictEqual(app.state().session.misses, { 0: 1, 1: 2 });
+  app.clock.now = at(18, 0);
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().session, before);
+  assert.deepStrictEqual(before.fixed, [0]);
+  assert.deepStrictEqual(before.misses, { 0: 1, 1: 1 });
+});
+
+test("oprava patří do původního shrnutí, i několikrát za sebou (body 2, 3)", () => {
+  const { app, undone } = summaryAfterPause();
+  for (const [round, correct] of [false, true, false].entries()) {
+    undoBtn(app).click();
+    assert.deepStrictEqual(app.state().session, undone.session, `Vrátit ${round}`);
+    assert.deepStrictEqual(snapshot(app), undone.data, `Vrátit ${round}`);
+    assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+    app.clock.now += MIN;
+    rateShown(app, correct);
+    assert.strictEqual(summaryText(app),
+      correct ? "Hotovo, 2 odpovědi: 1\u00a0✓ · 1\u00a0✗" : "Hotovo, 2 odpovědi: 0\u00a0✓ · 2\u00a0✗", `oprava ${round}`);
+    assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+    assert.deepStrictEqual(app.state().session.missed, correct ? [0] : [0, 1]);
+    assert.strictEqual(app.state().session.closed, true);
+  }
+});
+
+test("po opravě začne Další dávka od nuly, první hodnocení ukáže nový čas (bod 4)", () => {
+  for (const undos of [1, 2]) {
+    const { app } = summaryAfterPause();
+    for (let i = 0; i < undos; i++) {
+      undoBtn(app).click();
+      rateShown(app, true);
+    }
+    app.clock.now = at(18, 1);
+    nextBatch(app);
+    assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+    assert.strictEqual(sessionLine(app), null);
+    app.clock.now = at(18, 2);
+    app.rate(true);
+    assert.strictEqual(sessionLine(app), "Sezení od 18:02");
+    assert.strictEqual(summaryText(app), "Hotovo, 1 odpověď: 1\u00a0✓ · 0\u00a0✗");
+  }
+});
+
+test("neohodnocená oprava a odchod: jiný panel, druhý čip i přepnutí jazyka začínají od nuly (bod 5)", () => {
+  const leave = {
+    panel: (app) => { app.build(); return app; },
+    chip: (app) => { app.chips[1].click(); app.chips[0].click(); return app; },
+    jazyk: (app) => {
+      const next = switchLanguage(app);
+      assert.strictEqual(next.sessionStore.size, 0);
+      return next;
+    },
+  };
+  for (const [name, go] of Object.entries(leave)) {
+    const { app } = summaryAfterPause();
+    undoBtn(app).click();
+    app.clock.now = at(18, 1);
+    const after = go(app);
+    assert.deepStrictEqual(after.state().session, EMPTY_SESSION, name);
+    assert.strictEqual(sessionLine(after), null, name);
+    assert.strictEqual(summaryText(after), null, name);
+  }
+  // Neohodnocená oprava se do úložiště vůbec nezapíše.
+  const { app } = summaryAfterPause();
+  undoBtn(app).click();
+  app.save();
+  assert.strictEqual(app.sessionStore.has("hiragana-review-session"), false);
+});
+
+test("oprava platí 1:59:59 od Vrátit, po 2:00:00 začíná nové sezení; karta zůstane otočená (body 6, 17)", () => {
+  const refreshes = {
+    "bez obnovy": null,
+    tik: (app) => app.tick(),
+    čip: (app) => app.chips[0].click(),
+    záložka: (app) => app.refreshOpenDeck(),
+  };
+  for (const [name, refresh] of Object.entries(refreshes)) {
+    for (const [ms, correcting] of [[PAUSE - SECOND, true], [PAUSE - 1, true], [PAUSE, false]]) {
+      const label = `${name} ${ms}`;
+      const { app } = summaryAfterPause();
+      undoBtn(app).click();
+      const before = app.state();
+      app.clock.now = at(18, 0) + ms;
+      if (refresh) {
+        refresh(app);
+        assert.strictEqual(sessionLine(app), correcting ? "Sezení od 8:00" : null, label);
+      }
+      for (const k of ["order", "index", "flipped", "revealed"]) assert.deepStrictEqual(app.state()[k], before[k], label + k);
+      assert.strictEqual(app.el("flashcard").classList.contains("flipped"), true, label);
+      rateShown(app, false);
+      assert.strictEqual(summaryText(app),
+        correcting ? "Hotovo, 2 odpovědi: 0\u00a0✓ · 2\u00a0✗" : "Hotovo, 1 odpověď: 0\u00a0✓ · 1\u00a0✗", label);
+      assert.strictEqual(sessionLine(app), correcting ? "Sezení od 8:00" : "Sezení od 20:00", label);
+    }
+  }
+});
+
+test("po vypršení opravy patří hodnocení do nového sezení a Další dávka v něm pokračuje (bod 6)", () => {
+  for (const tick of [false, true]) {
+    const { app } = summaryAfterPause();
+    undoBtn(app).click();
+    app.clock.now = at(20, 0);
+    if (tick) app.tick();
+    rateShown(app, true);
+    app.clock.now = at(20, 30);
+    nextBatch(app);
+    assert.deepStrictEqual(counts(app.state().session), { right: 1, wrong: 0, missed: [], fixed: [] });
+    assert.strictEqual(sessionLine(app), "Sezení od 20:00");
+  }
+});
+
+test("shrnutí s jediným hodnocením: Vrátit po pauze dá prázdné sezení, další hodnocení nové (bod 7)", () => {
+  const app = makeApp({ dueWords: 1, clock: { now: at(8, 0) } });
+  app.rate(true);
+  app.clock.now = at(18, 0);
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+  assert.strictEqual(sessionLine(app), null);
+  app.clock.now = at(18, 1);
+  rateShown(app, false);
+  assert.strictEqual(sessionLine(app), "Sezení od 18:01");
+  // Běžné nové sezení: Další dávka v něm pokračuje.
+  nextBatchLater(app);
+  assert.strictEqual(sessionLine(app), "Sezení od 18:01");
+  assert.strictEqual(app.state().session.wrong, 1);
+});
+
+test("odmítnuté Vrátit po pauze: shrnutí, řádek i hláška zůstanou, Další dávka od nuly (bod 8)", () => {
+  const { app } = summaryAfterPause();
+  setSrs(app, "語1", { box: 5, due: at(20, 0) }); // změna v druhé záložce
+  const session = app.state().session;
+  const stored = allStored(app);
+  undoBtn(app).click();
+  assert.strictEqual(app.state().session, session);
+  assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+  assert.strictEqual(summaryText(app), "Hotovo, 2 odpovědi: 1\u00a0✓ · 1\u00a0✗");
+  assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+  assert.strictEqual(hintText(app), FAILED);
+  assert.strictEqual(allStored(app), stored);
+  nextBatch(app);
+  assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+});
+
+test("přepnutí jazyka po pauze: totéž shrnutí, i opakovaně po dalších pauzách; Další dávka od nuly (body 9–11)", () => {
+  let app = makeApp({ dueWords: 2, clock: { now: at(8, 0) } });
+  app.rate(false);
+  app.rate(false);
+  nextBatchLater(app);
+  app.rate(false); // 語0 podruhé ✗
+  app.rate(true); // 語1 opraveno
+  const { session } = app.state();
+  const expected = {
+    en: ["Done, 4 answers: 1\u00a0✓ · 3\u00a0✗", "Not yet: 語0\u00a0slovo0 (en)\u00a02\u00a0✗", "語1\u00a0slovo1 (en)", "Session since 8:00"],
+    cs: ["Hotovo, 4 odpovědi: 1\u00a0✓ · 3\u00a0✗", "Ještě neumíš: 語0\u00a0slovo0\u00a02\u00a0✗", "語1\u00a0slovo1", "Sezení od 8:00"],
+  };
+  for (const [hour, language] of [[18, "en"], [20, "cs"], [23, "en"]]) {
+    app.clock.now = at(hour, 0);
+    app = switchLanguage(app);
+    const [summary, missed, fixed, line] = expected[language];
+    assert.deepStrictEqual(app.state().session, session, `${hour}:00`);
+    assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+    assert.strictEqual(summaryText(app), summary);
+    assert.strictEqual(visibleText(app.el("flashcardMissed")), missed);
+    assert.strictEqual(app.el("flashcardFixed").hidden, false);
+    assert.ok(visibleText(app.el("flashcardFixed")).endsWith(": " + fixed));
+    assert.strictEqual(sessionLine(app), line);
+    assert.strictEqual(undoBtn(app).hidden, true, "po přepnutí jazyka není co vrátit");
+    assert.strictEqual(app.sessionStore.size, 0);
+  }
+  nextBatch(app);
+  assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+  assert.strictEqual(sessionLine(app), null);
+});
+
+test("přepnutí jazyka po opravě: shrnutí s opravenou odpovědí, Další dávka od nuly (body 2, 9, 11)", () => {
+  const { app } = summaryAfterPause();
+  undoBtn(app).click();
+  rateShown(app, false);
+  const { session } = app.state();
+  const next = switchLanguage(app);
+  assert.deepStrictEqual(next.state().session, session);
+  assert.strictEqual(summaryText(next), "Done, 2 answers: 0\u00a0✓ · 2\u00a0✗");
+  nextBatch(next);
+  assert.deepStrictEqual(next.state().session, EMPTY_SESSION);
+});
+
+test("Další dávka po přepnutí jazyka: pauza od začátku sezení, 1:59:59 pokračuje, 2:00:00 od nuly (bod 12)", () => {
+  for (const [ms, continues] of [[PAUSE - SECOND, true], [PAUSE - 1, true], [PAUSE, false]]) {
+    const { app: first } = summaryAfterPause();
+    first.clock.now = at(9, 0);
+    const app = switchLanguage(first);
+    app.clock.now = at(8, 0) + ms;
+    nextBatch(app);
+    assert.deepStrictEqual(counts(app.state().session),
+      continues ? { right: 1, wrong: 1, missed: [0], fixed: [] } : counts(EMPTY_SESSION), String(ms));
+    assert.strictEqual(app.state().session.closed, false);
+    assert.strictEqual(sessionLine(app), continues ? "Session since 8:00" : null, String(ms));
+  }
+});
+
+test("Další dávka po přepnutí jazyka bez známého začátku: pauza od posledního obnovení (bod 12)", () => {
+  for (const again of [false, true]) {
+    for (const [ms, continues] of [[PAUSE - SECOND, true], [PAUSE - 1, true], [PAUSE, false]]) {
+      const label = `${again} ${ms}`;
+      const { app: first } = summaryAfterPause();
+      first.save();
+      const raw = JSON.parse(first.sessionStore.get("hiragana-review-session"));
+      delete raw.started; // záznam ze starší verze appky
+      let app = reloaded(first, { dueWords: 3 });
+      app.sessionStore.set("hiragana-review-session", JSON.stringify(raw));
+      const saved = app.take();
+      assert.strictEqual(saved.started, null);
+      app.restore(saved, false);
+      app.build();
+      app.restore(saved, true);
+      let restoredAt = at(18, 0);
+      if (again) {
+        restoredAt = app.clock.now = at(20, 30); // další pauza a druhé přepnutí
+        app = switchLanguage(app);
+      }
+      assert.notStrictEqual(summaryText(app), null, label);
+      assert.strictEqual(sessionLine(app), null, label);
+      app.clock.now = restoredAt + ms;
+      nextBatch(app);
+      assert.deepStrictEqual(counts(app.state().session),
+        continues ? { right: 1, wrong: 1, missed: [0], fixed: [] } : counts(EMPTY_SESSION), label);
+    }
+  }
+});
+
+test("po Další dávce z obnoveného shrnutí se pauza měří od obnovení, ne od začátku (bod 12)", () => {
+  for (const [now, continues] of [[at(10, 10), true], [at(9, 30) + PAUSE - SECOND, true], [at(9, 30) + PAUSE, false]]) {
+    const { app: first } = summaryAfterPause();
+    first.clock.now = at(9, 30);
+    const app = switchLanguage(first);
+    app.clock.now = at(9, 59);
+    nextBatch(app);
+    app.clock.now = now;
+    app.tick();
+    assert.strictEqual(sessionLine(app), continues ? "Session since 8:00" : null);
+    app.rate(true);
+    assert.strictEqual(app.state().session.right, continues ? 2 : 1);
+    assert.strictEqual(sessionLine(app), continues ? "Session since 8:00" : "Session since 11:30");
+  }
+});
+
+test("shrnutí z předchozího dne se po přepnutí jazyka neobnoví, po pauze i bez ní (bod 13)", () => {
+  for (const [start, later] of [[at(8, 0), at(9, 0, 1)], [at(23, 30), at(0, 30, 1)]]) {
+    const first = makeApp({ dueWords: 2, clock: { now: start } });
+    first.rate(false);
+    first.rate(true);
+    first.clock.now = later;
+    const app = switchLanguage(first);
+    assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+    assert.strictEqual(summaryText(app), null);
+    assert.strictEqual(sessionLine(app), null);
+    assert.deepStrictEqual(app.state().order, [0], "nový balíček ze splatných");
+  }
+});
+
+test("shrnutí opuštěné odchodem do jiného panelu se po přepnutí jazyka neukáže (bod 14)", () => {
+  for (const now of [at(8, 30), at(18, 0)]) {
+    const { app: first } = summaryAfterPause();
+    first.clock.now = now;
+    first.el("flashcards").classList.remove("active");
+    const app = switchLanguage(first, { onFlashcards: false });
+    app.tick();
+    app.build(); // příchod do Kartiček
+    assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+    assert.strictEqual(summaryText(app), null);
+    assert.strictEqual(sessionLine(app), null);
+  }
+});
+
+test("opětovný klik ve shrnutí ho nechá i s řádkem, před pauzou, po ní i po přepnutí jazyka (bod 16)", () => {
+  const clicks = { čip: (app) => app.chips[0].click(), záložka: (app) => app.refreshOpenDeck() };
+  for (const [name, click] of Object.entries(clicks)) {
+    for (const now of [at(8, 15) + PAUSE - SECOND, at(8, 15) + PAUSE, at(18, 0)]) {
+      const { app } = summaryAfterPause();
+      app.clock.now = now;
+      const { session } = app.state();
+      click(app);
+      click(app);
+      assert.strictEqual(app.state().session, session, name);
+      assert.strictEqual(app.el("flashcardEmpty").hidden, false, name);
+      assert.strictEqual(summaryText(app), "Hotovo, 2 odpovědi: 1\u00a0✓ · 1\u00a0✗", name);
+      assert.strictEqual(sessionLine(app), "Sezení od 8:00", name);
+      assert.strictEqual(undoBtn(app).hidden, false, name);
+      const next = switchLanguage(app);
+      click(next);
+      assert.strictEqual(summaryText(next), "Done, 2 answers: 1\u00a0✓ · 1\u00a0✗", name);
+      assert.strictEqual(sessionLine(next), "Session since 8:00", name);
+    }
+  }
+});
+
+test("opětovný klik u karty po pauze: zmizí jen řádek, karta se nepřekreslí a Vrátit zůstane (body 17, 18)", () => {
+  const clicks = { čip: (app) => app.chips[0].click(), záložka: (app) => app.refreshOpenDeck() };
+  for (const [name, click] of Object.entries(clicks)) {
+    for (const flipped of [false, true]) {
+      const label = `${name}, otočená ${flipped}`;
+      const app = makeApp({ dueWords: 4, clock: { now: at(8, 15) } });
+      app.rate(false);
+      app.el("flashcards").classList.add("active");
+      if (flipped) app.el("flashcard").click();
+      app.el(flipped ? "flashcardKnowBtn" : "flashcard").focus();
+      const focused = focusState.active;
+      const before = app.state();
+      const stored = allStored(app);
+      // Počítá každý zápis innerHTML, i se stejným obsahem.
+      let renders = 0;
+      for (const id of ["flashcardFront", "flashcardBack"]) {
+        let html = app.el(id).innerHTML;
+        Object.defineProperty(app.el(id), "innerHTML", { get: () => html, set: (v) => { renders++; html = v; } });
+      }
+      app.clock.now = at(8, 15) + PAUSE - SECOND;
+      click(app);
+      assert.strictEqual(sessionLine(app), "Sezení od 8:15", label + ": bez pauzy řádek zůstane");
+      assert.strictEqual(app.state().session, before.session, label);
+      app.clock.now = at(8, 15) + PAUSE;
+      const refreshed = app.calls.dueRefresh;
+      click(app);
+      assert.strictEqual(app.calls.dueRefresh, refreshed + 1, label + ": počet se obnoví jednou");
+      assert.strictEqual(sessionLine(app), null, label);
+      const after = app.state();
+      assert.deepStrictEqual(after.session, EMPTY_SESSION, label);
+      assert.deepStrictEqual(after.order, [1, 2, 3], label);
+      for (const k of ["order", "index", "flipped", "revealed", "pending"]) assert.deepStrictEqual(after[k], before[k], label + k);
+      assert.strictEqual(app.el("flashcard").classList.contains("flipped"), flipped, label);
+      assert.strictEqual(app.el("flashcardKnowBtn").disabled, !flipped, label);
+      assert.strictEqual(after.undo, before.undo, label);
+      assert.strictEqual(undoBtn(app).hidden, false, label);
+      assert.strictEqual(renders, 0, label + ": karta se nepřekreslí");
+      assert.strictEqual(focusState.active, focused, label);
+      assert.strictEqual(allStored(app), stored, label);
+    }
+  }
+});
+
+test("odmítnuté Vrátit u karty po pauze skryje neplatný řádek (upřesnění bodu 18)", () => {
+  const app = makeApp({ dueWords: 3, clock: { now: at(8, 0) } });
+  app.rate(true);
+  setSrs(app, "語0", { box: 5, due: at(20, 0) });
+  app.clock.now = at(18, 0);
+  undoBtn(app).click();
+  assert.strictEqual(hintText(app), FAILED);
+  assert.strictEqual(sessionLine(app), null);
+  assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+  assert.deepStrictEqual(app.state().order, [1, 2]);
+});
+
+test("vrácené první hodnocení po pauze: sezení prázdné, i po Další dávce a po vypršené opravě (bod 20)", () => {
+  const starts = {
+    "rozdělaný balíček": () => {
+      const app = makeApp({ dueWords: 3, clock: { now: at(8, 0) } });
+      app.rate(false);
+      app.clock.now = at(18, 0);
+      app.rate(true);
+      return app;
+    },
+    "Další dávka ze shrnutí": () => {
+      const { app } = summaryAfterPause();
+      nextBatch(app);
+      app.rate(true); // jediná karta dávky, zase shrnutí
+      return app;
+    },
+    "Další dávka po přepnutí jazyka": () => {
+      const app = switchLanguage(summaryAfterPause().app);
+      nextBatch(app);
+      app.rate(true);
+      return app;
+    },
+    "vypršená oprava": () => {
+      const { app } = summaryAfterPause();
+      undoBtn(app).click();
+      app.clock.now = at(20, 0);
+      rateShown(app, true);
+      return app;
+    },
+  };
+  for (const [name, start] of Object.entries(starts)) {
+    for (const wait of [MIN, 3 * HOUR]) { // hned i po další pauze
+      const app = start();
+      assert.strictEqual(app.state().session.right + app.state().session.wrong, 1, name);
+      app.clock.now += wait;
+      undoBtn(app).click();
+      assert.deepStrictEqual(app.state().session, EMPTY_SESSION, name);
+      assert.strictEqual(sessionLine(app), null, name);
+    }
+  }
+});
+
+test("shrnutí přežije tik po pauze i přes půlnoc, Další dávka začne od nuly (bod 21)", () => {
+  const { app } = summaryAfterPause();
+  const { session } = app.state();
+  for (const now of [at(8, 15) + PAUSE, at(18, 0), at(23, 59), at(0, 0, 1), at(7, 0, 1)]) {
+    app.clock.now = now;
+    app.tick();
+    assert.strictEqual(app.state().session, session);
+    assert.strictEqual(app.el("flashcardEmpty").hidden, false);
+    assert.strictEqual(summaryText(app), "Hotovo, 2 odpovědi: 1\u00a0✓ · 1\u00a0✗");
+    assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+  }
+  nextBatch(app);
+  assert.deepStrictEqual(app.state().session, EMPTY_SESSION);
+  assert.strictEqual(sessionLine(app), null);
+});
+
+test("včerejší shrnutí na obrazovce jde opravit, přepnutí jazyka ho pak neobnoví (body 1, 2, 13)", () => {
+  const { app, undone } = summaryAfterPause();
+  app.clock.now = at(9, 0, 1);
+  undoBtn(app).click();
+  assert.deepStrictEqual(app.state().session, undone.session);
+  assert.deepStrictEqual(snapshot(app), undone.data);
+  rateShown(app, false);
+  assert.strictEqual(summaryText(app), "Hotovo, 2 odpovědi: 0\u00a0✓ · 2\u00a0✗");
+  assert.strictEqual(sessionLine(app), "Sezení od 8:00");
+  const next = switchLanguage(app);
+  assert.deepStrictEqual(next.state().session, EMPTY_SESSION);
+  assert.strictEqual(summaryText(next), null);
+});
+
+test("Vrátit ze shrnutí před pauzou: Další dávka se měří od nového hodnocení (okrajový případ, jako dnes)", () => {
+  for (const [ms, continues] of [[PAUSE - SECOND, true], [PAUSE, false]]) {
+    const { app, undone } = summaryAfterPause();
+    app.clock.now = at(9, 0);
+    undoBtn(app).click();
+    assert.deepStrictEqual(app.state().session, undone.session);
+    app.clock.now = at(9, 5);
+    rateShown(app, true);
+    app.clock.now = at(9, 5) + ms;
+    nextBatch(app);
+    assert.strictEqual(sessionLine(app), continues ? "Sezení od 8:00" : null);
+  }
+});
+
+test("druhá Další dávka po přepnutí jazyka se měří od posledního hodnocení, ne od začátku (bod 12)", () => {
+  const { app: first } = summaryAfterPause();
+  first.clock.now = at(9, 30);
+  const app = switchLanguage(first);
+  app.clock.now = at(9, 59);
+  nextBatch(app);
+  app.clock.now = at(10, 5);
+  app.rate(false); // znovu shrnutí
+  app.clock.now = at(10, 20);
+  nextBatch(app);
+  assert.strictEqual(sessionLine(app), "Session since 8:00");
+  assert.deepStrictEqual(counts(app.state().session), { right: 1, wrong: 2, missed: [0], fixed: [] });
+});
+
+test("Vrátit v rozdělaném balíčku po pauze není oprava: nové sezení po odchodu pokračuje (shrnuti-po-pauze-zustane AC19)", () => {
+  const app = makeApp({ dueWords: 3, clock: { now: at(8, 0) } });
+  app.rate(false);
+  app.rate(true);
+  app.clock.now = at(18, 0);
+  undoBtn(app).click();
+  app.clock.now = at(18, 1);
+  rateShown(app, true);
+  app.clock.now = at(18, 5);
+  app.build();
+  assert.strictEqual(sessionLine(app), "Sezení od 18:01");
+  assert.strictEqual(app.state().session.right, 1);
 });

@@ -132,6 +132,8 @@ function makeApp({ local = {}, session = {}, typingKey = "vocab|", savedReview =
     assert.strictEqual(saved, savedReview);
     calls.seq.push("restore:" + showSummary);
   };
+  // Pauza sezení se tu neřeší (kryje ji flashcard-review-flow.test.js).
+  const dropPausedReviewSession = () => {};
   // Opakovaný klik na otevřené Kartičky balíček nepřestaví, jen obnoví počty:
   // SKUTEČNÁ refreshOpenDeck z app.js, obalená počítadlem (viz eval níže).
   const renderWordOfDay = () => { calls.wordOfDay++; };
