@@ -2,7 +2,8 @@
 // Chování „Vrátit“ po „Už znám“ ve Slově dne (docs/specs/uz-znam-vratit.md, body A1–A9, C25;
 // docs/specs/vratit-zkratka-srozumitelnost.md: fokus po vrácení a hláška při odmítnutí):
 // spouští skutečný blok Slova dne z app.js (od loadWordOfDayState po delegovaný listener)
-// nad falešným DOM a localStorage v paměti, s řízeným časem (ochrana WOD_NEXT_GUARD_MS, půlnoc).
+// nad falešným DOM a localStorage v paměti, s řízeným časem (ochrana WOD_NEXT_GUARD_MS, půlnoc,
+// zmizení potvrzení po UNDONE_SHOW_MS). Vrátit z klávesnice: docs/specs/vratit-zkratka-hned.md.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -37,7 +38,7 @@ const FNS = [
 const SRC = [
   constSrc("SRS_KEY"), constSrc("KANA_STATS_KEY"), constSrc("ACTIVITY_KEY"), constSrc("WOD_KEY"),
   grab(/^const SRS_INTERVALS_MS = \[[\s\S]*?^\];/m, "SRS_INTERVALS_MS"),
-  constSrc("SRS_MASTERED_BOX"),
+  constSrc("SRS_MASTERED_BOX"), constSrc("UNDONE_SHOW_MS"),
   ...FNS.map(fnSrc),
   wodBlock,
 ].join("\n");
@@ -69,14 +70,36 @@ function makeWod({ now, store = new Map() }) {
       return { focus: (opts) => focused.push({ sel, opts }) };
     },
   };
-  const wodStatusEl = { textContent: "" };
+  const statusClasses = new Set();
+  const wodStatusEl = {
+    textContent: "",
+    style: { height: "" },
+    classList: { add: (c) => statusClasses.add(c), remove: (c) => statusClasses.delete(c) },
+    getBoundingClientRect: () => ({ height: wodStatusEl.textContent ? 41.5 : 0 }),
+  };
+  // Časovače nad `clock`: spouští je jen advance(ms).
+  const timers = new Map();
+  let timerId = 0;
+  const setTimeout = (fn, ms) => { timers.set(++timerId, { fn, at: clock.now + ms }); return timerId; };
+  const clearTimeout = (id) => { timers.delete(id); };
+  const advance = (ms) => {
+    const end = clock.now + ms;
+    for (;;) {
+      const next = [...timers].filter(([, x]) => x.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next) break;
+      timers.delete(next[0]);
+      clock.now = Math.max(clock.now, next[1].at);
+      next[1].fn();
+    }
+    clock.now = end;
+  };
   const els = { wodContent: wodContentEl, wodStatus: wodStatusEl };
   const document = { getElementById: (id) => els[id] || null };
   const calls = { showTab: [], scroll: 0, dueRefresh: 0 };
   const box = {};
   // eslint-disable-next-line no-new-func
   new Function(
-    "Date", "localStorage", "document", "box", "calls",
+    "Date", "localStorage", "document", "box", "calls", "setTimeout", "clearTimeout",
     I18N_SRC + "\n" + DATA_SRC + "\n" +
     "const window = { scrollTo: () => { calls.scroll++; } };\n" +
     "const refreshDueCount = () => { calls.dueRefresh++; };\n" +
@@ -91,18 +114,20 @@ function makeWod({ now, store = new Map() }) {
     "\n; box.render = renderWordOfDay; box.FLASHCARDS = FLASHCARDS; box.t = t;" +
     " box.key = (i) => segmentsToPlainText(FLASHCARDS[i].segments); box.localDateKey = localDateKey;" +
     " box.undo = () => wodUndo; box.GUARD = WOD_NEXT_GUARD_MS;"
-  )(FakeDate, localStorage, document, box, calls);
+  )(FakeDate, localStorage, document, box, calls, setTimeout, clearTimeout);
 
   // Klik na prvek s data-action (jen pokud je v aktuálním HTML, jinak by na něj nešlo klepnout).
   const has = (action) => wodContentEl.innerHTML.includes(`data-action="${action}"`);
-  const click = (action) => {
+  // detail 1 = myš nebo dotyk, 0 = klávesnice (Enter/mezerník na tlačítku i click() ze zkratky).
+  const click = (action, detail = 1) => {
     const actionEl = { dataset: { action }, textContent: "" };
     const target = { closest: (sel) => (sel === "[data-action]" ? actionEl : null) };
-    handler({ target });
+    handler({ target, detail });
   };
   const raw = (k) => (store.has(k) ? store.get(k) : null);
   const obj = (k) => JSON.parse(raw(k) || "{}");
-  return { box, clock, store, html: () => wodContentEl.innerHTML, status: () => wodStatusEl.textContent, has, click, raw, obj, calls, focused };
+  return { box, clock, store, html: () => wodContentEl.innerHTML, status: () => wodStatusEl.textContent, has, click, raw, obj, calls, focused,
+    advance, timers, spent: () => ({ on: statusClasses.has("wod-undone-spent"), height: wodStatusEl.style.height }) };
 }
 
 const HOUR = 3_600_000;
@@ -357,4 +382,148 @@ test("potvrzení smaže další render, Už znám, Naučeno i Další slovo (vra
     else app.click(action);
     assert.strictEqual(app.status(), "", action);
   }
+});
+
+// --- Vrátit z klávesnice hned a potvrzení, které zmizí (docs/specs/vratit-zkratka-hned.md) ---
+
+const KEYBOARD = 0;
+const NO_SPACE = { on: false, height: "" };
+
+test("Vrátit z klávesnice do 700 ms po Už znám vrátí hned, jako po ochraně (body 1, 2)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  const wod = app.raw("hiragana-word-of-day");
+  const html = app.html();
+  app.click("known");
+  const scroll = app.calls.scroll;
+  app.advance(50);
+  app.click("undo", KEYBOARD);
+  assert.deepStrictEqual(app.obj("hiragana-srs"), {});
+  assert.deepStrictEqual(app.obj("hiragana-activity"), {});
+  assert.strictEqual(app.raw("hiragana-word-of-day"), wod);
+  assert.strictEqual(app.html(), html);
+  assert.strictEqual(app.status(), "Vráceno: " + A);
+  assert.strictEqual(app.calls.scroll, scroll + 1);
+  assert.deepStrictEqual(app.focused, [{ sel: ".wod-word", opts: { preventScroll: true } }]);
+});
+
+test("vrácení z klávesnice ochranu nezruší ani neprodlouží (bod 4)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known"); // čas 0
+  app.advance(200);
+  app.click("undo", KEYBOARD);
+  app.advance(200); // čas 400
+  for (const action of ["known", "learn", "review"]) app.click(action);
+  assert.deepStrictEqual(app.obj("hiragana-srs"), {});
+  assert.deepStrictEqual(app.calls.showTab, []);
+  app.advance(350); // čas 750
+  app.click("known");
+  assert.strictEqual(app.obj("hiragana-srs")[A].box, 3);
+});
+
+test("ostatní akce mají ochranu i z klávesnice (bod 5)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  app.click("known", KEYBOARD);
+  const srs = app.raw("hiragana-srs");
+  const wod = app.raw("hiragana-word-of-day");
+  app.advance(100);
+  for (const action of ["known", "learn", "next", "review"]) app.click(action, KEYBOARD);
+  assert.strictEqual(app.raw("hiragana-srs"), srs);
+  assert.strictEqual(app.raw("hiragana-word-of-day"), wod);
+  assert.deepStrictEqual(app.calls.showTab, []);
+});
+
+test("po vrácení z klávesnice jde hned vrátit i další Už znám (bod 8)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const A = app.box.key(0);
+  app.click("known");
+  app.click("undo", KEYBOARD);
+  pastGuard(app);
+  app.click("known");
+  assert.ok(app.obj("hiragana-srs")[A]);
+  app.click("undo", KEYBOARD);
+  assert.deepStrictEqual(app.obj("hiragana-srs"), {});
+  assert.strictEqual(app.status(), "Vráceno: " + A);
+});
+
+test("změna jinde a Vrátit z klávesnice do 700 ms: odmítnutí hned, bez zápisu (bod 9)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  app.click("known");
+  const changed = JSON.stringify({ [app.box.key(0)]: { box: 5, due: NOON + 99 * HOUR } });
+  app.store.set("hiragana-srs", changed);
+  const act = app.raw("hiragana-activity");
+  app.click("undo", KEYBOARD);
+  assert.strictEqual(app.raw("hiragana-srs"), changed);
+  assert.strictEqual(app.raw("hiragana-activity"), act);
+  assert.ok(app.html().includes("wod-undo-failed"));
+  assert.strictEqual(app.status(), "");
+});
+
+test("potvrzení po 4 s zmizí, místo zůstane do dalšího renderu a nic se nepřekreslí (body 11–13, 15)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  app.click("known");
+  app.click("undo", KEYBOARD);
+  const html = app.html();
+  const renders = app.calls.dueRefresh;
+  const focuses = app.focused.length;
+  const scroll = app.calls.scroll;
+  app.advance(3999);
+  assert.strictEqual(app.status(), "Vráceno: " + app.box.key(0));
+  assert.deepStrictEqual(app.spent(), NO_SPACE);
+  app.advance(1);
+  assert.strictEqual(app.status(), "");
+  assert.deepStrictEqual(app.spent(), { on: true, height: "41.5px" });
+  assert.strictEqual(app.html(), html);
+  assert.strictEqual(app.calls.dueRefresh, renders, "bez renderu");
+  assert.strictEqual(app.focused.length, focuses);
+  assert.strictEqual(app.calls.scroll, scroll);
+  app.box.render();
+  assert.deepStrictEqual(app.spent(), NO_SPACE);
+});
+
+test("starý čas nesmaže novější potvrzení ani se nedotkne poznámky Už znám (body 16, 17)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  const text = "Vráceno: " + app.box.key(0);
+  app.click("known");
+  app.click("undo", KEYBOARD); // potvrzení 1 v čase 0
+  app.advance(1000);
+  app.click("known");
+  app.advance(1000);
+  app.click("undo", KEYBOARD); // potvrzení 2 v čase 2 000
+  app.advance(3999);
+  assert.strictEqual(app.status(), text, "nové potvrzení má celé 4 s");
+  app.advance(1);
+  assert.strictEqual(app.status(), "");
+  // Poznámka Už znám místo potvrzení: starý čas nezaloží prázdné místo ani neskryje Vrátit.
+  app.click("known");
+  app.click("undo", KEYBOARD);
+  app.advance(1000);
+  app.click("known");
+  app.advance(10_000);
+  assert.ok(app.has("undo"));
+  assert.deepStrictEqual(app.spent(), NO_SPACE);
+});
+
+test("odmítnutí samo nezmizí a nezůstane po něm místo po dřívějším potvrzení (body 21, 22)", () => {
+  const app = makeWod({ now: NOON });
+  app.box.render();
+  app.click("known");
+  app.click("undo", KEYBOARD);
+  app.advance(1000);
+  app.click("known");
+  app.store.set("hiragana-srs", JSON.stringify({ [app.box.key(0)]: { box: 5, due: NOON + 99 * HOUR } }));
+  app.click("undo", KEYBOARD);
+  assert.strictEqual(app.timers.size, 0);
+  app.advance(10_000);
+  assert.ok(app.html().includes(app.box.t("common.undoFailed")));
+  assert.strictEqual(app.status(), "");
+  assert.deepStrictEqual(app.spent(), NO_SPACE);
 });

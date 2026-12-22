@@ -812,6 +812,10 @@ let flashcardUndo = null;
 // What the #srsHint line shows: "" = nothing or the note after a rating,
 // "undone" / "failed" = the result of "Vrátit" (set by setSrsHint).
 let srsHintKind = "";
+// How long "Vráceno: …" stays (Kartičky and Slovo dne). A refused "Vrátit" has no
+// timer, it stays until the next action.
+const UNDONE_SHOW_MS = 4000;
+let srsHintTimer = 0;
 // sessionStorage, only across a language switch; not progress, not in the backup.
 const REVIEW_SESSION_KEY = "hiragana-review-session";
 
@@ -913,12 +917,15 @@ function setFlashcardRevealed(revealed) {
 // Every write to the #srsHint line goes through here: overwriting the line
 // itself would drop the "Vrátit" button inside it. The result of "Vrátit"
 // (kind "undone" / "failed") goes to the live region, so a screen reader
-// announces it; the note after a rating doesn't.
+// announces it; the note after a rating doesn't. "undone" clears itself after
+// UNDONE_SHOW_MS; any write cancels the previous timer.
 function setSrsHint(text, kind = "") {
+  clearTimeout(srsHintTimer);
   srsHintKind = kind;
   srsHintTextEl.textContent = kind ? "" : text;
   srsHintStatusEl.textContent = kind ? text : "";
   flashcardUndoBtn.hidden = !text || !flashcardUndo;
+  if (kind === "undone") srsHintTimer = setTimeout(() => setSrsHint(""), UNDONE_SHOW_MS);
 }
 
 function buildFlashcardDeck({ keepSession = false, summaryOnly = false } = {}) {
@@ -1429,6 +1436,7 @@ const wodContentEl = document.getElementById("wodContent");
 // "Vráceno: …" above the word: a live region, so it stays outside the
 // re-rendered #wodContent (it must exist before its text changes).
 const wodStatusEl = document.getElementById("wodStatus");
+let wodStatusTimer = 0;
 // FLASHCARDS index of the word on screen (-1 = empty state), read by the
 // delegated click handler below.
 let wodCardIndex = -1;
@@ -1458,6 +1466,15 @@ function wodSentenceHtml(ex, card, i) {
     </div>`;
 }
 
+// "Vráceno: …" disappears after UNDONE_SHOW_MS but its space stays empty until
+// the next render, so nothing on the page moves by itself. Not offsetHeight: it
+// rounds, and the content would shift by a fraction of a pixel.
+function expireWodStatus() {
+  wodStatusEl.style.height = `${wodStatusEl.getBoundingClientRect().height}px`;
+  wodStatusEl.classList.add("wod-undone-spent");
+  wodStatusEl.textContent = "";
+}
+
 // `after` = what the user just did, shown once in this render only:
 // { learned: true } after "Naučeno" (note in the actions, says when the word
 // comes back), { knownCard } after "Už znám" (note on top, above the next word),
@@ -1467,7 +1484,11 @@ function wodSentenceHtml(ex, card, i) {
 function renderWordOfDay(after = {}) {
   // The undo lives only as long as the note it sits in.
   if (!after.knownCard) wodUndo = null;
+  clearTimeout(wodStatusTimer);
+  wodStatusEl.classList.remove("wod-undone-spent");
+  wodStatusEl.style.height = "";
   wodStatusEl.textContent = after.undone ? t("common.undone", { word: after.undone }) : "";
+  if (after.undone) wodStatusTimer = setTimeout(expireWodStatus, UNDONE_SHOW_MS);
   // "Naučeno" and "Už znám" change the review schedule.
   refreshDueCount();
   const srs = loadSrs();
@@ -1553,7 +1574,8 @@ function renderWordOfDay(after = {}) {
 // next word's buttons, after "Další slovo" on the next word's "Už znám") and skip
 // or introduce a word, or leave for Kartičky; after "Vrátit" on the restored
 // word's buttons. "learn", "known", "next" and "undo" set it; they and "review"
-// honour it.
+// honour it. Exception: "undo" from the keyboard (Ctrl/⌘+Z, Enter or Space on the
+// button) neither waits for it nor sets it; a running guard just runs out.
 const WOD_NEXT_GUARD_MS = 700;
 let wodActionBlockedUntil = 0;
 
@@ -1569,8 +1591,10 @@ wodContentEl.addEventListener("click", (e) => {
   }
   // Before the card lookup: the note with "Vrátit" also shows in the empty state.
   if (action === "undo") {
-    if (Date.now() < wodActionBlockedUntil) return;
-    wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
+    // detail = click count: 0 for a click from the keyboard or from .click().
+    const byPointer = e.detail !== 0;
+    if (byPointer && Date.now() < wodActionBlockedUntil) return;
+    if (byPointer) wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;
     const undo = wodUndo;
     wodUndo = null;
     // A stale tap (nothing to undo): just the current screen, no note.
@@ -2700,7 +2724,8 @@ function shortcutAction(e, target, ctx) {
 // Registered after the "Dál" listener: a key it used (defaultPrevented) is done.
 // Actions click the existing elements, so they behave exactly like a tap
 // (an open gloss closes first, a disabled ✓/✗ does nothing, a card mid-swap
-// ignores the flip, "Vrátit" in Slovo dne honours WOD_NEXT_GUARD_MS).
+// ignores the flip). Exception: "Vrátit" in Slovo dne doesn't wait for
+// WOD_NEXT_GUARD_MS here (a click() has detail 0).
 // Slovo dne has only the undo shortcut (Ctrl/⌘+Z).
 document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented) return;

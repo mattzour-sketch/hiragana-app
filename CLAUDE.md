@@ -31,8 +31,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   `slouceni-zalozek.md`, `vylepseni-ux-ui.md`, `texty-rozvrzeni-kolo-2.md`,
   `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
   `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md`, `shrnuti-opravena-slova.md`,
-  `vratit-zkratka-srozumitelnost.md`, `vratit-potvrzeni-zkratka.md` a `shrnuti-pocty-slova.md`,
-  ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
+  `vratit-zkratka-srozumitelnost.md`, `vratit-potvrzeni-zkratka.md`, `shrnuti-pocty-slova.md`
+  a `vratit-zkratka-hned.md`, ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -131,8 +131,9 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   (akce `undo`): pozná se podle `e.key` „z“/„Z“ (ne `e.code`, na QWERTZ je Z na `KeyY`), přesně
   jeden z Ctrl/Meta, bez Alt (AltGr) a bez Shift (Znovu); platí v Kartičkách i ve Slově dne
   z jakéhokoli cíle kromě pole, ale jen s `ctx.undoAvailable` – listener ho počítá z viditelného
-  tlačítka (`#flashcardUndo` bez `hidden`, `.undo-btn` ve `#wodContent`) a klikne na něj, takže
-  platí i ochrana `WOD_NEXT_GUARD_MS`. Backspace zkratka záměrně není (leží vedle Enteru, který
+  tlačítka (`#flashcardUndo` bez `hidden`, `.undo-btn` ve `#wodContent`) a klikne na něj.
+  Klik z klávesnice (`e.detail === 0`: zkratka, Enter, mezerník) u „Vrátit“ ve Slově dne na
+  ochranu `WOD_NEXT_GUARD_MS` nečeká ani ji nespouští. Backspace zkratka záměrně není (leží vedle Enteru, který
   otáčí kartu). Slovo dne jinou zkratku nemá. Od 820 px s myší (`hover: hover`, `pointer: fine`)
   je zkratka vidět v tlačítku: CSS `.undo-btn::after` s „Ctrl+Z“, na Apple „⌘Z“
   (`data-keys="apple"` na `<html>` podle `isApplePlatform`); mění se jen popisek a do názvu
@@ -144,7 +145,7 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   vrací záznam SRS na předchozí (nebo ho smaže), statistiku a aktivitu dne kroku o jednu
   odpověď; zapisuje `undoStoredStep`. Kontrola změny jinde je `srsUndoMatches` (jen záznam SRS):
   nesedí-li, nic se nezapíše a ukáže se skutečný stav. Tlačítko `.undo-btn` je ve
-  `.wod-known-note` (`data-action="undo"`, ochrana `WOD_NEXT_GUARD_MS`, větev stojí před
+  `.wod-known-note` (`data-action="undo"`, ochrana `WOD_NEXT_GUARD_MS` jen pro myš a dotyk, větev stojí před
   vyhledáním karty kvůli prázdnému stavu) a v `#srsHint` (`#flashcardUndo` vedle
   `#srsHintText`; všechny zápisy do řádku jdou přes `setSrsHint`). Snímek maže
   `renderWordOfDay` bez `knownCard`, `buildFlashcardDeck` a nové hodnocení; `refreshOpenDeck`
@@ -155,7 +156,10 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   na kartu `#flashcard` (`tabindex="-1"`, není v pořadí Tabu ani tlačítko) nebo na slovo
   `.wod-word` (`tabindex="-1"`), nikdy na „Už znám“/„Naučeno“. Listener zkratek kartu s fokusem
   po mezerníku/Enteru `blur()`ne jen tehdy, když fokus není na kartě (`e.target !== flashcardEl`).
-  Úspěšné vrácení ukáže `common.undone` („Vráceno: 犬“), bez časovače. V Kartičkách ho píše
+  Úspěšné vrácení ukáže `common.undone` („Vráceno: 犬“) a po `UNDONE_SHOW_MS` (4 s) samo
+  zmizí v obou panelech; odmítnutí nemizí. Časovač ruší každý zápis přes `setSrsHint` /
+  `renderWordOfDay`. Ve Slově dne po něm `expireWodStatus` nechá prázdné místo (změřená výška,
+  třída `.wod-undone-spent`) do dalšího renderu, aby se stránka nepohnula. V Kartičkách potvrzení píše
   `setSrsHint(text, "undone")` do `#srsHintStatus` (`role="status"`; odmítnutí tamtéž s `"failed"`,
   hláška po ✓/✗ jde do `#srsHintText` a neoznamuje se); druh drží `srsHintKind` a `goToFlashcard`
   maže jen `"undone"`. Ve Slově dne je v `#wodStatus` (stálý live region před `#wodContent`, uvnitř
@@ -167,13 +171,16 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   `renderWordOfDay({ undoFailed: true })` na místě poznámky (`.wod-undo-failed`, fokus na ní).
   Zastaralé klepnutí (bez snímku) hlášku neukazuje. Hláška po ✗ zní „příští opakování za …“,
   aby se nepletla s tlačítkem. Spec `docs/specs/uz-znam-vratit.md`,
-  `docs/specs/vratit-zkratka-srozumitelnost.md` a `docs/specs/vratit-potvrzeni-zkratka.md`, testy `tests/undo.test.js`.
+  `docs/specs/vratit-zkratka-srozumitelnost.md`, `docs/specs/vratit-potvrzeni-zkratka.md`
+  a `docs/specs/vratit-zkratka-hned.md`, testy `tests/undo.test.js`, `tests/wod-undo-flow.test.js`
+  a `tests/flashcard-review-flow.test.js`.
 - Pokrok: pravidla zvládnuto/rozpracováno/nezačato jsou ve sbaleném `<details id="progressRules">`,
   `renderProgress` ho při každém otevření sbalí; text `prog.rules` musí odpovídat `itemMastery`.
 - Slovo dne (`hiragana-word-of-day`): `parseWordOfDayState`, `resolveWordOfDay`; pořadí osnovy
   = pořadí v `FLASHCARDS`. Další slovo a jeho pořadí `n` po „Další slovo“ i „Už znám“ počítá
   `nextWordOfDayState`. Proti dvojkliku blokuje „Naučeno“, „Už znám“, „Další slovo“ i „Vrátit“
-  na `WOD_NEXT_GUARD_MS` tyto akce i odkaz do Kartiček (`wodActionBlockedUntil`). „Už znám“ je
+  na `WOD_NEXT_GUARD_MS` tyto akce i odkaz do Kartiček (`wodActionBlockedUntil`);
+  u „Vrátit“ to platí jen pro myš a dotyk, ostatní akce i z klávesnice. „Už znám“ je
   v hlavičce slova, „Naučeno“ dole.
 - Aktivita po dnech (`hiragana-activity`): klíč dne je **místní** datum (`localDateKey`).
 - Výběr řad kany pro Kvíz a Psaní (`hiragana-kana-rows`): `kanaPoolFor`, `parseKanaRows`;
@@ -252,7 +259,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 420 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 435 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

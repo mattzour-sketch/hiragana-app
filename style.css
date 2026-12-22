@@ -1131,6 +1131,13 @@ h2 {
   padding: 0;
 }
 
+/* After "Vráceno: …" timed out: its space stays (height set by expireWodStatus)
+   until the next render, so the word doesn't jump. Must follow .wod-undone:empty. */
+.wod-undone-spent:empty {
+  margin: 0 0 1rem;
+  background: none;
+}
+
 /* A refused "Vrátit" is no confirmation: neutral, set apart by the border. */
 .wod-undo-failed {
   background: var(--surface);

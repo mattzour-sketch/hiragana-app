@@ -363,6 +363,15 @@ test("AC10: klávesu už použitou (defaultPrevented) ani podrženou (repeat) ne
   assert.deepStrictEqual(app.clicks, []);
 });
 
+test("podržené Ctrl/⌘+Z ve Slově dne neklikne znovu (vratit-zkratka-hned bod 6)", () => {
+  for (const extra of [ctrlZ, metaZ]) {
+    const app = setup({ panel: "wordOfDay", wodUndoShown: true });
+    app.press("z", "other", extra);
+    app.press("z", "other", { ...extra, repeat: true });
+    assert.deepStrictEqual(app.clicks, ["wodUndo"]);
+  }
+});
+
 test("AC11: v Kvízu Ctrl+Z nic nespustí", () => {
   const app = setup({ panel: "quiz", undoShown: true, wodUndoShown: true });
   assert.strictEqual(app.press("z", "other", ctrlZ).ev.prevented, 0);

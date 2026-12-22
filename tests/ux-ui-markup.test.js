@@ -131,6 +131,16 @@ test("odmítnuté vrácení je neutrální s okrajem, prázdné potvrzení nezab
   assert.ok(base !== -1 && failed.index > base && empty.index > base, "až za .wod-known-note");
 });
 
+test("místo po zmizelém potvrzení: bez podkladu, s okrajem, region zůstává (vratit-zkratka-hned)", () => {
+  const empty = cssSrc.search(/^\.wod-undone:empty \{/m);
+  const spent = cssSrc.match(/^\.wod-undone-spent:empty \{([^}]*)\}/m);
+  assert.ok(spent, "pravidlo .wod-undone-spent:empty");
+  assert.ok(empty !== -1 && spent.index > empty, "stejná specificita, rozhoduje pořadí");
+  assert.match(spent[1], /margin: 0 0 1rem;/);
+  assert.match(spent[1], /background: none;/);
+  assert.doesNotMatch(spent[1], /display|visibility/, "region musí zůstat ve stromu přístupnosti");
+});
+
 test("zkratka v tlačítku Vrátit: jen od 820 px s myší a mimo název tlačítka (AC11, AC12, AC14)", () => {
   const block = cssSrc.match(/^@media \(min-width: 820px\) and \(hover: hover\) and \(pointer: fine\) \{\n([\s\S]*?)^\}/m);
   assert.ok(block, "chybí @media se zkratkou");

@@ -128,9 +128,26 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
     createTextNode: (text) => ({ text }),
     createElement: () => makeEl(),
   };
-  const timers = [];
-  const setTimeout = (fn) => { timers.push(fn); };
-  const flush = () => { while (timers.length) timers.shift()(); };
+  const timers = new Map();
+  let timerId = 0;
+  const setTimeout = (fn, ms) => { timers.set(++timerId, { fn, ms, at: clock.now + ms }); return timerId; };
+  const clearTimeout = (id) => { timers.delete(id); };
+  const runTimer = ([id, timer]) => { timers.delete(id); timer.fn(); };
+  // Dokončí výměnu karty bez posunu hodin; dlouhé časovače (zmizení potvrzení) nechá čekat.
+  const flush = () => {
+    for (let next; (next = [...timers].find(([, x]) => x.ms < 1000));) runTimer(next);
+  };
+  // Posune hodiny a cestou spustí všechny dozrálé časovače v pořadí času.
+  const advance = (ms) => {
+    const end = clock.now + ms;
+    for (;;) {
+      const next = [...timers].filter(([, x]) => x.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next) break;
+      clock.now = Math.max(clock.now, next[1].at);
+      runTimer(next);
+    }
+    clock.now = end;
+  };
   // new Date() i Date.now() jdou podle posuvného času.
   const Date = class extends globalThis.Date {
     constructor(...a) { super(...(a.length ? a : [clock.now])); }
@@ -172,7 +189,7 @@ function makeApp({ dueWords = 3, extraCards = 0, store = null, sessionStore = ne
     if (!keepPending) flush();
   };
   return {
-    el, tabBtn, chips, store, sessionStore, sessionStorage, clock, warnings, flush, rate, calls, cards,
+    el, tabBtn, chips, store, sessionStore, sessionStorage, clock, warnings, flush, advance, rate, calls, cards,
     state: box.state, refreshDueCount: box.refreshDueCount,
     save: box.save, take: box.take, restore: box.restore, build: box.build,
     refreshOpenDeck: box.refreshOpenDeck, tick: box.tick,
@@ -1106,6 +1123,74 @@ test("odmítnuté vrácení jde do live regionu, Vráceno se neukáže (AC7, AC2
   assert.strictEqual(app.el("srsHintText").textContent, "");
   app.rate(true);
   assert.strictEqual(statusText(app), "", "nové hodnocení hlášku nahradí");
+});
+
+// --- Vrátit: potvrzení samo zmizí (docs/specs/vratit-zkratka-hned.md) ---
+
+test("potvrzení po 4 s zmizí, karta, otočení ani fokus se nezmění (body 11, 15)", () => {
+  const app = undoneInAll();
+  const before = app.state();
+  const count = app.el("flashcardCount").textContent;
+  const renders = app.calls.dueRefresh;
+  // Značka v obsahu karty: překreslení by ji přepsalo.
+  app.el("flashcardBack").innerHTML = "beze změny";
+  app.advance(3999);
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+  app.advance(1);
+  assert.strictEqual(hintText(app), "");
+  assert.strictEqual(undoBtn(app).hidden, true);
+  assert.deepStrictEqual(app.state(), before);
+  assert.strictEqual(app.state().revealed, true);
+  assert.strictEqual(app.el("flashcardCount").textContent, count);
+  assert.strictEqual(app.calls.dueRefresh, renders);
+  assert.strictEqual(app.el("flashcardBack").innerHTML, "beze změny");
+  assert.strictEqual(focusState.active, app.el("flashcard"));
+});
+
+test("otočení, tik ani refreshOpenDeck čas potvrzení nezkrátí ani neprodlouží (bod 20)", () => {
+  const app = undoneInAll();
+  app.advance(3000);
+  app.el("flashcard").click();
+  app.el("flashcards").classList.add("active");
+  app.tick();
+  app.refreshOpenDeck();
+  app.advance(999);
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+  app.advance(1);
+  assert.strictEqual(statusText(app), "");
+});
+
+test("starý čas neskryje novou hlášku po ✓ s Vrátit ani nezkrátí nové potvrzení (body 16, 17)", () => {
+  const app = undoneInAll();
+  app.advance(1000);
+  app.el("flashcardKnowBtn").click(); // karta je po vrácení otočená
+  app.flush();
+  const note = hintText(app);
+  assert.match(note, /^✓ 語0/);
+  app.advance(10_000);
+  assert.strictEqual(hintText(app), note);
+  assert.strictEqual(undoBtn(app).hidden, false);
+
+  undoBtn(app).click(); // potvrzení v čase 0
+  app.advance(2000);
+  app.el("flashcardKnowBtn").click();
+  app.flush();
+  undoBtn(app).click(); // nové potvrzení v čase 2 000
+  app.advance(3999);
+  assert.strictEqual(statusText(app), "Vráceno: 語0");
+  app.advance(1);
+  assert.strictEqual(statusText(app), "");
+});
+
+test("odmítnuté vrácení samo nezmizí, ani hned po potvrzení (body 21, 22)", () => {
+  const app = undoneInAll();
+  app.advance(1000);
+  app.el("flashcardKnowBtn").click();
+  app.flush();
+  setSrs(app, "語0", { box: 5, due: NOW + HOUR });
+  undoBtn(app).click();
+  app.advance(10_000);
+  assert.strictEqual(hintText(app), FAILED);
 });
 
 // --- Shrnutí: opravená slova (t-70405666, docs/specs/shrnuti-opravena-slova.md) ---

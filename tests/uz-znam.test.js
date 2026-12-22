@@ -107,15 +107,15 @@ function branch(action) {
   return appSrc.slice(start, end);
 }
 
-test("dvojklik: learn, known, next, undo i review se během ochrany ignorují; learn, known, next i undo ochranu nastaví", () => {
-  for (const action of ["learn", "known", "next", "undo", "review"]) {
+test("dvojklik: learn, known, next i review se během ochrany ignorují; learn, known i next ochranu nastaví", () => {
+  for (const action of ["learn", "known", "next", "review"]) {
     const body = branch(action);
     const firstLine = body.split("\n")[1].trim();
     assert.strictEqual(firstLine, "if (Date.now() < wodActionBlockedUntil) return;",
       `${action}: kontrola ochrany musí být první, před jakýmkoli zápisem`);
   }
   // next ochranu nastaví taky: po posunu nahoru by druhý dotek trefil „Už znám“ v hlavičce
-  for (const action of ["learn", "known", "next", "undo"]) {
+  for (const action of ["learn", "known", "next"]) {
     assert.match(branch(action), /wodActionBlockedUntil = Date\.now\(\) \+ WOD_NEXT_GUARD_MS;/,
       `${action} musí nastavit ochranu`);
   }
@@ -125,6 +125,17 @@ test("dvojklik: learn, known, next, undo i review se během ochrany ignorují; l
     "known: ochrana se nastavuje před introduceCard");
   // known po neúspěšném zápisu neposouvá na další slovo
   assert.match(known, /if \(!introduceCard\(key, true\)\) \{\s*renderWordOfDay\(\);\s*return;/);
+});
+
+test("undo: ochranu kontroluje i nastavuje jen klik ukazatelem, před jakýmkoli zápisem (vratit-zkratka-hned)", () => {
+  const lines = branch("undo").split("\n").slice(1).map((s) => s.trim()).filter((s) => !s.startsWith("//"));
+  assert.deepStrictEqual(lines.slice(0, 3), [
+    "const byPointer = e.detail !== 0;",
+    "if (byPointer && Date.now() < wodActionBlockedUntil) return;",
+    "if (byPointer) wodActionBlockedUntil = Date.now() + WOD_NEXT_GUARD_MS;",
+  ]);
+  // Výjimku má jen undo.
+  assert.strictEqual((appSrc.match(/byPointer = /g) || []).length, 1);
 });
 
 test("pravidlo 7: poznámka Už znám dosazuje jen klíč a romaji karty z data.js", () => {
