@@ -86,6 +86,11 @@ test("potvrzení vrácení uvádí slovo, v obou jazycích (vratit-potvrzeni-zkr
   assert.strictEqual(I18N.en["common.undone"]({ word: "犬" }), "Undone: 犬");
 });
 
+test("potvrzení vrácení nad jiným slovem říká, že vrácené přijde později (vraceno-bez-diry)", () => {
+  assert.strictEqual(I18N.cs["wod.undoneOther"]({ word: "犬" }), "Vráceno: 犬 (přijde později)");
+  assert.strictEqual(I18N.en["wod.undoneOther"]({ word: "犬" }), "Undone: 犬 (comes later)");
+});
+
 test("hláška při odmítnutém vrácení v obou jazycích (AC24, AC28)", () => {
   assert.strictEqual(I18N.cs["common.undoFailed"], "Nejde vrátit, slovo se mezitím změnilo. Platí aktuální stav.");
   assert.strictEqual(I18N.en["common.undoFailed"], "Can't undo, the word changed meanwhile. The current state stands.");

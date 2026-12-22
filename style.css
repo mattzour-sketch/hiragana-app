@@ -938,11 +938,37 @@ h2 {
 }
 
 .wod-ordinal {
+  position: relative;
   margin: 0 0 0.5rem;
   color: var(--text-muted);
   font-size: 0.88rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* "Vráceno: …" lies over the ordinal, out of flow, so nothing moves when it comes or
+   goes. Opaque and at least as big as the ordinal; grows up into the 1rem above it. */
+.wod-undone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35rem;
+  min-height: calc(100% + 0.6rem);
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  background: var(--correct-bg);
+  border-radius: 0.5rem;
+  color: var(--text);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Narrow window with enlarged text (em = the browser's font size): must not
+   reach the link above. */
+@media (max-width: 15em) {
+  .wod-undone { font-size: 0.7rem; }
 }
 
 /* The word on the dyed cloth. Word, romaji, meanings and note take a full
@@ -1122,20 +1148,6 @@ h2 {
 
 .flashcard-empty .wod-known-note {
   margin: 0.8rem 0 0;
-}
-
-/* "Vráceno: …" (#wodStatus) takes no space while empty. Not display: none, the
-   live region has to stay in the accessibility tree. */
-.wod-undone:empty {
-  margin: 0;
-  padding: 0;
-}
-
-/* After "Vráceno: …" timed out: its space stays (height set by expireWodStatus)
-   until the next render, so the word doesn't jump. Must follow .wod-undone:empty. */
-.wod-undone-spent:empty {
-  margin: 0 0 1rem;
-  background: none;
 }
 
 /* A refused "Vrátit" is no confirmation: neutral, set apart by the border. */

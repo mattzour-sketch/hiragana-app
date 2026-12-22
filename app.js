@@ -1512,8 +1512,9 @@ function saveWordOfDayState(state) {
 }
 
 const wodContentEl = document.getElementById("wodContent");
-// "Vráceno: …" above the word: a live region, so it stays outside the
-// re-rendered #wodContent (it must exist before its text changes).
+// "Vráceno: …" for screen readers only: a live region, so it stays outside the
+// re-rendered #wodContent (it must exist before its text changes). The visible
+// copy is .wod-undone inside .wod-ordinal.
 const wodStatusEl = document.getElementById("wodStatus");
 let wodStatusTimer = 0;
 // FLASHCARDS index of the word on screen (-1 = empty state), read by the
@@ -1545,34 +1546,36 @@ function wodSentenceHtml(ex, card, i) {
     </div>`;
 }
 
-// "Vráceno: …" disappears after UNDONE_SHOW_MS but its space stays empty until
-// the next render, so nothing on the page moves by itself. Not offsetHeight: it
-// rounds, and the content would shift by a fraction of a pixel.
+// "Vráceno: …" disappears after UNDONE_SHOW_MS. Both the live region and the
+// visible copy are out of flow, so nothing on the page moves; no re-render, so
+// an open meaning or reading stays open.
 function expireWodStatus() {
-  wodStatusEl.style.height = `${wodStatusEl.getBoundingClientRect().height}px`;
-  wodStatusEl.classList.add("wod-undone-spent");
   wodStatusEl.textContent = "";
+  wodContentEl.querySelector(".wod-undone")?.remove();
 }
 
 // `after` = what the user just did, shown once in this render only:
 // { learned: true } after "Naučeno" (note in the actions, says when the word
 // comes back), { knownCard } after "Už znám" (note on top, above the next word),
-// { undone: word } after "Vrátit" (#wodStatus, the same spot; the word may differ
-// from the one on screen after midnight), { undoFailed: true } after a refused
-// "Vrátit" (a note in the same spot).
+// { undone: word } after "Vrátit" (#wodStatus and a copy over the ordinal; says so
+// when the word differs from the one on screen, e.g. after midnight),
+// { undoFailed: true } after a refused "Vrátit" (a note on top).
 function renderWordOfDay(after = {}) {
   // The undo lives only as long as the note it sits in.
   if (!after.knownCard) wodUndo = null;
   clearTimeout(wodStatusTimer);
-  wodStatusEl.classList.remove("wod-undone-spent");
-  wodStatusEl.style.height = "";
-  wodStatusEl.textContent = after.undone ? t("common.undone", { word: after.undone }) : "";
-  if (after.undone) wodStatusTimer = setTimeout(expireWodStatus, UNDONE_SHOW_MS);
   // "Naučeno" and "Už znám" change the review schedule.
   refreshDueCount();
   const srs = loadSrs();
   const state = resolveWordOfDay(loadWordOfDayState(), localDateKey(new Date()), FLASHCARDS, srs);
   if (state) saveWordOfDayState(state);
+
+  const undoneText = after.undone
+    ? t(state && state.key !== after.undone ? "wod.undoneOther" : "common.undone", { word: after.undone })
+    : "";
+  // The only write per render, so a screen reader announces it once.
+  wodStatusEl.textContent = undoneText;
+  if (undoneText) wodStatusTimer = setTimeout(expireWodStatus, UNDONE_SHOW_MS);
 
   const learnedHtml = after.learned
     ? `<p class="wod-learned-note">${t("wod.learnedNote", { time: formatInterval(SRS_INTERVALS_MS[0]) })}</p>`
@@ -1629,10 +1632,12 @@ function renderWordOfDay(after = {}) {
     : `<button type="button" class="secondary-btn wod-known-btn" data-action="known">${t("wod.known")}</button>`;
   const n = state.n || 1;
   const ordinal = n === 1 ? t("wod.today") : t("wod.nth", { n });
+  // The word is a key from data.js; aria-hidden, #wodStatus announces the same text.
+  const undoneHtml = undoneText ? `<span class="wod-undone" aria-hidden="true">${undoneText}</span>` : "";
   wodContentEl.innerHTML = `
     ${noteHtml}
     ${reviewHtml}
-    <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}</p>
+    <p class="wod-ordinal">${ordinal} · ${cardIndex + 1} / ${FLASHCARDS.length}${undoneHtml}</p>
     <div class="wod-head">
       <div class="wod-word" tabindex="-1">${segmentsToHtml(card.segments)}</div>
       <div class="wod-romaji">${card.romaji}</div>

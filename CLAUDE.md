@@ -32,7 +32,7 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
   `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md`, `shrnuti-opravena-slova.md`,
   `vratit-zkratka-srozumitelnost.md`, `vratit-potvrzeni-zkratka.md`, `shrnuti-pocty-slova.md`,
-  `vratit-zkratka-hned.md`, `sezeni-dlouha-pauza.md` a `shrnuti-po-pauze-zustane.md`, ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
+  `vratit-zkratka-hned.md`, `sezeni-dlouha-pauza.md`, `shrnuti-po-pauze-zustane.md` a `vraceno-bez-diry.md`, ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -183,12 +183,15 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   po mezerníku/Enteru `blur()`ne jen tehdy, když fokus není na kartě (`e.target !== flashcardEl`).
   Úspěšné vrácení ukáže `common.undone` („Vráceno: 犬“) a po `UNDONE_SHOW_MS` (4 s) samo
   zmizí v obou panelech; odmítnutí nemizí. Časovač ruší každý zápis přes `setSrsHint` /
-  `renderWordOfDay`. Ve Slově dne po něm `expireWodStatus` nechá prázdné místo (změřená výška,
-  třída `.wod-undone-spent`) do dalšího renderu, aby se stránka nepohnula. V Kartičkách potvrzení píše
+  `renderWordOfDay`. Ve Slově dne potvrzení nezabírá místo: viditelná kopie `.wod-undone`
+  (`aria-hidden`, absolutní, neprůhledná) leží uvnitř `.wod-ordinal` přes řádek pořadí a roste nahoru
+  nejvýš do mezery pod odkazem „K opakování“; `expireWodStatus` ji odebere bez renderu, takže se nic
+  nepohne. Je-li na obrazovce jiné slovo než vrácené (např. po půlnoci), platí `wod.undoneOther`
+  („Vráceno: 犬 (přijde později)“). V Kartičkách potvrzení píše
   `setSrsHint(text, "undone")` do `#srsHintStatus` (`role="status"`; odmítnutí tamtéž s `"failed"`,
   hláška po ✓/✗ jde do `#srsHintText` a neoznamuje se); druh drží `srsHintKind` a `goToFlashcard`
-  maže jen `"undone"`. Ve Slově dne je v `#wodStatus` (stálý live region před `#wodContent`, uvnitř
-  nesmí být mezera kvůli `:empty`), plní ho `renderWordOfDay({ undone: slovo })` a každý další
+  maže jen `"undone"`. Ve Slově dne ho čtečce oznamuje `#wodStatus` (stálý live region před
+  `#wodContent`, `.sr-only`, jediný zápis za render), plní ho `renderWordOfDay({ undone: slovo })` a každý další
   render ho smaže. Po vrácení i odmítnutí se Slovo dne odroluje nahoru, po zastaralém klepnutí ne.
   Potvrzení je zelené, odmítnutí (`.wod-undo-failed`) neutrální s okrajem.
   Odmítnuté vrácení ukáže `common.undoFailed`: v Kartičkách `setSrsHint` až po `refreshOpenDeck`
@@ -196,8 +199,9 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   `renderWordOfDay({ undoFailed: true })` na místě poznámky (`.wod-undo-failed`, fokus na ní).
   Zastaralé klepnutí (bez snímku) hlášku neukazuje. Hláška po ✗ zní „příští opakování za …“,
   aby se nepletla s tlačítkem. Spec `docs/specs/uz-znam-vratit.md`,
-  `docs/specs/vratit-zkratka-srozumitelnost.md`, `docs/specs/vratit-potvrzeni-zkratka.md`
-  a `docs/specs/vratit-zkratka-hned.md`, testy `tests/undo.test.js`, `tests/wod-undo-flow.test.js`
+  `docs/specs/vratit-zkratka-srozumitelnost.md`, `docs/specs/vratit-potvrzeni-zkratka.md`,
+  `docs/specs/vratit-zkratka-hned.md` a `docs/specs/vraceno-bez-diry.md` (návrh
+  `docs/design/vraceno-bez-diry.md`), testy `tests/undo.test.js`, `tests/wod-undo-flow.test.js`
   a `tests/flashcard-review-flow.test.js`.
 - Pokrok: pravidla zvládnuto/rozpracováno/nezačato jsou ve sbaleném `<details id="progressRules">`,
   `renderProgress` ho při každém otevření sbalí; text `prog.rules` musí odpovídat `itemMastery`.
@@ -285,7 +289,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 481 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 484 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

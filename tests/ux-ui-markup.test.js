@@ -133,35 +133,43 @@ test("Pokrok: pravidla ve sbaleném <details> mezi úvodem a Opakováním (C1–
 
 test("live regiony potvrzení: #wodStatus prázdný před #wodContent, #srsHint sám role nemá (AC19, AC22)", () => {
   const wod = panel("wordOfDay");
-  // Přesně prázdný: mezera uvnitř by zrušila :empty a zůstal by zelený proužek.
-  assert.match(wod, /<p id="wodStatus" class="wod-known-note wod-undone" role="status"><\/p>\s*<div id="wodContent"><\/div>/);
+  // Jen pro čtečku (sr-only = mimo tok), viditelná kopie je v řádku pořadí.
+  assert.match(wod, /<p id="wodStatus" class="sr-only" role="status"><\/p>\s*<div id="wodContent"><\/div>/);
   assert.match(tagWithId(indexSrc, "srsHintStatus"), /role="status"/);
   assert.doesNotMatch(tagWithId(indexSrc, "srsHint"), /role=|aria-live/);
   assert.doesNotMatch(tagWithId(indexSrc, "srsHintText"), /role=|aria-live/);
 });
 
-test("odmítnuté vrácení je neutrální s okrajem, prázdné potvrzení nezabírá místo (AC17)", () => {
+test("odmítnuté vrácení je neutrální s okrajem (AC17)", () => {
   const base = cssSrc.search(/^\.wod-known-note \{/m);
   const failed = cssSrc.match(/^\.wod-undo-failed \{([^}]*)\}/m);
   assert.ok(failed, "pravidlo .wod-undo-failed");
   assert.match(failed[1], /background: var\(--surface\);/);
   assert.match(failed[1], /border: 1px solid var\(--border-strong\);/);
   assert.doesNotMatch(failed[1], /--correct|--wrong/);
-  const empty = cssSrc.match(/^\.wod-undone:empty \{([^}]*)\}/m);
-  assert.ok(empty, "pravidlo .wod-undone:empty");
-  assert.match(empty[1], /margin: 0;\s*padding: 0;/);
-  assert.doesNotMatch(empty[1], /display/, "region musí zůstat ve stromu přístupnosti");
-  assert.ok(base !== -1 && failed.index > base && empty.index > base, "až za .wod-known-note");
+  assert.ok(base !== -1 && failed.index > base, "až za .wod-known-note");
 });
 
-test("místo po zmizelém potvrzení: bez podkladu, s okrajem, region zůstává (vratit-zkratka-hned)", () => {
-  const empty = cssSrc.search(/^\.wod-undone:empty \{/m);
-  const spent = cssSrc.match(/^\.wod-undone-spent:empty \{([^}]*)\}/m);
-  assert.ok(spent, "pravidlo .wod-undone-spent:empty");
-  assert.ok(empty !== -1 && spent.index > empty, "stejná specificita, rozhoduje pořadí");
-  assert.match(spent[1], /margin: 0 0 1rem;/);
-  assert.match(spent[1], /background: none;/);
-  assert.doesNotMatch(spent[1], /display|visibility/, "region musí zůstat ve stromu přístupnosti");
+test("potvrzení leží přes řádek pořadí mimo tok, neprůhledné a bez klepnutí (vraceno-bez-diry)", () => {
+  const ordinal = cssSrc.match(/^\.wod-ordinal \{([^}]*)\}/m);
+  assert.ok(ordinal, "pravidlo .wod-ordinal");
+  assert.match(ordinal[1], /position: relative;/);
+  const undone = cssSrc.match(/^\.wod-undone \{([^}]*)\}/m);
+  assert.ok(undone, "pravidlo .wod-undone");
+  assert.match(undone[1], /position: absolute;/);
+  assert.match(undone[1], /pointer-events: none;/);
+  assert.match(undone[1], /background: var\(--correct-bg\);/);
+  assert.match(undone[1], /min-height: calc\(100% \+ [\d.]+rem\);/, "překryje celý řádek pořadí");
+  assert.doesNotMatch(undone[1], /opacity/);
+  // Drží se dole a roste nahoru; dvouřádkový text nesmí přes hlavičku slova.
+  assert.match(undone[1], /^\s*bottom: -[\d.]+rem;/m);
+  assert.doesNotMatch(undone[1], /^\s*(top|inset):/m);
+  // Podklad je plná barva v obou motivech, řádek pořadí neprosvítá.
+  const colors = [...cssSrc.matchAll(/^\s*--correct-bg: ([^;]+);/gm)].map((x) => x[1]);
+  assert.ok(colors.length >= 2, "světlý i tmavý motiv");
+  for (const c of colors) assert.match(c, /^#[0-9a-f]{6}$/i);
+  const appSrc = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  for (const src of [cssSrc, appSrc]) assert.ok(!src.includes("wod-undone-spent"), "žádné vyhrazené místo");
 });
 
 test("zkratka v tlačítku Vrátit: jen od 820 px s myší a mimo název tlačítka (AC11, AC12, AC14)", () => {

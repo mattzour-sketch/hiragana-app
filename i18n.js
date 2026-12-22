@@ -131,6 +131,7 @@ const I18N = {
     "wod.knownNote": (p) => `${p.word} (${p.romaji}): zopakuješ za ${p.time} v Kartičkách.`,
     "wod.today": "Dnešní slovo",
     "wod.nth": (p) => `${p.n}. slovo dnes`,
+    "wod.undoneOther": (p) => `Vráceno: ${p.word} (přijde později)`,
     "wod.hint": "Klepni na podtržené slovo a uvidíš jeho význam.",
 
     "conv.hint": "Krátké dialogy dvou lidí. Klepni na řádek a uvidíš čtení a překlad.",
@@ -343,6 +344,7 @@ const I18N = {
     "wod.knownNote": (p) => `${p.word} (${p.romaji}): you'll review it in ${p.time} in Flashcards.`,
     "wod.today": "Today's word",
     "wod.nth": (p) => `Word ${p.n} today`,
+    "wod.undoneOther": (p) => `Undone: ${p.word} (comes later)`,
     "wod.hint": "Tap an underlined word to see its meaning.",
 
     "conv.hint": "Short dialogues between two people. Tap a line to see the reading and translation.",
