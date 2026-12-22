@@ -231,3 +231,16 @@ Ctrl+Z ve Slově dne prvních 0,7 s po „Už znám“ nereaguje – ať funguje
 > výhrady: Vrátit ze shrnutí po pauze vrátí slovo správně, ale ranní shrnutí se seznamem chybných slov zmizí. Přepnutí jazyka po pauze zahodí i zobrazené shrnutí. Při opětovném kliknutí na otevřenou záložku zmizí starý řádek „Sezení od“ až do minuty. Do 479 px (a s velkým písmem i výš) je nad kartou předem volný řádek. Před pushem zvednout ?v= a CACHE_NAME.
 > architekt: návrh docs/design/sezeni-dlouha-pauza.md
 Ranní nedokončené sezení opakování pokračuje až do večera, takže shrnutí míchá dvě různá učení. Ať po dlouhé pauze začne nové sezení (délku pauzy navrhnout a zapsat do předpokladů) a uložený postup slov se nezmění. Řádek „Sezení od H:MM“ ať neposouvá kartu ani na šířce 421–460 px a se zvětšeným písmem. Ověřit v prohlížeči, pokrýt testy.
+## Shrnutí opakování se po pauze neztratí
+> stav: hotovo s výhradami · 2026-12-22 21:25
+> soubory: CLAUDE.md, app.js, docs/design/shrnuti-po-pauze-zustane.md, docs/specs/shrnuti-po-pauze-zustane.md, tests/flashcard-review-flow.test.js, tests/review-session.test.js, tests/tab-navigation-dom.test.js
+> commit: 040a09a
+> větev: main
+> změna: Zobrazené shrnutí opakování po pauze přežije Vrátit i přepnutí jazyka; karta vrácená ze shrnutí se opravuje v původním sezení a každé jiné hodnocení po pauze začne nové.
+> testy: node --test: 481/481 prošlo; v prohlížeči ověřeno s posunutými hodinami (Vrátit a oprava po 3 h, dvojí přepnutí jazyka, Další dávka)
+> vyzkoušet: Kartičky → Opakování: dokonči dávku, nech shrnutí na obrazovce déle než 2 hodiny, dej Vrátit a kartu ohodnoť znovu – shrnutí má stejný počet odpovědí a opravený výsledek. Přepnutí CS/EN ho nechá, Další dávka začne nové sezení.
+> předpoklady: Shrnutí opouští jiný panel, druhý čip režimu, Další dávka nebo znovunačtení appky; na opravu vrácené karty jsou 2 hodiny od Vrátit; včerejší shrnutí se po přepnutí jazyka dál neukáže
+> výhrady: Když systém na mobilu appku vyhodí z paměti nebo se stránka znovu načte, shrnutí zmizí. Vrátit ze shrnutí a pak odejít nebo přepnout jazyk bez ohodnocení karty ho po pauze zahodí. Po přepnutí jazyka se pauza pro Další dávku měří od začátku sezení, takže sezení delší než 2 hodiny se rozdělí i bez pauzy. Opětovné kliknutí platný řádek Sezení od neschovávalo už dřív; opraveno je, že neplatný po kliknutí zmizí hned. Shrnutí z předchozího dne nemá u času datum. Před pushem zvednout ?v= a CACHE_NAME.
+> architekt: návrh docs/design/shrnuti-po-pauze-zustane.md
+Když je na obrazovce shrnutí sezení a uplynou víc než 2 hodiny, „Vrátit“ i přepnutí jazyka ho zahodí i se seznamem chybných slov. Ať zobrazené shrnutí zůstane, dokud ho uživatel sám neopustí, a po Vrátit ať sedí na vrácený stav. Opětovné kliknutí na otevřenou záložku ať neschová platný řádek „Sezení od H:MM“. Další hodnocení po pauze ať dál začne nové sezení. Pokrýt testy.
+
