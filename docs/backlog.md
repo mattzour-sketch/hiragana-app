@@ -256,3 +256,15 @@ Když je na obrazovce shrnutí sezení a uplynou víc než 2 hodiny, „Vrátit�
 > výhrady: Písmo 32 px v prohlížeči napodobeno, ne nastaveno v předvolbách; čtečka ověřena jen z kódu a testů; při jiném slovu by uživatel ocenil delší zobrazení než 4 s.
 Když „Vráceno: …“ ve Slově dne zmizí, zůstane nad slovem prázdné místo do dalšího překreslení. Ať rozložení vypadá v pořádku, ale nic pod prstem nebo myší neposkočí. Po půlnoci, když je na obrazovce už jiné slovo, ať hláška nemate, ke kterému slovu patří. Ověřit v prohlížeči na úzkém i širokém okně, pokrýt testy.
 
+## Shrnutí opakování přežije znovunačtení
+> stav: čeká na Martina · 2026-12-22 22:25
+> kategorie: uložená data
+> důvod: Shrnutí má přežít zavření appky, což dnešní sessionStorage neumí. Návrh přidává klíč hiragana-review-summary v localStorage a dvě volitelná pole (active, summary), také do hiragana-review-session. Pokrok, záloha ani její verze se nemění, starší záznamy se načtou bez migrace; varianta beze změny uložených dat není.
+> co udělat: Schválit nový klíč a pole podle návrhu, pak se úkol dodělá. Případně napsat, jestli se má shrnutí obnovit i u sezení, které přešlo přes půlnoc (dnes navrženo ne).
+> schválit: uložená data (přepiš „schválit“ na „schváleno“)
+> soubory: docs/design/shrnuti-prezije-nacteni.md, docs/specs/shrnuti-prezije-nacteni.md
+> předpoklady: Po načtení se ve stejném dni otevře rovnou shrnutí místo Slova dne; zavření appky ho neopouští; rozpracované sezení se po načtení dál zahodí; stejný den = den prvního hodnocení; shrnutí nepatří do zálohy; mezi okny platí nejnovější. User-advocate: bez zásadních námitek; chtěl by čas konce sezení a zachování rozpracovaného sezení.
+> architekt: návrh docs/design/shrnuti-prezije-nacteni.md
+> spec: docs/specs/shrnuti-prezije-nacteni.md
+> návrh: docs/design/shrnuti-prezije-nacteni.md
+Když mobil appku vyhodí z paměti nebo se stránka znovu načte, zobrazené shrnutí sezení i se seznamem chybných slov zmizí. Ať se po návratu ve stejném dni obnoví, dokud ho uživatel neopustí nebo nezačne další dávku. Po přepnutí jazyka ať se pauza pro „Další dávku“ měří od posledního hodnocení, ne od začátku sezení. Starší uložená data ať se dál načtou. Pokrýt testy.
