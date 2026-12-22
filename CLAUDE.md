@@ -31,8 +31,8 @@ Novou knihovnu nebo build nejdřív navrhni a zdůvodni.
   `slouceni-zalozek.md`, `vylepseni-ux-ui.md`, `texty-rozvrzeni-kolo-2.md`,
   `karticky-shrnuti-sezeni.md`, `sezeni-opakovani-pokracuje.md`, `zkratky-karticky-fokus.md`,
   `karticky-zkratky-soucast-karty.md`, `drobnosti-po-kole-3.md`, `shrnuti-opravena-slova.md`,
-  `vratit-zkratka-srozumitelnost.md`, `vratit-potvrzeni-zkratka.md`, `shrnuti-pocty-slova.md`
-  a `vratit-zkratka-hned.md`, ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
+  `vratit-zkratka-srozumitelnost.md`, `vratit-potvrzeni-zkratka.md`, `shrnuti-pocty-slova.md`,
+  `vratit-zkratka-hned.md` a `sezeni-dlouha-pauza.md`, ve specs navíc `ceske-vety-karticek.md`, `texty-po-ux-kole.md` a `vizualni-kontrola-ux-kola.md`.
 - `tests/` — testy přes `node:test`, viz Ověřování.
 
 ## Architektura
@@ -86,10 +86,17 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   odchází sama). Po vyčerpání balíčku shrnutí „Hotovo, N odpovědí: X ✓ · Y ✗“ (N = hodnocení,
   ne slova; tvar `czechAnswers`) + chybná slova
   (`reviewSession`, jen v paměti, `recordReviewAnswer`). Sezení trvá, dokud se neukáže jeho
-  shrnutí (`closed`, nastaví `renderReviewSummary`) nebo nezačne nový místní den (`day`); nový
+  shrnutí (`closed`, nastaví `renderReviewSummary`), nezačne nový místní den (`day`) nebo neuplyne
+  pauza `REVIEW_PAUSE_MS` (2 h, přesně 2:00:00 už je pauza) od poslední aktivity. Tu drží
+  `reviewActiveAt` (jen v paměti; posouvá ji hodnocení v Opakování, jeho úspěšné Vrátit a obnova po
+  přepnutí jazyka; po ukončení se **nenuluje**, jinak by Vrátit oživilo staré sezení). Pauzu
+  vyhodnocuje `endReviewSessionAfterPause` (nahradí sezení prázdným, bez shrnutí a bez zápisu):
+  `buildFlashcardDeck`, `answerFlashcard` (před snímkem pro Vrátit), `undoFlashcardRating`,
+  `saveReviewSessionForReload` a `refreshDueOnTick`, kde jen zmizí řádek „Sezení od“, karta se
+  nepřekreslí a zobrazené shrnutí zůstane. Nový
   příchod (jiný panel, druhý čip režimu) volá `buildFlashcardDeck()` bez `keepSession`, které
   podle `continuesReviewSession` pokračuje, nebo začne od nuly. Hodnocení ve Všech kartách se
-  nepočítá; „Další dávka“ (`keepSession`) uzavřené sezení znovu otevře. Přes přepnutí jazyka ho
+  nepočítá; „Další dávka“ (`keepSession`) uzavřené sezení znovu otevře, jen bez pauzy. Přes přepnutí jazyka ho
   nese `hiragana-review-session` (`saveReviewSessionForReload`, `takeSavedReviewSession`,
   `restoreReviewSession`); běžný reload ho zahodí. Uzavřené sezení (shrnutí) se po přepnutí
   jazyka obnoví jen ve stejný místní den (`restoresReviewSummary`), jinak Kartičky začnou znovu.
@@ -103,10 +110,14 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   Nad kartou i ve shrnutí je
   řádek „Sezení od H:MM“ (`#flashcardSession` ve `.flashcard-progress`, `renderReviewSessionLine`
   podle `reviewSessionStart` a `formatClockTime`; začátek `started` = ms prvního hodnocení), jen
-  v Opakování a po prvním hodnocení; do 420 px má vlastní, předem rezervovaný druhý řádek, aby jeho
-  objevení neposunulo kartu. Spec `docs/specs/karticky-shrnuti-sezeni.md`,
+  v Opakování a po prvním hodnocení. Aby jeho objevení ani další číslice
+  neposunuly kartu při žádné šířce ani velikosti písma, leží každý údaj v `.progress-slot` na
+  neviditelném nejširším textu téhož údaje (`data-widest`, plní `reserveProgressRoom` přes `t()`
+  a `widestText`, kreslí CSS `::before`), takže se zalomení řádku nemění; pod 30em jde sezení na
+  vlastní řádek dole (jen pořadí). `white-space: nowrap` tam nepatří. Spec `docs/specs/karticky-shrnuti-sezeni.md`,
   `docs/specs/sezeni-opakovani-pokracuje.md`, `docs/specs/shrnuti-opravena-slova.md`
-  a `docs/specs/shrnuti-pocty-slova.md` (návrh `docs/design/shrnuti-pocty-slova.md`). Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
+  a `docs/specs/shrnuti-pocty-slova.md` (návrh `docs/design/shrnuti-pocty-slova.md`), pauza
+  a rozvržení řádku `docs/specs/sezeni-dlouha-pauza.md` (návrh `docs/design/sezeni-dlouha-pauza.md`). Opakovaný klik na otevřenou záložku Kartičky (`showTab` podle `leaving`) nebo
   na aktivní čip režimu balíček nepřestaví, jen `refreshOpenDeck` (počty, prázdný stav). Počet k opakování ukazuje i odznak na záložce
   Kartičky (`data-badge` + CSS `::after`, `dueBadgeText`); `refreshDueCount` běží v `showTab`
   (u Kartiček jen přes `buildFlashcardDeck` / `refreshOpenDeck`, jednou na klik),
@@ -150,7 +161,8 @@ výšky `.tabs` upravit). Strukturu hlídá `tests/ux-ui-markup.test.js`.
   `#srsHintText`; všechny zápisy do řádku jdou přes `setSrsHint`). Snímek maže
   `renderWordOfDay` bez `knownCard`, `buildFlashcardDeck` a nové hodnocení; `refreshOpenDeck`
   a tik ho nechají. Vrácená karta se ukáže otočená (`deckAfterUndo`, Opakování na původní místo,
-  vrací se i `reviewSession` – proto se sezení jen nahrazuje, nemutuje); vrácení zvedá
+  vrací se i `reviewSession` – proto se sezení jen nahrazuje, nemutuje; po pauze
+  se vrátí jen data a karta a sezení zůstane prázdné); vrácení zvedá
   `flashcardSwapGen`. Zkratka Ctrl/⌘+Z (viz Klávesové zkratky); mezerník/Enter na samotném
   tlačítku je `control` (nativní stisk). Po vrácení jde fokus (`focus({ preventScroll: true })`)
   na kartu `#flashcard` (`tabindex="-1"`, není v pořadí Tabu ani tlačítko) nebo na slovo
@@ -202,7 +214,8 @@ misses?: {klíč slova: počet ✗} | null, closed, started?}`;
 volitelné, chybějící nebo neplatné → prázdné, slovo zároveň v `missed` zůstane jen tam; `misses` je
 volitelné, chybějící nebo neplatné (součet ≠ `wrong`) → každému slovu 1, když to sedí na `wrong`,
 jinak `null`; zapisuje jen handler jazyka a jen se
-sezením s hodnocením, po načtení se smaže; není v záloze).
+sezením s hodnocením, po načtení se smaže; čas poslední aktivity se neukládá, po pauze se
+nezapíše nic; není v záloze).
 
 **Testovatelnost.** Testy vytahují reálné funkce z `app.js` regulárním výrazem
 (`^function jméno(` … `^}`, `^const JMÉNO = … ;`). Testované helpery proto musí být
@@ -259,7 +272,7 @@ záloha), do tvaru položek v `data.js`, nebo do víc tabů najednou.
 
 ## Ověřování
 
-Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 435 testů); jeden soubor:
+Testy: `node --test` z kořene projektu (spustí `tests/*.test.js`, 456 testů); jeden soubor:
 `node --test tests/backup.test.js`. Bez `package.json` a bez `tests/run.js`.
 
 UI se ověřuje v Browser panelu: `preview_start` s `hiragana-app` (Python `http.server`, port

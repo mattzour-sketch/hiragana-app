@@ -364,6 +364,8 @@ const SRS_INTERVALS_MS = [
 const SRS_MAX_BOX = SRS_INTERVALS_MS.length - 1;
 const SRS_MASTERED_BOX = 3;
 const REVIEW_BATCH = 20;
+// Kartičky → Opakování: this long without a rating ends the session.
+const REVIEW_PAUSE_MS = 2 * 60 * 60 * 1000;
 
 function loadSrs() {
   try {
@@ -557,8 +559,18 @@ function restoresReviewSummary(saved, today) {
 }
 // A new arrival in Kartičky (another panel, the other mode chip) continues an
 // unfinished session of the same local day; anything else starts from zero.
+// The pause is checked before this (endReviewSessionAfterPause).
 function continuesReviewSession(session, today) {
   return session.right + session.wrong > 0 && !session.closed && session.day === today;
+}
+// `activeAt` = last activity in ms, null = none yet. A moment in the future (clock set
+// back) is no pause.
+function reviewPauseElapsed(activeAt, now) {
+  return activeAt !== null && now - activeAt >= REVIEW_PAUSE_MS;
+}
+// Widest form of a text whose digits change: 0 is as wide as any other digit.
+function widestText(text) {
+  return text.replace(/\d/g, "0");
 }
 // Kept in sessionStorage only across a language switch. Missed words are stored
 // by card key, not index, so a data.js update in between can't swap them.
@@ -803,8 +815,14 @@ let flashcardExampleRevealed = false;
 // Continues on a new arrival in Kartičky (another panel, the other mode chip)
 // on the same local day until its summary has been shown; kept across
 // "Další dávka", a re-click on the open tab / active mode and a language switch.
+// All of that only without a pause: REVIEW_PAUSE_MS after the last activity it ends.
 // Only ever replaced, never mutated: an undo snapshot keeps a reference to it.
 let reviewSession = emptyReviewSession();
+// Last activity of the session in ms: a rating in Opakování, its successful "Vrátit" or
+// the restore after a language switch. Memory only, never stored. Not reset when a pause
+// ends the session: "Vrátit" used after that must still see the pause, or it would bring
+// the old session back from its snapshot.
+let reviewActiveAt = null;
 // "Vrátit" in the #srsHint line: the last rating ({ ...undoStep(), cardIndex,
 // position, mode, session }), null = nothing to undo. Memory only, one step;
 // cleared by buildFlashcardDeck, a new rating and the undo itself.
@@ -912,7 +930,8 @@ function setFlashcardRevealed(revealed) {
 }
 
 // "Další dávka" passes keepSession (and reopens a finished session); other callers
-// are new arrivals, which continue an unfinished session of today. summaryOnly
+// are new arrivals, which continue an unfinished session of today. After a pause
+// both start from zero. summaryOnly
 // shows a restored finished session's summary (an empty deck) after a language switch.
 // Every write to the #srsHint line goes through here: overwriting the line
 // itself would drop the "Vrátit" button inside it. The result of "Vrátit"
@@ -928,7 +947,16 @@ function setSrsHint(text, kind = "") {
   if (kind === "undone") srsHintTimer = setTimeout(() => setSrsHint(""), UNDONE_SHOW_MS);
 }
 
+// Ends the session (without a summary) when the pause has elapsed; true = it has.
+// Writes nothing to storage and doesn't touch the deck.
+function endReviewSessionAfterPause() {
+  if (!reviewPauseElapsed(reviewActiveAt, Date.now())) return false;
+  reviewSession = emptyReviewSession();
+  return true;
+}
+
 function buildFlashcardDeck({ keepSession = false, summaryOnly = false } = {}) {
+  endReviewSessionAfterPause();
   if (keepSession) reviewSession = { ...reviewSession, closed: false };
   else if (!summaryOnly && !continuesReviewSession(reviewSession, localDateKey(new Date()))) {
     reviewSession = emptyReviewSession();
@@ -1018,8 +1046,20 @@ function renderReviewSessionLine() {
   flashcardSessionEl.textContent = start === null ? "" : t("fc.sessionSince", { time: formatClockTime(start) });
 }
 
+// Each item of .flashcard-progress reserves the room of its widest text (style.css),
+// so neither the session line nor a digit more moves the card.
+function reserveProgressRoom() {
+  const total = FLASHCARDS.length;
+  const max = flashcardMode === "review" ? REVIEW_BATCH : total;
+  const reserve = (el, text) => { el.parentElement.dataset.widest = widestText(text); };
+  reserve(flashcardCountEl, `${max} / ${max}`);
+  reserve(flashcardSessionEl, t("fc.sessionSince", { time: "00:00" }));
+  reserve(flashcardKnownEl, t("fc.longTerm", { n: total, total }));
+}
+
 function renderFlashcard() {
   refreshDueCount();
+  reserveProgressRoom();
   renderReviewSessionLine();
   flashcardKnownEl.textContent = t("fc.longTerm", { n: longTermCardCount(), total: FLASHCARDS.length });
 
@@ -1221,6 +1261,8 @@ function answerFlashcard(correct) {
   const position = flashcardIndex;
   const prev = loadSrs()[key] || null;
   const had = Boolean(loadKanaStats()[key]);
+  // Before the snapshot, so "Vrátit" can't bring back the session from before the pause.
+  if (flashcardMode === "review") endReviewSessionAfterPause();
   const session = reviewSession;
   const mode = flashcardMode;
   // Feed the shared adaptive stats so the quiz and typing drills prioritise
@@ -1231,6 +1273,7 @@ function answerFlashcard(correct) {
     const now = new Date();
     reviewSession = recordReviewAnswer(reviewSession, flashcardOrder[flashcardIndex], correct,
       localDateKey(now), now.getTime());
+    reviewActiveAt = now.getTime();
     renderReviewSessionLine();
   }
   flashcardUndo = { ...undoStep(key, prev, entry, localDateKey(new Date()), { correct, had }),
@@ -1271,7 +1314,11 @@ function undoFlashcardRating() {
     else flashcardUndoBtn.blur();
     return;
   }
-  if (undo.mode === "review") reviewSession = undo.session;
+  if (undo.mode === "review") {
+    // After a pause the old session stays ended; only the data and the card come back.
+    if (!endReviewSessionAfterPause()) reviewSession = undo.session;
+    reviewActiveAt = Date.now();
+  }
   ({ order: flashcardOrder, index: flashcardIndex } =
     deckAfterUndo(flashcardOrder, undo.mode, undo.cardIndex, undo.position));
   // A swap still in flight ("Všechny karty", within 550 ms) must not move away.
@@ -1317,6 +1364,7 @@ document.getElementById("flashcardGoWord").addEventListener("click", () => showT
 
 // Called by the language switch, right before the reload.
 function saveReviewSessionForReload() {
+  endReviewSessionAfterPause();
   try {
     const raw = serializeReviewSession(reviewSession, i => segmentsToPlainText(FLASHCARDS[i].segments));
     if (raw !== null) sessionStorage.setItem(REVIEW_SESSION_KEY, raw);
@@ -1342,6 +1390,7 @@ function restoreReviewSession(saved, showSummary) {
   // A finished session of another day is dropped; showTab already built a fresh deck.
   if (showSummary && !restoresReviewSummary(saved, localDateKey(new Date()))) return;
   reviewSession = saved;
+  reviewActiveAt = Date.now();
   if (showSummary) buildFlashcardDeck({ summaryOnly: true });
 }
 
@@ -1350,8 +1399,10 @@ buildFlashcardDeck();
 // is also refreshed every minute and when the app comes back to the screen.
 // An open empty deck is re-rendered too, so it offers "Další dávka" instead of
 // "Nic k opakování" next to a badge that says otherwise; the deck is not
-// rebuilt, so the review summary stays.
+// rebuilt, so the review summary stays. After a pause an unfinished session ends here:
+// only its line goes, the open card stays as it is; a shown summary stays too.
 function refreshDueOnTick() {
+  if (!reviewSession.closed && endReviewSessionAfterPause()) renderReviewSessionLine();
   refreshDueCount();
   if (flashcardOrder.length === 0 && document.getElementById("flashcards").classList.contains("active")) {
     renderFlashcard();

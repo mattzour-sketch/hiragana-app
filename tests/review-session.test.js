@@ -4,7 +4,7 @@
 // z app.js. Spec docs/specs/karticky-shrnuti-sezeni.md; začátek sezení, formát času
 // a obnova shrnutí podle dne: docs/specs/sezeni-opakovani-pokracuje.md; opravená slova
 // (pole fixed): docs/specs/shrnuti-opravena-slova.md; počty chyb u slov (pole misses):
-// docs/specs/shrnuti-pocty-slova.md.
+// docs/specs/shrnuti-pocty-slova.md; pauza a nejširší text: docs/specs/sezeni-dlouha-pauza.md.
 // Spustit z adresáře hiragana-app:  node --test
 
 const test = require("node:test");
@@ -19,13 +19,20 @@ const fnSrc = (name) => {
   if (!m) throw new Error("Nenalezeno v app.js: " + name);
   return m[0];
 };
+const constSrc = (name) => {
+  const m = appSrc.match(new RegExp("^const " + name + " = [\\s\\S]*?;$", "m"));
+  if (!m) throw new Error("Nenalezeno v app.js: " + name);
+  return m[0];
+};
 const box = {};
 eval(
+  constSrc("REVIEW_PAUSE_MS") + "\n" +
   ["emptyReviewSession", "recordReviewAnswer", "continuesReviewSession", "serializeReviewSession",
-    "parseReviewSession", "localDateKey", "formatClockTime", "restoresReviewSummary"].map(fnSrc).join("\n") +
+    "parseReviewSession", "localDateKey", "formatClockTime", "restoresReviewSummary",
+    "reviewPauseElapsed", "widestText"].map(fnSrc).join("\n") +
   "\n; box.empty = emptyReviewSession; box.record = recordReviewAnswer; box.continues = continuesReviewSession;" +
   " box.serialize = serializeReviewSession; box.parse = parseReviewSession; box.clock = formatClockTime;" +
-  " box.restores = restoresReviewSummary;"
+  " box.restores = restoresReviewSummary; box.pause = reviewPauseElapsed; box.widest = widestText;"
 );
 
 const D = "2026-12-10";
@@ -252,4 +259,29 @@ test("parse: slovo mimo karty se vynechá i s počtem, ostatní počty a wrong z
   assert.deepStrictEqual(s.missed, [1]);
   assert.deepStrictEqual(s.misses, { 1: 2, 3: 1 });
   assert.strictEqual(s.wrong, 4);
+});
+
+// --- Dlouhá pauza (docs/specs/sezeni-dlouha-pauza.md) ---
+
+test("pauza: přesně 2 hodiny od poslední aktivity už je pauza, čas v budoucnosti ne (AC1)", () => {
+  const PAUSE = 2 * 60 * 60 * 1000;
+  assert.strictEqual(box.pause(null, NOW), false, "bez aktivity");
+  assert.strictEqual(box.pause(AT, AT), false);
+  assert.strictEqual(box.pause(AT, AT + PAUSE - 1), false, "1 ms před");
+  assert.strictEqual(box.pause(AT, AT + PAUSE), true, "přesně");
+  assert.strictEqual(box.pause(AT, AT + PAUSE + 1), true, "1 ms po");
+  assert.strictEqual(box.pause(AT + 5 * PAUSE, AT), false, "hodiny posunuté zpět");
+});
+
+test("nejširší text: číslice nahradí nuly, zbytek zůstane", () => {
+  assert.strictEqual(box.widest("8:05"), "0:00");
+  assert.strictEqual(box.widest("352 / 352"), "000 / 000");
+  assert.strictEqual(box.widest("Sezení od"), "Sezení od");
+});
+
+test("uložený záznam má přesně dnešní pole, bez času poslední aktivity (AC17)", () => {
+  const stored = JSON.parse(box.serialize(open(), keyOf));
+  assert.deepStrictEqual(Object.keys(stored).sort(),
+    ["v", "day", "right", "wrong", "missed", "fixed", "misses", "closed", "started"].sort());
+  assert.strictEqual(stored.v, 1);
 });

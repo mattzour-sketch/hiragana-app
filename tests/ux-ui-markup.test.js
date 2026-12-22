@@ -28,6 +28,29 @@ test("aria-keyshortcuts na kartě a na ✓/✗ (A11)", () => {
   assert.match(tagWithId(indexSrc, "flashcardDontKnow"), /aria-keyshortcuts="ArrowLeft"/);
 });
 
+test("řádek Kartiček: každý údaj leží na neviditelném nejširším textu, který drží místo (sezeni-dlouha-pauza AC27)", () => {
+  for (const id of ["flashcardCount", "flashcardSession", "flashcardKnown"]) {
+    assert.match(indexSrc, new RegExp(`<span class="progress-slot[^"]*"><span id="${id}"[^>]*>[^<]*</span></span>`), id);
+  }
+  const rule = (re, what) => {
+    const m = cssSrc.match(re);
+    assert.ok(m, "pravidlo " + what);
+    return m[1];
+  };
+  assert.match(rule(/^\.progress-slot \{([^}]*)\}/m, ".progress-slot"), /display: grid;/);
+  assert.match(rule(/^\.progress-slot > \*,\n\.progress-slot::before \{([^}]*)\}/m, "společná buňka"), /grid-area: 1 \/ 1;/);
+  const before = rule(/\}\n\n\.progress-slot::before \{([^}]*)\}/, ".progress-slot::before");
+  assert.match(before, /content: attr\(data-widest\);/);
+  assert.match(before, /visibility: hidden;/);
+  assert.doesNotMatch(before, /display: none/);
+  assert.match(rule(/^\.flashcard-progress \{([^}]*)\}/m, ".flashcard-progress"), /flex-wrap: wrap;/);
+  // Při 320 px a písmu 200 % se údaj musí smět zalomit.
+  for (const [, selector, body] of cssSrc.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/\.progress-slot|\.flashcard-progress/.test(selector)) assert.doesNotMatch(body, /nowrap/, selector);
+  }
+  assert.doesNotMatch(cssSrc, /#flashcardSession\b/, "řádek sezení nemá vlastní pravidlo");
+});
+
 test("Vrátit: karta jde zaměřit (tabindex=-1, ne tlačítko), Vrátit má zkratku Ctrl/⌘+Z", () => {
   const cardTag = tagWithId(indexSrc, "flashcard");
   assert.match(cardTag, /\stabindex="-1"/);

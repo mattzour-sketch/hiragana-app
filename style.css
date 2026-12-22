@@ -1171,18 +1171,32 @@ h2 {
   line-height: 1.5;
 }
 
-/* "Sezení od H:MM" appears with the first rating. On narrow phones the three
-   items don't fit on one line, so the session gets its own second line, and
-   that line is reserved up front: its appearance must not push the card and
-   the rating buttons down. */
-@media (max-width: 420px) {
-  .flashcard-progress {
-    min-height: calc(3em + 0.25rem);
-    align-content: flex-start;
-  }
+/* Each item sits on an invisible copy of its widest text (data-widest, app.js) in the
+   same grid cell. The size of the items never changes, so the wrapping doesn't either
+   and the card stays put, whatever the screen width and font size. */
+.progress-slot {
+  display: grid;
+}
 
-  #flashcardSession {
-    order: 3;
+.progress-slot > *,
+.progress-slot::before {
+  grid-area: 1 / 1;
+}
+
+.progress-slot::before {
+  content: attr(data-widest);
+  visibility: hidden;
+}
+
+.progress-slot:last-child {
+  text-align: end;
+}
+
+/* Too narrow for one line: the session goes last, on its own line. In em, so the limit
+   grows with the browser's font size. Order only; the room is held by the rule above. */
+@media (max-width: 29.99em) {
+  .progress-slot-session {
+    order: 1;
     flex-basis: 100%;
   }
 }
