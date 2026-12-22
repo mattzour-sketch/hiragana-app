@@ -206,3 +206,16 @@ Po vrácení ať se krátce ukáže, co se vrátilo (třeba „Vráceno: 犬“)
 > předpoklady: Číslo se ukazuje až od 2 chyb, slovo bez čísla = jedna chyba; opravená slova ukazují všechny své chyby; počet různých slov se nepřidává; počet je bez závorek, protože řada významů závorkou končí
 > výhrady: Na 320 px se dlouhý souhrn (100 a více odpovědí) zalomí na dva řádky; čtení čtečkou není vyzkoušené naživo; sezení uložené starou verzí přes přepnutí jazyka nemusí počty ukázat; před pushem zvednout ?v= a CACHE_NAME
 Slovo spletené víckrát dá ve shrnutí 2 ✗, ale ukáže se jednou – ať je u něj vidět počet chyb. „Hotovo N“ počítá hodnocení, ne slova – ať je jasné, co číslo znamená. Vzhled shrnutí ověřit v prohlížeči i na úzkém displeji.
+## Vrátit ve Slově dne: zkratka hned a potvrzení, které zmizí
+> stav: hotovo s výhradami · 2026-12-22 20:56
+> soubory: CLAUDE.md, app.js, docs/design/vratit-zkratka-hned.md, docs/specs/vratit-zkratka-hned.md, style.css, tests/flashcard-review-flow.test.js, tests/keyboard-listener.test.js, tests/ux-ui-markup.test.js, tests/uz-znam.test.js, tests/wod-undo-flow.test.js
+> commit: 6ad4806
+> větev: main
+> změna: Vrátit ve Slově dne funguje z klávesnice hned po „Už znám“ (myš a dotyk mají ochranu 0,7 s dál) a „Vráceno: …“ po 4 s samo zmizí bez posunu stránky; odmítnutí zůstává vidět.
+> testy: node --test: 435/435 prošlo; v prohlížeči změřeno na 320, 375 a 1280 px
+> vyzkoušet: Slovo dne → „Už znám“ a hned Ctrl+Z: slovo se vrátí okamžitě, „Vráceno: …“ po 4 s zmizí a slovo zůstane na místě. Totéž zmizení v Kartičkách po ✓/✗ a Ctrl+Z.
+> předpoklady: „Po chvíli“ = 4 s; Enter a mezerník na tlačítku Vrátit se berou jako klávesnice, tedy bez ochrany; ostatní akce mají ochranu i z klávesnice; hláška zmizí naráz, bez zeslábnutí
+> výhrady: Po zmizení hlášky zůstane ve Slově dne nad slovem prázdné místo do dalšího překreslení. Když se vrací po půlnoci a na obrazovce je jiné slovo, hláška zmizí také po 4 s. Čtečka obrazovky, podržený Enter a skutečný dotyk nevyzkoušené naživo. Před pushem zvednout ?v= a CACHE_NAME.
+> architekt: návrh docs/design/vratit-zkratka-hned.md
+Ctrl+Z ve Slově dne prvních 0,7 s po „Už znám“ nereaguje – ať funguje hned, ochrana proti dvojkliku ať zůstane u myši a dotyku. „Vráceno: …“ ať po chvíli samo zmizí (v Kartičkách i ve Slově dne) bez posunu stránky a ať se dá dál odlišit od hlášky, že vrácení nejde. Pokrýt testy.
+
