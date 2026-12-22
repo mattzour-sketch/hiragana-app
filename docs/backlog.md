@@ -219,3 +219,15 @@ Slovo spletené víckrát dá ve shrnutí 2 ✗, ale ukáže se jednou – ať j
 > architekt: návrh docs/design/vratit-zkratka-hned.md
 Ctrl+Z ve Slově dne prvních 0,7 s po „Už znám“ nereaguje – ať funguje hned, ochrana proti dvojkliku ať zůstane u myši a dotyku. „Vráceno: …“ ať po chvíli samo zmizí (v Kartičkách i ve Slově dne) bez posunu stránky a ať se dá dál odlišit od hlášky, že vrácení nejde. Pokrýt testy.
 
+## Sezení opakování: dlouhá pauza a zvětšené písmo
+> stav: hotovo s výhradami · 2026-12-22 21:10
+> soubory: CLAUDE.md, app.js, docs/design/sezeni-dlouha-pauza.md, docs/specs/sezeni-dlouha-pauza.md, index.html, style.css, tests/flashcard-review-flow.test.js, tests/review-session.test.js, tests/ux-ui-markup.test.js
+> commit: 0a302d9
+> větev: main
+> změna: Po 2 hodinách bez hodnocení začne v Opakování nové sezení (postup slov se nemění) a řádek „Sezení od H:MM“ má místo rezervované předem na každé šířce i se zvětšeným písmem.
+> testy: node --test: 456/456 prošlo; v prohlížeči změřeno 13 šířek 320–1280 px × písmo 100/125/150/200 % × CS/EN: karta ani ✗/✓ se nepohnou
+> vyzkoušet: Kartičky → Opakování: ohodnoť pár karet, vrať se za víc než 2 hodiny a ohodnoť další – „Sezení od“ ukáže nový čas a shrnutí počítá jen nové odpovědi. Posun karty: zvětši písmo v prohlížeči a ohodnoť první kartu.
+> předpoklady: Dlouhá pauza = 2 hodiny od posledního ✓/✗ v Opakování (nebo jeho vrácení či přepnutí jazyka); otočení karty ani jiný panel se jako aktivita nepočítají; rozdělaná karta zůstane, zmizí jen řádek „Sezení od“; zobrazené shrnutí samo nezmizí
+> výhrady: Vrátit ze shrnutí po pauze vrátí slovo správně, ale ranní shrnutí se seznamem chybných slov zmizí. Přepnutí jazyka po pauze zahodí i zobrazené shrnutí. Při opětovném kliknutí na otevřenou záložku zmizí starý řádek „Sezení od“ až do minuty. Do 479 px (a s velkým písmem i výš) je nad kartou předem volný řádek. Před pushem zvednout ?v= a CACHE_NAME.
+> architekt: návrh docs/design/sezeni-dlouha-pauza.md
+Ranní nedokončené sezení opakování pokračuje až do večera, takže shrnutí míchá dvě různá učení. Ať po dlouhé pauze začne nové sezení (délku pauzy navrhnout a zapsat do předpokladů) a uložený postup slov se nezmění. Řádek „Sezení od H:MM“ ať neposouvá kartu ani na šířce 421–460 px a se zvětšeným písmem. Ověřit v prohlížeči, pokrýt testy.
