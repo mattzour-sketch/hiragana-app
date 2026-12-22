@@ -244,3 +244,15 @@ Ranní nedokončené sezení opakování pokračuje až do večera, takže shrnu
 > architekt: návrh docs/design/shrnuti-po-pauze-zustane.md
 Když je na obrazovce shrnutí sezení a uplynou víc než 2 hodiny, „Vrátit“ i přepnutí jazyka ho zahodí i se seznamem chybných slov. Ať zobrazené shrnutí zůstane, dokud ho uživatel sám neopustí, a po Vrátit ať sedí na vrácený stav. Opětovné kliknutí na otevřenou záložku ať neschová platný řádek „Sezení od H:MM“. Další hodnocení po pauze ať dál začne nové sezení. Pokrýt testy.
 
+## Slovo dne: po zmizení „Vráceno“ nezůstane díra
+> stav: hotovo s výhradami · 2026-12-22 21:39
+> soubory: CLAUDE.md, app.js, docs/design/vraceno-bez-diry.md, docs/specs/vraceno-bez-diry.md, i18n.js, index.html, style.css, tests/texty-po-ux-kole.test.js, tests/ux-ui-markup.test.js, tests/wod-undo-flow.test.js
+> commit: a9284f0
+> větev: main
+> změna: Potvrzení „Vráceno“ se na 4 s ukáže přes řádek „Dnešní slovo · 1 / N“, nezabírá místo navíc a po zmizení nic neposune; když je na obrazovce jiné slovo, zní „Vráceno: 犬 (přijde později)“.
+> testy: node --test: 484/484; prohlížeč 320, 375 a 1280 px, písmo 16 i 32 px, posun 0 px
+> vyzkoušet: Slovo dne → Už znám → Vrátit: zelený pruh nahradí řádek pořadí, po 4 s zmizí a stránka se nehne.
+> předpoklady: Skrýt řádek pořadí na 4 s je přijatelné; při samotném klepnutí na Vrátit se obrazovka překreslí jako dřív; doplněk „(přijde později)“ se ukáže při každém rozdílu slov.
+> výhrady: Písmo 32 px v prohlížeči napodobeno, ne nastaveno v předvolbách; čtečka ověřena jen z kódu a testů; při jiném slovu by uživatel ocenil delší zobrazení než 4 s.
+Když „Vráceno: …“ ve Slově dne zmizí, zůstane nad slovem prázdné místo do dalšího překreslení. Ať rozložení vypadá v pořádku, ale nic pod prstem nebo myší neposkočí. Po půlnoci, když je na obrazovce už jiné slovo, ať hláška nemate, ke kterému slovu patří. Ověřit v prohlížeči na úzkém i širokém okně, pokrýt testy.
+
